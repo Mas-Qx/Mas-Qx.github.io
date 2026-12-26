@@ -88,11 +88,15 @@
     }
     function open(show) {
       chosen = show;
-      one('[data-chosen-kind]').textContent = 'Nº ' + String(shows.indexOf(show)+1).padStart(2,'0') + '   /   ' + show.dataset.kind;
-      one('#w-chosen-title').textContent = show.querySelector('strong').textContent;
+      const title = show.querySelector('strong').textContent;
+      one('[data-chosen-kind]').textContent = show.dataset.kind + ' · ' + show.dataset.year;
+      one('#w-chosen-title').textContent = title;
+      one('[data-poster]').src = show.querySelector('.w-print-art img').src;
+      one('[data-poster-source]').href = show.dataset.source;
+      one('[data-poster-source]').setAttribute('aria-label', '查看《' + title + '》的封面出处（新窗口）');
       one('.w-detail blockquote').textContent = '「' + show.dataset.line + '」';
       if (review) review.hidden = show.dataset.show !== 'flowers';
-      dialog.style.setProperty('--tone', show.style.getPropertyValue('--sky'));
+      dialog.style.setProperty('--tone', show.style.getPropertyValue('--tone'));
       next.disabled = !available.some(s => s !== chosen);
       renderDetail();
       if (!dialog.open) dialog.showModal();
