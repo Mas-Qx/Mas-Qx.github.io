@@ -1,0 +1,487 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>学习资料库 · Firefly</title>
+<meta name="description" content="按章节翻阅计算机网络、人工智能和 Markdown 笔记。">
+<meta name="color-scheme" content="light dark">
+<link rel="canonical" href="https://mas-qx.github.io/study/index.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="学习资料库 · Firefly">
+<meta property="og:description" content="按章节翻阅计算机网络、人工智能和 Markdown 笔记。">
+<meta property="og:image" content="https://mas-qx.github.io/media/wallpaper1-card.webp">
+<link rel="icon" href="/media/profile-card.webp">
+<script>
+(() => {
+  let h=new Date().getHours(),mode
+  try{mode=localStorage.getItem('glow-theme')}catch{}
+  document.documentElement.dataset.theme=mode==='dark'||mode==='light'?mode:h>=18||h<6?'dark':'light'
+  document.documentElement.classList.add('js')
+})()
+</script>
+<link rel="preload" href="/media/outfit.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/css/glow.css"><link rel="stylesheet" href="/css/reader.css"><link rel="stylesheet" href="/css/music.css"><link rel="stylesheet" href="/css/worlds.css"><link rel="stylesheet" href="/css/atmosphere.css">
+<script defer src="/js/glow.js"></script><script defer src="/js/reader.js"></script><script defer src="/js/music.js"></script><script defer src="/js/worlds.js"></script>
+<meta name="generator" content="Hexo 7.3.0"></head>
+<body class="">
+<a href="#view" class="skip">跳到正文</a>
+<header class="mast">
+  <div class="mast-inner">
+    <a class="brand" href="/" aria-label="Firefly 首页"><svg viewBox="0 0 48 44" width="44" height="40" fill="currentColor" aria-hidden="true" class="firefly-mark">
+<path d="M21 27C10 25 0 14 2 5c11 0 18 10 19 22Z"/>
+<path d="M25 26C25 15 34 3 46 2c-1 12-10 21-21 24Z"/>
+<path d="M19 29C11 26 3 27 1 32c6 6 14 4 18-3Zm8 0c9-3 16-1 17 4-6 5-14 2-17-4Z"/>
+<path d="m23 27 2.7 5.8L23 43l-2.7-10.2zM20 10l2.1-2.4L23 3l1 4.6L26.4 10 24 12l-1 5-1-5z"/>
+</svg>
+<span>Firefly</span></a>
+    <nav class="primary" id="menu" aria-label="主导航">
+      <a href="/" data-match="home"><svg class="lucide lucide-house" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" > <path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8" /> <path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /> </svg>首页</a>
+      <div class="nav-group">
+        <button aria-expanded="false" data-match="read"><svg class="lucide lucide-book-open" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" > <path d="M12 7v14" /> <path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z" /> </svg>文章 <svg class="lucide lucide-chevron-down" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" > <path d="m6 9 6 6 6-6" /> </svg></button>
+        <div class="sub-menu">
+          
+          <a href="/archives/"><svg class="lucide lucide-archive" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" > <rect width="20" height="5" x="2" y="3" rx="1" /> <path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8" /> <path d="M10 12h4" /> </svg>文章归档</a>
+          <a href="/study/"><svg class="lucide lucide-graduation-cap" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" > <path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z" /> <path d="M22 10v6" /> <path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5" /> </svg>学习资料库</a>
+          <a href="/categories/"><svg class="lucide lucide-folder" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" > <path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z" /> </svg>文章分类</a>
+          <a href="/tags/"><svg class="lucide lucide-tags" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" > <path d="m15 5 6.3 6.3a2.4 2.4 0 0 1 0 3.4L17 19" /> <path d="M9.586 5.586A2 2 0 0 0 8.172 5H3a1 1 0 0 0-1 1v5.172a2 2 0 0 0 .586 1.414L8.29 18.29a2.426 2.426 0 0 0 3.42 0l3.58-3.58a2.426 2.426 0 0 0 0-3.42z" /> <circle cx="6.5" cy="9.5" r=".5" fill="currentColor" /> </svg>全部标签</a>
+        </div>
+      </div>
+      <div class="nav-group">
+        <button aria-expanded="false" data-match="world"><svg class="lucide lucide-orbit" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" > <circle cx="12" cy="12" r="3" /> <circle cx="19" cy="5" r="2" /> <circle cx="5" cy="19" r="2" /> <path d="M10.4 21.9a10 10 0 0 0 9.941-15.416" /> <path d="M13.5 2.1a10 10 0 0 0-9.841 15.416" /> </svg>我的世界 <svg class="lucide lucide-chevron-down" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" > <path d="m6 9 6 6 6-6" /> </svg></button>
+        <div class="sub-menu">
+          <a href="/anime/"><svg class="lucide lucide-tv-minimal-play" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" > <path d="M10 7.75a.75.75 0 0 1 1.142-.638l3.664 2.249a.75.75 0 0 1 0 1.278l-3.664 2.25a.75.75 0 0 1-1.142-.64z" /> <path d="M7 21h10" /> <rect width="20" height="14" x="2" y="3" rx="2" /> </svg>番剧收藏馆</a>
+          <a href="/games/"><svg class="lucide lucide-gamepad-2" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" > <line x1="6" x2="10" y1="11" y2="11" /> <line x1="8" x2="8" y1="9" y2="13" /> <line x1="15" x2="15.01" y1="12" y2="12" /> <line x1="18" x2="18.01" y1="10" y2="10" /> <path d="M17.32 5H6.68a4 4 0 0 0-3.978 3.59c-.006.052-.01.101-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258-.007-.05-.011-.1-.017-.151A4 4 0 0 0 17.32 5z" /> </svg>游戏开发室</a>
+        </div>
+      </div>
+      <a href="/music/" data-match="music"><svg class="lucide lucide-music-2" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" > <circle cx="8" cy="18" r="4" /> <path d="M12 18V2l7 4" /> </svg>音乐</a>
+      <a href="/link/" data-match="link"><svg class="lucide lucide-link-2" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" > <path d="M9 17H7A5 5 0 0 1 7 7h2" /> <path d="M15 7h2a5 5 0 1 1 0 10h-2" /> <line x1="8" x2="16" y1="12" y2="12" /> </svg>友链</a>
+      <a href="/about/" data-match="about"><svg class="lucide lucide-user-round" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" > <circle cx="12" cy="8" r="5" /> <path d="M20 21a8 8 0 0 0-16 0" /> </svg>关于我</a>
+    </nav>
+    <div class="actions">
+      <button class="icon-btn" data-search-open title="搜索文章 ( / )" aria-label="搜索文章"><svg class="lucide lucide-search" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" > <circle cx="11" cy="11" r="8" /> <path d="m21 21-4.3-4.3" /> </svg></button>
+      <button class="icon-btn" data-player-toggle title="迷你播放器" aria-label="迷你播放器"><svg class="lucide lucide-audio-lines" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" > <path d="M2 10v3" /> <path d="M6 6v11" /> <path d="M10 3v18" /> <path d="M14 8v7" /> <path d="M18 5v13" /> <path d="M22 10v3" /> </svg></button>
+      <button class="icon-btn" data-theme-toggle title="切换日夜" aria-label="切换日夜"><svg class="lucide lucide-moon" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" > <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" /> </svg><svg class="lucide lucide-sun" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" > <circle cx="12" cy="12" r="4" /> <path d="M12 2v2" /> <path d="M12 20v2" /> <path d="m4.93 4.93 1.41 1.41" /> <path d="m17.66 17.66 1.41 1.41" /> <path d="M2 12h2" /> <path d="M20 12h2" /> <path d="m6.34 17.66-1.41 1.41" /> <path d="m19.07 4.93-1.41 1.41" /> </svg></button>
+      <button class="icon-btn nav-trigger" aria-expanded="false" aria-controls="menu" aria-label="导航菜单"><svg class="lucide lucide-menu" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" > <line x1="4" x2="20" y1="12" y2="12" /> <line x1="4" x2="20" y1="6" y2="6" /> <line x1="4" x2="20" y1="18" y2="18" /> </svg><svg class="lucide lucide-x" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" > <path d="M18 6 6 18" /> <path d="m6 6 12 12" /> </svg></button>
+    </div>
+  </div>
+</header>
+<main id="view" tabindex="-1" data-home="no">
+  
+<div class="world wrap world-study" data-world="study">
+  
+    <header class="w-heading">
+      <div>
+        <span class="w-kicker">STUDY NOTES</span>
+        <h1>学习资料库</h1>
+        <p>按章节翻笔记，也可以直接搜一个知识点。</p>
+      </div>
+      <label class="w-find">
+        <svg class="lucide lucide-search" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" > <circle cx="11" cy="11" r="8" /> <path d="m21 21-4.3-4.3" /> </svg>
+        <input type="search" placeholder="试试 TCP、时延、代码块" aria-label="搜索标题和章节">
+      </label>
+    </header>
+    <div class="w-library">
+      
+        <section class="w-book" data-book>
+          <a class="w-binding" href="/2026/06/20/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%8E%9F%E7%90%86%EF%BC%88%E8%87%AA%E9%A1%B6%E5%90%91%E4%B8%8B%E6%96%B9%E6%B3%95%EF%BC%89%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0/">
+            <img src="/media/textphoto1-card.webp" loading="eager" alt="">
+            <span>VOL. 01</span>
+            <h2>计算机网络原理（自顶向下方法）学习笔记</h2>
+            <svg class="lucide lucide-arrow-right" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" > <path d="M5 12h14" /> <path d="m12 5 7 7-7 7" /> </svg>
+          </a>
+          
+            <ol>
+              
+                <li class="w-chapter">
+                  <a href="/2026/06/20/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%8E%9F%E7%90%86%EF%BC%88%E8%87%AA%E9%A1%B6%E5%90%91%E4%B8%8B%E6%96%B9%E6%B3%95%EF%BC%89%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0/#Part-1%EF%BC%9A%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E4%BD%93%E7%B3%BB%E7%BB%93%E6%9E%84">
+                    <span>01</span>计算机网络体系结构
+                  </a>
+                  
+                    <details>
+                      <summary aria-label="计算机网络体系结构，4 小节">4 小节 <svg class="lucide lucide-chevron-down" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" > <path d="m6 9 6 6 6-6" /> </svg></summary>
+                      <div>
+                        
+                          <a href="/2026/06/20/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%8E%9F%E7%90%86%EF%BC%88%E8%87%AA%E9%A1%B6%E5%90%91%E4%B8%8B%E6%96%B9%E6%B3%95%EF%BC%89%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0/#%E5%8D%8F%E8%AE%AE%E3%80%81%E6%8E%A5%E5%8F%A3%E4%B8%8E%E6%9C%8D%E5%8A%A1">协议、接口与服务</a>
+                        
+                          <a href="/2026/06/20/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%8E%9F%E7%90%86%EF%BC%88%E8%87%AA%E9%A1%B6%E5%90%91%E4%B8%8B%E6%96%B9%E6%B3%95%EF%BC%89%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0/#%E5%88%86%E5%B1%82%E7%BB%93%E6%9E%84%EF%BC%88Layered-Architecture%EF%BC%89">分层结构（Layered Architecture）</a>
+                        
+                          <a href="/2026/06/20/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%8E%9F%E7%90%86%EF%BC%88%E8%87%AA%E9%A1%B6%E5%90%91%E4%B8%8B%E6%96%B9%E6%B3%95%EF%BC%89%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0/#OSI-%E5%8F%82%E8%80%83%E6%A8%A1%E5%9E%8B%E4%B8%8E-TCP-IP-%E6%A8%A1%E5%9E%8B">OSI 参考模型与 TCP/IP 模型</a>
+                        
+                          <a href="/2026/06/20/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%8E%9F%E7%90%86%EF%BC%88%E8%87%AA%E9%A1%B6%E5%90%91%E4%B8%8B%E6%96%B9%E6%B3%95%EF%BC%89%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0/#%E6%97%B6%E5%BB%B6%E3%80%81%E4%B8%A2%E5%8C%85%E4%B8%8E%E5%90%9E%E5%90%90%E9%87%8F">时延、丢包与吞吐量</a>
+                        
+                      </div>
+                    </details>
+                  
+                </li>
+              
+                <li class="w-chapter">
+                  <a href="/2026/06/20/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%8E%9F%E7%90%86%EF%BC%88%E8%87%AA%E9%A1%B6%E5%90%91%E4%B8%8B%E6%96%B9%E6%B3%95%EF%BC%89%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0/#Part-2%EF%BC%9A%E7%89%A9%E7%90%86%E5%B1%82">
+                    <span>02</span>物理层
+                  </a>
+                  
+                    <details>
+                      <summary aria-label="物理层，5 小节">5 小节 <svg class="lucide lucide-chevron-down" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" > <path d="m6 9 6 6 6-6" /> </svg></summary>
+                      <div>
+                        
+                          <a href="/2026/06/20/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%8E%9F%E7%90%86%EF%BC%88%E8%87%AA%E9%A1%B6%E5%90%91%E4%B8%8B%E6%96%B9%E6%B3%95%EF%BC%89%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0/#%E4%B8%80%E4%BA%9B%E5%9F%BA%E6%9C%AC%E6%A6%82%E5%BF%B5">一些基本概念</a>
+                        
+                          <a href="/2026/06/20/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%8E%9F%E7%90%86%EF%BC%88%E8%87%AA%E9%A1%B6%E5%90%91%E4%B8%8B%E6%96%B9%E6%B3%95%EF%BC%89%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0/#%E4%B8%A4%E5%A4%A7%E7%BB%8F%E5%85%B8%E5%AE%9A%E5%BE%8B">两大经典定律</a>
+                        
+                          <a href="/2026/06/20/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%8E%9F%E7%90%86%EF%BC%88%E8%87%AA%E9%A1%B6%E5%90%91%E4%B8%8B%E6%96%B9%E6%B3%95%EF%BC%89%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0/#%E4%B8%89%E7%A7%8D%E4%BA%A4%E6%8D%A2%E6%96%B9%E5%BC%8F%EF%BC%88Three-Switching-Modes%EF%BC%89">三种交换方式（Three Switching Modes）</a>
+                        
+                          <a href="/2026/06/20/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%8E%9F%E7%90%86%EF%BC%88%E8%87%AA%E9%A1%B6%E5%90%91%E4%B8%8B%E6%96%B9%E6%B3%95%EF%BC%89%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0/#%E6%95%B0%E6%8D%AE%E6%8A%A5%EF%BC%88Datagram%EF%BC%89%E5%92%8C%E8%99%9A%E7%94%B5%E8%B7%AF%EF%BC%88Virtual-Circuit%EF%BC%89">数据报（Datagram）和虚电路（Virtual Circuit）</a>
+                        
+                          <a href="/2026/06/20/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%8E%9F%E7%90%86%EF%BC%88%E8%87%AA%E9%A1%B6%E5%90%91%E4%B8%8B%E6%96%B9%E6%B3%95%EF%BC%89%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0/#%E7%89%A9%E7%90%86%E5%B1%82%E8%AE%BE%E5%A4%87%EF%BC%88Physical-Layer-Devices%EF%BC%89">物理层设备（Physical Layer Devices）</a>
+                        
+                      </div>
+                    </details>
+                  
+                </li>
+              
+                <li class="w-chapter">
+                  <a href="/2026/06/20/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%8E%9F%E7%90%86%EF%BC%88%E8%87%AA%E9%A1%B6%E5%90%91%E4%B8%8B%E6%96%B9%E6%B3%95%EF%BC%89%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0/#Part-3%EF%BC%9A%E6%95%B0%E6%8D%AE%E9%93%BE%E8%B7%AF%E5%B1%82">
+                    <span>03</span>数据链路层
+                  </a>
+                  
+                    <details>
+                      <summary aria-label="数据链路层，8 小节">8 小节 <svg class="lucide lucide-chevron-down" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" > <path d="m6 9 6 6 6-6" /> </svg></summary>
+                      <div>
+                        
+                          <a href="/2026/06/20/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%8E%9F%E7%90%86%EF%BC%88%E8%87%AA%E9%A1%B6%E5%90%91%E4%B8%8B%E6%96%B9%E6%B3%95%EF%BC%89%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0/#CRC%EF%BC%9A%E5%BE%AA%E7%8E%AF%E5%86%97%E4%BD%99%E6%A0%A1%E9%AA%8C">CRC：循环冗余校验</a>
+                        
+                          <a href="/2026/06/20/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%8E%9F%E7%90%86%EF%BC%88%E8%87%AA%E9%A1%B6%E5%90%91%E4%B8%8B%E6%96%B9%E6%B3%95%EF%BC%89%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0/#%E6%B5%B7%E6%98%8E%E7%A0%81">海明码</a>
+                        
+                          <a href="/2026/06/20/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%8E%9F%E7%90%86%EF%BC%88%E8%87%AA%E9%A1%B6%E5%90%91%E4%B8%8B%E6%96%B9%E6%B3%95%EF%BC%89%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0/#CSMA-CD">CSMA/CD</a>
+                        
+                          <a href="/2026/06/20/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%8E%9F%E7%90%86%EF%BC%88%E8%87%AA%E9%A1%B6%E5%90%91%E4%B8%8B%E6%96%B9%E6%B3%95%EF%BC%89%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0/#%E5%B1%80%E5%9F%9F%E7%BD%91">局域网</a>
+                        
+                          <a href="/2026/06/20/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%8E%9F%E7%90%86%EF%BC%88%E8%87%AA%E9%A1%B6%E5%90%91%E4%B8%8B%E6%96%B9%E6%B3%95%EF%BC%89%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0/#MAC%E5%9C%B0%E5%9D%80">MAC地址</a>
+                        
+                          <a href="/2026/06/20/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%8E%9F%E7%90%86%EF%BC%88%E8%87%AA%E9%A1%B6%E5%90%91%E4%B8%8B%E6%96%B9%E6%B3%95%EF%BC%89%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0/#%E5%B9%BF%E5%9F%9F%E7%BD%91">广域网</a>
+                        
+                          <a href="/2026/06/20/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%8E%9F%E7%90%86%EF%BC%88%E8%87%AA%E9%A1%B6%E5%90%91%E4%B8%8B%E6%96%B9%E6%B3%95%EF%BC%89%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0/#%E6%BB%91%E7%AA%97%E6%9C%BA%E5%88%B6%E4%B8%8E%E4%B8%89%E7%A7%8D%E5%81%9C%E7%AD%89%E5%8D%8F%E8%AE%AE">滑窗机制与三种停等协议</a>
+                        
+                          <a href="/2026/06/20/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%8E%9F%E7%90%86%EF%BC%88%E8%87%AA%E9%A1%B6%E5%90%91%E4%B8%8B%E6%96%B9%E6%B3%95%EF%BC%89%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0/#%E7%BD%91%E6%A1%A5%EF%BC%88Bridge%EF%BC%89%E4%B8%8E%E4%BA%A4%E6%8D%A2%E6%9C%BA%EF%BC%88Switch%EF%BC%89">网桥（Bridge）与交换机（Switch）</a>
+                        
+                      </div>
+                    </details>
+                  
+                </li>
+              
+                <li class="w-chapter">
+                  <a href="/2026/06/20/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%8E%9F%E7%90%86%EF%BC%88%E8%87%AA%E9%A1%B6%E5%90%91%E4%B8%8B%E6%96%B9%E6%B3%95%EF%BC%89%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0/#Part-4%EF%BC%9A%E7%BD%91%E7%BB%9C%E5%B1%82">
+                    <span>04</span>网络层
+                  </a>
+                  
+                    <details>
+                      <summary aria-label="网络层，8 小节">8 小节 <svg class="lucide lucide-chevron-down" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" > <path d="m6 9 6 6 6-6" /> </svg></summary>
+                      <div>
+                        
+                          <a href="/2026/06/20/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%8E%9F%E7%90%86%EF%BC%88%E8%87%AA%E9%A1%B6%E5%90%91%E4%B8%8B%E6%96%B9%E6%B3%95%EF%BC%89%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0/#%E7%BD%91%E7%BB%9C%E5%B1%82%E7%9A%84%E5%8A%9F%E8%83%BD">网络层的功能</a>
+                        
+                          <a href="/2026/06/20/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%8E%9F%E7%90%86%EF%BC%88%E8%87%AA%E9%A1%B6%E5%90%91%E4%B8%8B%E6%96%B9%E6%B3%95%EF%BC%89%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0/#%E8%B7%AF%E7%94%B1%E7%AE%97%E6%B3%95">路由算法</a>
+                        
+                          <a href="/2026/06/20/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%8E%9F%E7%90%86%EF%BC%88%E8%87%AA%E9%A1%B6%E5%90%91%E4%B8%8B%E6%96%B9%E6%B3%95%EF%BC%89%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0/#IPv4">IPv4</a>
+                        
+                          <a href="/2026/06/20/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%8E%9F%E7%90%86%EF%BC%88%E8%87%AA%E9%A1%B6%E5%90%91%E4%B8%8B%E6%96%B9%E6%B3%95%EF%BC%89%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0/#IPv6">IPv6</a>
+                        
+                          <a href="/2026/06/20/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%8E%9F%E7%90%86%EF%BC%88%E8%87%AA%E9%A1%B6%E5%90%91%E4%B8%8B%E6%96%B9%E6%B3%95%EF%BC%89%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0/#%E8%B7%AF%E7%94%B1%E5%8D%8F%E8%AE%AE%EF%BC%88%E6%8E%8C%E6%8F%A1%EF%BC%89">路由协议（掌握）</a>
+                        
+                          <a href="/2026/06/20/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%8E%9F%E7%90%86%EF%BC%88%E8%87%AA%E9%A1%B6%E5%90%91%E4%B8%8B%E6%96%B9%E6%B3%95%EF%BC%89%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0/#IP%E7%BB%84%E6%92%AD%EF%BC%88Multicast%EF%BC%8C%E7%90%86%E8%A7%A3%EF%BC%89">IP组播（Multicast，理解）</a>
+                        
+                          <a href="/2026/06/20/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%8E%9F%E7%90%86%EF%BC%88%E8%87%AA%E9%A1%B6%E5%90%91%E4%B8%8B%E6%96%B9%E6%B3%95%EF%BC%89%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0/#%E7%A7%BB%E5%8A%A8IP%EF%BC%88%E4%BA%86%E8%A7%A3%EF%BC%89">移动IP（了解）</a>
+                        
+                          <a href="/2026/06/20/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%8E%9F%E7%90%86%EF%BC%88%E8%87%AA%E9%A1%B6%E5%90%91%E4%B8%8B%E6%96%B9%E6%B3%95%EF%BC%89%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0/#%E7%BD%91%E7%BB%9C%E5%B1%82%E8%AE%BE%E5%A4%87%E2%80%94%E2%80%94%E8%B7%AF%E7%94%B1%E5%99%A8%EF%BC%88Router%EF%BC%8C%E7%90%86%E8%A7%A3%EF%BC%89">网络层设备——路由器（Router，理解）</a>
+                        
+                      </div>
+                    </details>
+                  
+                </li>
+              
+                <li class="w-chapter">
+                  <a href="/2026/06/20/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%8E%9F%E7%90%86%EF%BC%88%E8%87%AA%E9%A1%B6%E5%90%91%E4%B8%8B%E6%96%B9%E6%B3%95%EF%BC%89%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0/#Part-5%EF%BC%9A%E4%BC%A0%E8%BE%93%E5%B1%82">
+                    <span>05</span>传输层
+                  </a>
+                  
+                    <details>
+                      <summary aria-label="传输层，4 小节">4 小节 <svg class="lucide lucide-chevron-down" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" > <path d="m6 9 6 6 6-6" /> </svg></summary>
+                      <div>
+                        
+                          <a href="/2026/06/20/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%8E%9F%E7%90%86%EF%BC%88%E8%87%AA%E9%A1%B6%E5%90%91%E4%B8%8B%E6%96%B9%E6%B3%95%EF%BC%89%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0/#%E4%BC%A0%E8%BE%93%E5%B1%82%E6%8F%90%E4%BE%9B%E7%9A%84%E6%9C%8D%E5%8A%A1%EF%BC%88%E6%8E%8C%E6%8F%A1%EF%BC%89">传输层提供的服务（掌握）</a>
+                        
+                          <a href="/2026/06/20/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%8E%9F%E7%90%86%EF%BC%88%E8%87%AA%E9%A1%B6%E5%90%91%E4%B8%8B%E6%96%B9%E6%B3%95%EF%BC%89%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0/#%E6%B5%81%E9%87%8F%E6%8E%A7%E5%88%B6%E4%B8%8E%E5%8F%AF%E9%9D%A0%E4%BC%A0%E8%BE%93%E6%9C%BA%E5%88%B6">流量控制与可靠传输机制</a>
+                        
+                          <a href="/2026/06/20/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%8E%9F%E7%90%86%EF%BC%88%E8%87%AA%E9%A1%B6%E5%90%91%E4%B8%8B%E6%96%B9%E6%B3%95%EF%BC%89%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0/#UDP%E5%8D%8F%E8%AE%AE%EF%BC%88%E6%8E%8C%E6%8F%A1%EF%BC%89">UDP协议（掌握）</a>
+                        
+                          <a href="/2026/06/20/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%8E%9F%E7%90%86%EF%BC%88%E8%87%AA%E9%A1%B6%E5%90%91%E4%B8%8B%E6%96%B9%E6%B3%95%EF%BC%89%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0/#TCP%E5%8D%8F%E8%AE%AE%EF%BC%88%E7%86%9F%E7%BB%83%E6%8E%8C%E6%8F%A1%EF%BC%89">TCP协议（熟练掌握）</a>
+                        
+                      </div>
+                    </details>
+                  
+                </li>
+              
+                <li class="w-chapter">
+                  <a href="/2026/06/20/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%8E%9F%E7%90%86%EF%BC%88%E8%87%AA%E9%A1%B6%E5%90%91%E4%B8%8B%E6%96%B9%E6%B3%95%EF%BC%89%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0/#Part-6%EF%BC%9A%E5%BA%94%E7%94%A8%E5%B1%82">
+                    <span>06</span>应用层
+                  </a>
+                  
+                    <details>
+                      <summary aria-label="应用层，5 小节">5 小节 <svg class="lucide lucide-chevron-down" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" > <path d="m6 9 6 6 6-6" /> </svg></summary>
+                      <div>
+                        
+                          <a href="/2026/06/20/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%8E%9F%E7%90%86%EF%BC%88%E8%87%AA%E9%A1%B6%E5%90%91%E4%B8%8B%E6%96%B9%E6%B3%95%EF%BC%89%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0/#%E7%BD%91%E7%BB%9C%E5%BA%94%E7%94%A8%E6%A8%A1%E5%9E%8B%EF%BC%88%E4%BA%86%E8%A7%A3%EF%BC%89">网络应用模型（了解）</a>
+                        
+                          <a href="/2026/06/20/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%8E%9F%E7%90%86%EF%BC%88%E8%87%AA%E9%A1%B6%E5%90%91%E4%B8%8B%E6%96%B9%E6%B3%95%EF%BC%89%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0/#DNS%E7%B3%BB%E7%BB%9F%EF%BC%88Domain-Name-System%EF%BC%8C%E7%90%86%E8%A7%A3%EF%BC%89">DNS系统（Domain Name System，理解）</a>
+                        
+                          <a href="/2026/06/20/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%8E%9F%E7%90%86%EF%BC%88%E8%87%AA%E9%A1%B6%E5%90%91%E4%B8%8B%E6%96%B9%E6%B3%95%EF%BC%89%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0/#FTP%E5%8D%8F%E8%AE%AE%EF%BC%88%E4%BA%86%E8%A7%A3%EF%BC%89">FTP协议（了解）</a>
+                        
+                          <a href="/2026/06/20/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%8E%9F%E7%90%86%EF%BC%88%E8%87%AA%E9%A1%B6%E5%90%91%E4%B8%8B%E6%96%B9%E6%B3%95%EF%BC%89%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0/#%E7%94%B5%E5%AD%90%E9%82%AE%E4%BB%B6%EF%BC%88%E4%BA%86%E8%A7%A3%EF%BC%89">电子邮件（了解）</a>
+                        
+                          <a href="/2026/06/20/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%8E%9F%E7%90%86%EF%BC%88%E8%87%AA%E9%A1%B6%E5%90%91%E4%B8%8B%E6%96%B9%E6%B3%95%EF%BC%89%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0/#WWW%EF%BC%88World-Wide-Web%EF%BC%8C%E4%B8%87%E7%BB%B4%E7%BD%91%EF%BC%8C%E4%BA%86%E8%A7%A3%EF%BC%89">WWW（World Wide Web，万维网，了解）</a>
+                        
+                      </div>
+                    </details>
+                  
+                </li>
+              
+            </ol>
+          
+        </section>
+      
+        <section class="w-book" data-book>
+          <a class="w-binding" href="/2026/09/18/%E7%90%AA%E9%9C%B2%E8%AF%BA%E9%83%BD%E8%83%BD%E7%9C%8B%E6%87%82%E7%9A%84AI%EF%BC%9A%E4%BB%8E%E5%85%A5%E9%97%A8%E5%88%B0%E5%85%A5%E5%9D%9F/">
+            <img src="/media/textphoto5-card.webp" loading="eager" alt="">
+            <span>VOL. 02 · 连载中</span>
+            <h2>琪露诺都能看懂的AI：从入门到入坟</h2>
+            <svg class="lucide lucide-arrow-right" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" > <path d="M5 12h14" /> <path d="m12 5 7 7-7 7" /> </svg>
+          </a>
+          
+            <ol>
+              
+                <li class="w-chapter">
+                  <a href="/2026/09/18/%E7%90%AA%E9%9C%B2%E8%AF%BA%E9%83%BD%E8%83%BD%E7%9C%8B%E6%87%82%E7%9A%84AI%EF%BC%9A%E4%BB%8E%E5%85%A5%E9%97%A8%E5%88%B0%E5%85%A5%E5%9D%9F/#%E5%BC%95%E8%A8%80%EF%BC%9A%E2%91%A8%E5%8F%B7%E5%AD%A6%E5%91%98%EF%BC%8C%E8%AF%B7%E5%85%A5%E5%BA%A7">
+                    <span>01</span>引言：⑨号学员，请入座
+                  </a>
+                  
+                </li>
+              
+                <li class="w-chapter">
+                  <a href="/2026/09/18/%E7%90%AA%E9%9C%B2%E8%AF%BA%E9%83%BD%E8%83%BD%E7%9C%8B%E6%87%82%E7%9A%84AI%EF%BC%9A%E4%BB%8E%E5%85%A5%E9%97%A8%E5%88%B0%E5%85%A5%E5%9D%9F/#%E7%AC%AC%E4%B8%80%E8%AF%BE%EF%BC%9A%E5%A4%A7%E8%82%A5%E9%B1%BC%E8%80%81%E5%B8%88%EF%BC%8C%E4%BD%A0%E7%AE%97%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD%E5%90%97%EF%BC%9F">
+                    <span>02</span>第一课：大肥鱼老师，你算人工智能吗？
+                  </a>
+                  
+                    <details>
+                      <summary aria-label="第一课：大肥鱼老师，你算人工智能吗？，5 小节">5 小节 <svg class="lucide lucide-chevron-down" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" > <path d="m6 9 6 6 6-6" /> </svg></summary>
+                      <div>
+                        
+                          <a href="/2026/09/18/%E7%90%AA%E9%9C%B2%E8%AF%BA%E9%83%BD%E8%83%BD%E7%9C%8B%E6%87%82%E7%9A%84AI%EF%BC%9A%E4%BB%8E%E5%85%A5%E9%97%A8%E5%88%B0%E5%85%A5%E5%9D%9F/#%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD%E8%BF%99%E4%B8%AA%E7%AD%90%E9%87%8C%EF%BC%8C%E7%A9%B6%E7%AB%9F%E5%A1%9E%E4%BA%86%E5%A4%9A%E5%B0%91%E4%B8%9C%E8%A5%BF%EF%BC%9F">人工智能这个筐里，究竟塞了多少东西？</a>
+                        
+                          <a href="/2026/09/18/%E7%90%AA%E9%9C%B2%E8%AF%BA%E9%83%BD%E8%83%BD%E7%9C%8B%E6%87%82%E7%9A%84AI%EF%BC%9A%E4%BB%8E%E5%85%A5%E9%97%A8%E5%88%B0%E5%85%A5%E5%9D%9F/#%E7%A6%81%E6%AD%A2%E5%A5%97%E5%A8%83%EF%BC%81%E8%BF%99%E9%87%8C%E7%AB%99%E4%B8%8D%E4%B8%8B%E9%82%A3%E4%B9%88%E5%A4%9A%E4%BA%BA%EF%BC%81">禁止套娃！这里站不下那么多人！</a>
+                        
+                          <a href="/2026/09/18/%E7%90%AA%E9%9C%B2%E8%AF%BA%E9%83%BD%E8%83%BD%E7%9C%8B%E6%87%82%E7%9A%84AI%EF%BC%9A%E4%BB%8E%E5%85%A5%E9%97%A8%E5%88%B0%E5%85%A5%E5%9D%9F/#%E4%BA%BA%E7%B1%BB%E4%B8%8D%E6%83%B3%E7%BB%A7%E7%BB%AD%E5%86%99%E8%A7%84%E5%88%99%EF%BC%8C%E4%BA%8E%E6%98%AF%E6%9C%BA%E5%99%A8%E8%A2%AB%E8%BF%AB%E5%BC%80%E5%A7%8B%E5%AD%A6%E4%B9%A0">人类不想继续写规则，于是机器被迫开始学习</a>
+                        
+                          <a href="/2026/09/18/%E7%90%AA%E9%9C%B2%E8%AF%BA%E9%83%BD%E8%83%BD%E7%9C%8B%E6%87%82%E7%9A%84AI%EF%BC%9A%E4%BB%8E%E5%85%A5%E9%97%A8%E5%88%B0%E5%85%A5%E5%9D%9F/#%E6%98%8E%E6%98%8E%E4%BB%A5%E5%89%8D%E5%8F%AA%E4%BC%9A%E5%88%86%E7%B1%BB%EF%BC%8C%E4%B8%BA%E4%BB%80%E4%B9%88%E7%8E%B0%E5%9C%A8%E7%AA%81%E7%84%B6%E4%BB%80%E4%B9%88%E9%83%BD%E8%83%BD%E7%94%9F%E6%88%90%E4%BA%86%EF%BC%9F">明明以前只会分类，为什么现在突然什么都能生成了？</a>
+                        
+                          <a href="/2026/09/18/%E7%90%AA%E9%9C%B2%E8%AF%BA%E9%83%BD%E8%83%BD%E7%9C%8B%E6%87%82%E7%9A%84AI%EF%BC%9A%E4%BB%8E%E5%85%A5%E9%97%A8%E5%88%B0%E5%85%A5%E5%9D%9F/#%E5%A4%A7%E8%82%A5%E9%B1%BC%E8%80%81%E5%B8%88%E7%9C%9F%E7%9A%84%E5%9C%A8%E6%80%9D%E8%80%83%E5%90%97%EF%BC%9F">大肥鱼老师真的在思考吗？</a>
+                        
+                      </div>
+                    </details>
+                  
+                </li>
+              
+            </ol>
+          
+        </section>
+      
+        <section class="w-book" data-book>
+          <a class="w-binding" href="/2026/06/17/Markdown%E8%AF%AD%E6%B3%95%E5%A4%A7%E5%85%A8/">
+            <img src="/media/textphoto2-card.webp" loading="lazy" alt="">
+            <span>VOL. 03</span>
+            <h2>Markdown 语法大全</h2>
+            <svg class="lucide lucide-arrow-right" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" > <path d="M5 12h14" /> <path d="m12 5 7 7-7 7" /> </svg>
+          </a>
+          
+            <ol>
+              
+                <li class="w-chapter">
+                  <a href="/2026/06/17/Markdown%E8%AF%AD%E6%B3%95%E5%A4%A7%E5%85%A8/#%F0%9F%93%9D-%E5%9F%BA%E7%A1%80%E8%AF%AD%E6%B3%95">
+                    <span>01</span>📝 基础语法
+                  </a>
+                  
+                    <details>
+                      <summary aria-label="📝 基础语法，8 小节">8 小节 <svg class="lucide lucide-chevron-down" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" > <path d="m6 9 6 6 6-6" /> </svg></summary>
+                      <div>
+                        
+                          <a href="/2026/06/17/Markdown%E8%AF%AD%E6%B3%95%E5%A4%A7%E5%85%A8/#%E6%A0%87%E9%A2%98">标题</a>
+                        
+                          <a href="/2026/06/17/Markdown%E8%AF%AD%E6%B3%95%E5%A4%A7%E5%85%A8/#%E5%AD%97%E4%BD%93%E6%A0%B7%E5%BC%8F">字体样式</a>
+                        
+                          <a href="/2026/06/17/Markdown%E8%AF%AD%E6%B3%95%E5%A4%A7%E5%85%A8/#%E5%88%97%E8%A1%A8">列表</a>
+                        
+                          <a href="/2026/06/17/Markdown%E8%AF%AD%E6%B3%95%E5%A4%A7%E5%85%A8/#%E5%BC%95%E7%94%A8">引用</a>
+                        
+                          <a href="/2026/06/17/Markdown%E8%AF%AD%E6%B3%95%E5%A4%A7%E5%85%A8/#%E5%88%86%E5%89%B2%E7%BA%BF">分割线</a>
+                        
+                          <a href="/2026/06/17/Markdown%E8%AF%AD%E6%B3%95%E5%A4%A7%E5%85%A8/#%E9%93%BE%E6%8E%A5">链接</a>
+                        
+                          <a href="/2026/06/17/Markdown%E8%AF%AD%E6%B3%95%E5%A4%A7%E5%85%A8/#%E5%9B%BE%E7%89%87">图片</a>
+                        
+                          <a href="/2026/06/17/Markdown%E8%AF%AD%E6%B3%95%E5%A4%A7%E5%85%A8/#%E8%A1%A8%E6%A0%BC">表格</a>
+                        
+                      </div>
+                    </details>
+                  
+                </li>
+              
+                <li class="w-chapter">
+                  <a href="/2026/06/17/Markdown%E8%AF%AD%E6%B3%95%E5%A4%A7%E5%85%A8/#%F0%9F%8E%A8-%E8%BF%9B%E9%98%B6%E8%AF%AD%E6%B3%95">
+                    <span>02</span>🎨 进阶语法
+                  </a>
+                  
+                    <details>
+                      <summary aria-label="🎨 进阶语法，4 小节">4 小节 <svg class="lucide lucide-chevron-down" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" > <path d="m6 9 6 6 6-6" /> </svg></summary>
+                      <div>
+                        
+                          <a href="/2026/06/17/Markdown%E8%AF%AD%E6%B3%95%E5%A4%A7%E5%85%A8/#%E4%BB%A3%E7%A0%81%E5%9D%97">代码块</a>
+                        
+                          <a href="/2026/06/17/Markdown%E8%AF%AD%E6%B3%95%E5%A4%A7%E5%85%A8/#%E8%84%9A%E6%B3%A8">脚注</a>
+                        
+                          <a href="/2026/06/17/Markdown%E8%AF%AD%E6%B3%95%E5%A4%A7%E5%85%A8/#%E6%8A%98%E5%8F%A0%E6%A1%86">折叠框</a>
+                        
+                          <a href="/2026/06/17/Markdown%E8%AF%AD%E6%B3%95%E5%A4%A7%E5%85%A8/#%E5%AE%9A%E4%B9%89%E5%88%97%E8%A1%A8">定义列表</a>
+                        
+                      </div>
+                    </details>
+                  
+                </li>
+              
+                <li class="w-chapter">
+                  <a href="/2026/06/17/Markdown%E8%AF%AD%E6%B3%95%E5%A4%A7%E5%85%A8/#%F0%9F%8C%88-Hexo-Butterfly-%E7%89%B9%E6%9C%89%E8%AF%AD%E6%B3%95">
+                    <span>03</span>🌈 Hexo/Butterfly 特有语法
+                  </a>
+                  
+                    <details>
+                      <summary aria-label="🌈 Hexo/Butterfly 特有语法，6 小节">6 小节 <svg class="lucide lucide-chevron-down" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" > <path d="m6 9 6 6 6-6" /> </svg></summary>
+                      <div>
+                        
+                          <a href="/2026/06/17/Markdown%E8%AF%AD%E6%B3%95%E5%A4%A7%E5%85%A8/#Note-%E6%8F%90%E7%A4%BA%E6%A1%86">Note 提示框</a>
+                        
+                          <a href="/2026/06/17/Markdown%E8%AF%AD%E6%B3%95%E5%A4%A7%E5%85%A8/#Label-%E6%A0%87%E7%AD%BE">Label 标签</a>
+                        
+                          <a href="/2026/06/17/Markdown%E8%AF%AD%E6%B3%95%E5%A4%A7%E5%85%A8/#%E6%8C%89%E9%92%AE">按钮</a>
+                        
+                          <a href="/2026/06/17/Markdown%E8%AF%AD%E6%B3%95%E5%A4%A7%E5%85%A8/#%E6%8A%98%E5%8F%A0%E5%9D%97">折叠块</a>
+                        
+                          <a href="/2026/06/17/Markdown%E8%AF%AD%E6%B3%95%E5%A4%A7%E5%85%A8/#%E5%8B%BE%E9%80%89%E6%A1%86">勾选框</a>
+                        
+                          <a href="/2026/06/17/Markdown%E8%AF%AD%E6%B3%95%E5%A4%A7%E5%85%A8/#%E6%97%B6%E9%97%B4%E7%BA%BF">时间线</a>
+                        
+                      </div>
+                    </details>
+                  
+                </li>
+              
+                <li class="w-chapter">
+                  <a href="/2026/06/17/Markdown%E8%AF%AD%E6%B3%95%E5%A4%A7%E5%85%A8/#%F0%9F%93%90-%E6%95%B0%E5%AD%A6%E5%85%AC%E5%BC%8F">
+                    <span>04</span>📐 数学公式
+                  </a>
+                  
+                </li>
+              
+                <li class="w-chapter">
+                  <a href="/2026/06/17/Markdown%E8%AF%AD%E6%B3%95%E5%A4%A7%E5%85%A8/#%F0%9F%94%A7-%E6%96%87%E7%AB%A0-Front-Matter-%E6%A8%A1%E6%9D%BF">
+                    <span>05</span>🔧 文章 Front-Matter 模板
+                  </a>
+                  
+                </li>
+              
+                <li class="w-chapter">
+                  <a href="/2026/06/17/Markdown%E8%AF%AD%E6%B3%95%E5%A4%A7%E5%85%A8/#%F0%9F%92%A1-%E5%B0%8F%E6%8A%80%E5%B7%A7">
+                    <span>06</span>💡 小技巧
+                  </a>
+                  
+                </li>
+              
+            </ol>
+          
+        </section>
+      
+        <section class="w-book" data-book>
+          <a class="w-binding" href="/2025/09/22/%E5%85%B3%E4%BA%8Ebutterfly%E8%B5%84%E6%BA%90%E7%9A%84%E7%9B%B8%E5%85%B3%E9%93%BE%E6%8E%A5/">
+            <img src="/media/wallpaper2-card.webp" loading="lazy" alt="">
+            <span>VOL. 04</span>
+            <h2>关于butterfly资源的相关链接</h2>
+            <svg class="lucide lucide-arrow-right" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" > <path d="M5 12h14" /> <path d="m12 5 7 7-7 7" /> </svg>
+          </a>
+          
+        </section>
+      
+        <section class="w-book" data-book>
+          <a class="w-binding" href="/2026/06/19/crc-check/">
+            <img src="/media/doufou1-card.webp" loading="lazy" alt="">
+            <span>VOL. 05 · 待续</span>
+            <h2>关于CRC检测是否出问题的证明</h2>
+            <svg class="lucide lucide-arrow-right" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" > <path d="M5 12h14" /> <path d="m12 5 7 7-7 7" /> </svg>
+          </a>
+          
+        </section>
+      
+    </div>
+    <div class="w-empty" hidden role="status">
+      <p>没有找到这个章节，换个短一点的词试试。</p>
+      <button type="button" class="w-link" data-reset>清空搜索</button>
+    </div>
+  
+</div>
+
+
+</main>
+<footer class="sole">
+  <div class="wrap"><div><svg viewBox="0 0 48 44" width="44" height="40" fill="currentColor" aria-hidden="true" class="firefly-mark">
+<path d="M21 27C10 25 0 14 2 5c11 0 18 10 19 22Z"/>
+<path d="M25 26C25 15 34 3 46 2c-1 12-10 21-21 24Z"/>
+<path d="M19 29C11 26 3 27 1 32c6 6 14 4 18-3Zm8 0c9-3 16-1 17 4-6 5-14 2-17-4Z"/>
+<path d="m23 27 2.7 5.8L23 43l-2.7-10.2zM20 10l2.1-2.4L23 3l1 4.6L26.4 10 24 12l-1 5-1-5z"/>
+</svg>
+ © 2026 Firefly</div>
+  <nav aria-label="页脚"><a href="/archives/">归档</a><a href="/study/">学习资料库</a><a href="/about/">关于我</a><a href="https://github.com/Mas-Qx" target="_blank" rel="noopener">GitHub <svg class="lucide lucide-arrow-up-right" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" > <path d="M7 7h10v10" /> <path d="M7 17 17 7" /> </svg></a></nav>
+  <div>Hexo <span>×</span> Glow</div></div>
+</footer>
+
+<audio id="glow-audio" preload="none" data-tracks="[{&#34;title&#34;:&#34;The Brave&#34;,&#34;artist&#34;:&#34;YOASOBI&#34;,&#34;src&#34;:&#34;/music/music1.mp3&#34;,&#34;cover&#34;:&#34;/music/cover1.jpg&#34;,&#34;sleeve&#34;:&#34;/media/text1-blog1-card.webp&#34;,&#34;seconds&#34;:194,&#34;lrc&#34;:null},{&#34;title&#34;:&#34;对不起，因为我是活在二次元的女孩&#34;,&#34;artist&#34;:&#34;初音ミク / 41スレ673&#34;,&#34;src&#34;:&#34;/music/rainbowgirl.mp3&#34;,&#34;cover&#34;:&#34;/music/cover2.jpg&#34;,&#34;seconds&#34;:238,&#34;sleeve&#34;:&#34;/music/cover2.jpg&#34;,&#34;lrc&#34;:null}]"></audio>
+<aside id="glow-mini" class="fm-mini" aria-label="迷你播放器" hidden>
+  <a href="/music/" class="fm-mini-link" title="打开音乐小屋">
+    <img data-fm-cover width="42" height="42" alt="">
+    <span>
+      <strong data-fm-title></strong>
+      <small data-fm-artist></small>
+    </span>
+    <svg class="lucide lucide-arrow-up-right" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" > <path d="M7 7h10v10" /> <path d="M7 17 17 7" /> </svg>
+  </a>
+  <button type="button" data-fm-action="play" aria-label="播放">
+    <span class="fm-play"><svg class="lucide lucide-play" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" > <polygon points="6 3 20 12 6 21 6 3" /> </svg></span>
+    <span class="fm-pause"><svg class="lucide lucide-pause" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" > <rect x="14" y="4" width="4" height="16" rx="1" /> <rect x="6" y="4" width="4" height="16" rx="1" /> </svg></span>
+  </button>
+  <button type="button" data-fm-action="next" aria-label="下一首" title="下一首"><svg class="lucide lucide-skip-forward" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" > <polygon points="5 4 15 12 5 20 5 4" /> <line x1="19" x2="19" y1="5" y2="19" /> </svg></button>
+  <button type="button" data-fm-action="close" aria-label="收起播放器" title="收起播放器"><svg class="lucide lucide-x" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" > <path d="M18 6 6 18" /> <path d="m6 6 12 12" /> </svg></button>
+  <span class="fm-mini-meter" aria-hidden="true"></span>
+</aside>
+
+<button id="go-up" class="icon-btn" title="回到顶部" aria-label="回到顶部" hidden><svg class="lucide lucide-arrow-up" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" > <path d="m5 12 7-7 7 7" /> <path d="M12 19V5" /> </svg></button>
+<dialog class="search-pane" aria-label="搜索文章">
+  <form method="dialog"><svg class="lucide lucide-search" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" > <circle cx="11" cy="11" r="8" /> <path d="m21 21-4.3-4.3" /> </svg><input type="search" placeholder="输入标题、标签或正文关键词" aria-label="搜索关键词" autofocus autocomplete="off"><button type="button" class="icon-btn" aria-label="关闭搜索"><svg class="lucide lucide-x" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" > <path d="M18 6 6 18" /> <path d="m6 6 12 12" /> </svg></button></form>
+  <div class="results" aria-live="polite"></div>
+</dialog>
+<aside class="desk" aria-label="看板娘" hidden data-pending="1">
+  <div class="desk-line" hidden>
+    <button data-hide-desk aria-label="关闭看板娘" title="关闭看板娘"><svg class="lucide lucide-x" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" > <path d="M18 6 6 18" /> <path d="m6 6 12 12" /> </svg></button>
+    <small>Firefly ✦</small><p aria-live="polite"></p>
+    <a href="/anime/">今晚看什么？</a>
+  </div>
+  <button class="desk-face" aria-label="和看板娘聊天" aria-expanded="false"><img width="58" height="58" src="/media/profile-card.webp" alt=""></button>
+</aside>
+<div class="toast" role="status"></div>
+</body>
+</html>

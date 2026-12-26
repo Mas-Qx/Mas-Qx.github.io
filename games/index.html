@@ -1,0 +1,345 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>游戏开发室 · Firefly</title>
+<meta name="description" content="Firefly 的 Godot 游戏开发手记，从《群星归位之前》开始。">
+<meta name="color-scheme" content="light dark">
+<link rel="canonical" href="https://mas-qx.github.io/games/index.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="游戏开发室 · Firefly">
+<meta property="og:description" content="Firefly 的 Godot 游戏开发手记，从《群星归位之前》开始。">
+<meta property="og:image" content="https://mas-qx.github.io/media/wallpaper1-card.webp">
+<link rel="icon" href="/media/profile-card.webp">
+<script>
+(() => {
+  let h=new Date().getHours(),mode
+  try{mode=localStorage.getItem('glow-theme')}catch{}
+  document.documentElement.dataset.theme=mode==='dark'||mode==='light'?mode:h>=18||h<6?'dark':'light'
+  document.documentElement.classList.add('js')
+})()
+</script>
+<link rel="preload" href="/media/outfit.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/css/glow.css"><link rel="stylesheet" href="/css/reader.css"><link rel="stylesheet" href="/css/music.css"><link rel="stylesheet" href="/css/worlds.css"><link rel="stylesheet" href="/css/atmosphere.css">
+<script defer src="/js/glow.js"></script><script defer src="/js/reader.js"></script><script defer src="/js/music.js"></script><script defer src="/js/worlds.js"></script>
+<meta name="generator" content="Hexo 7.3.0"></head>
+<body class="">
+<a href="#view" class="skip">跳到正文</a>
+<header class="mast">
+  <div class="mast-inner">
+    <a class="brand" href="/" aria-label="Firefly 首页"><svg viewBox="0 0 48 44" width="44" height="40" fill="currentColor" aria-hidden="true" class="firefly-mark">
+<path d="M21 27C10 25 0 14 2 5c11 0 18 10 19 22Z"/>
+<path d="M25 26C25 15 34 3 46 2c-1 12-10 21-21 24Z"/>
+<path d="M19 29C11 26 3 27 1 32c6 6 14 4 18-3Zm8 0c9-3 16-1 17 4-6 5-14 2-17-4Z"/>
+<path d="m23 27 2.7 5.8L23 43l-2.7-10.2zM20 10l2.1-2.4L23 3l1 4.6L26.4 10 24 12l-1 5-1-5z"/>
+</svg>
+<span>Firefly</span></a>
+    <nav class="primary" id="menu" aria-label="主导航">
+      <a href="/" data-match="home"><svg class="lucide lucide-house" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" > <path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8" /> <path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /> </svg>首页</a>
+      <div class="nav-group">
+        <button aria-expanded="false" data-match="read"><svg class="lucide lucide-book-open" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" > <path d="M12 7v14" /> <path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z" /> </svg>文章 <svg class="lucide lucide-chevron-down" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" > <path d="m6 9 6 6 6-6" /> </svg></button>
+        <div class="sub-menu">
+          
+          <a href="/archives/"><svg class="lucide lucide-archive" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" > <rect width="20" height="5" x="2" y="3" rx="1" /> <path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8" /> <path d="M10 12h4" /> </svg>文章归档</a>
+          <a href="/study/"><svg class="lucide lucide-graduation-cap" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" > <path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z" /> <path d="M22 10v6" /> <path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5" /> </svg>学习资料库</a>
+          <a href="/categories/"><svg class="lucide lucide-folder" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" > <path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z" /> </svg>文章分类</a>
+          <a href="/tags/"><svg class="lucide lucide-tags" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" > <path d="m15 5 6.3 6.3a2.4 2.4 0 0 1 0 3.4L17 19" /> <path d="M9.586 5.586A2 2 0 0 0 8.172 5H3a1 1 0 0 0-1 1v5.172a2 2 0 0 0 .586 1.414L8.29 18.29a2.426 2.426 0 0 0 3.42 0l3.58-3.58a2.426 2.426 0 0 0 0-3.42z" /> <circle cx="6.5" cy="9.5" r=".5" fill="currentColor" /> </svg>全部标签</a>
+        </div>
+      </div>
+      <div class="nav-group">
+        <button aria-expanded="false" data-match="world"><svg class="lucide lucide-orbit" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" > <circle cx="12" cy="12" r="3" /> <circle cx="19" cy="5" r="2" /> <circle cx="5" cy="19" r="2" /> <path d="M10.4 21.9a10 10 0 0 0 9.941-15.416" /> <path d="M13.5 2.1a10 10 0 0 0-9.841 15.416" /> </svg>我的世界 <svg class="lucide lucide-chevron-down" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" > <path d="m6 9 6 6 6-6" /> </svg></button>
+        <div class="sub-menu">
+          <a href="/anime/"><svg class="lucide lucide-tv-minimal-play" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" > <path d="M10 7.75a.75.75 0 0 1 1.142-.638l3.664 2.249a.75.75 0 0 1 0 1.278l-3.664 2.25a.75.75 0 0 1-1.142-.64z" /> <path d="M7 21h10" /> <rect width="20" height="14" x="2" y="3" rx="2" /> </svg>番剧收藏馆</a>
+          <a href="/games/"><svg class="lucide lucide-gamepad-2" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" > <line x1="6" x2="10" y1="11" y2="11" /> <line x1="8" x2="8" y1="9" y2="13" /> <line x1="15" x2="15.01" y1="12" y2="12" /> <line x1="18" x2="18.01" y1="10" y2="10" /> <path d="M17.32 5H6.68a4 4 0 0 0-3.978 3.59c-.006.052-.01.101-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258-.007-.05-.011-.1-.017-.151A4 4 0 0 0 17.32 5z" /> </svg>游戏开发室</a>
+        </div>
+      </div>
+      <a href="/music/" data-match="music"><svg class="lucide lucide-music-2" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" > <circle cx="8" cy="18" r="4" /> <path d="M12 18V2l7 4" /> </svg>音乐</a>
+      <a href="/link/" data-match="link"><svg class="lucide lucide-link-2" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" > <path d="M9 17H7A5 5 0 0 1 7 7h2" /> <path d="M15 7h2a5 5 0 1 1 0 10h-2" /> <line x1="8" x2="16" y1="12" y2="12" /> </svg>友链</a>
+      <a href="/about/" data-match="about"><svg class="lucide lucide-user-round" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" > <circle cx="12" cy="8" r="5" /> <path d="M20 21a8 8 0 0 0-16 0" /> </svg>关于我</a>
+    </nav>
+    <div class="actions">
+      <button class="icon-btn" data-search-open title="搜索文章 ( / )" aria-label="搜索文章"><svg class="lucide lucide-search" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" > <circle cx="11" cy="11" r="8" /> <path d="m21 21-4.3-4.3" /> </svg></button>
+      <button class="icon-btn" data-player-toggle title="迷你播放器" aria-label="迷你播放器"><svg class="lucide lucide-audio-lines" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" > <path d="M2 10v3" /> <path d="M6 6v11" /> <path d="M10 3v18" /> <path d="M14 8v7" /> <path d="M18 5v13" /> <path d="M22 10v3" /> </svg></button>
+      <button class="icon-btn" data-theme-toggle title="切换日夜" aria-label="切换日夜"><svg class="lucide lucide-moon" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" > <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" /> </svg><svg class="lucide lucide-sun" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" > <circle cx="12" cy="12" r="4" /> <path d="M12 2v2" /> <path d="M12 20v2" /> <path d="m4.93 4.93 1.41 1.41" /> <path d="m17.66 17.66 1.41 1.41" /> <path d="M2 12h2" /> <path d="M20 12h2" /> <path d="m6.34 17.66-1.41 1.41" /> <path d="m19.07 4.93-1.41 1.41" /> </svg></button>
+      <button class="icon-btn nav-trigger" aria-expanded="false" aria-controls="menu" aria-label="导航菜单"><svg class="lucide lucide-menu" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" > <line x1="4" x2="20" y1="12" y2="12" /> <line x1="4" x2="20" y1="6" y2="6" /> <line x1="4" x2="20" y1="18" y2="18" /> </svg><svg class="lucide lucide-x" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" > <path d="M18 6 6 18" /> <path d="m6 6 12 12" /> </svg></button>
+    </div>
+  </div>
+</header>
+<main id="view" tabindex="-1" data-home="no">
+  
+<div class="world wrap world-games" data-world="games">
+  
+    <header class="w-heading">
+      <div><span class="w-kicker">GAME DEV</span><h1>游戏开发室</h1></div>
+    </header>
+    <section class="w-night" aria-labelledby="w-game-title">
+      <div class="w-night-copy">
+        <span class="w-premise">GODOT <b>✧</b> PROJECT 01</span>
+        <h2 id="w-game-title">群星归位之前</h2>
+        <p lang="en">The Fool’s Gambit</p>
+        
+          <blockquote>「我说诡秘之主游戏做的太烂了，不如自己做一个」</blockquote>
+          <a href="/2026/09/18/%E7%BE%A4%E6%98%9F%E5%BD%92%E4%BD%8D%E4%B9%8B%E5%89%8D/" class="w-link">阅读立项宣言 <svg class="lucide lucide-arrow-right" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" > <path d="M5 12h14" /> <path d="m12 5 7 7-7 7" /> </svg></a>
+        
+      </div>
+      <div class="w-sky">
+        <div class="w-orrery" role="group" aria-label="点亮五颗星">
+          <svg viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <defs>
+              <path id="w-diamond" d="M0-12 2-2 9 0 2 2 0 12-2 2-9 0-2-2Z"/>
+              <radialGradient id="w-halo">
+                <stop stop-color="#c9ecff" stop-opacity=".62"/>
+                <stop offset=".35" stop-color="#8eb1ff" stop-opacity=".34"/>
+                <stop offset="1" stop-color="#848aff" stop-opacity="0"/>
+              </radialGradient>
+              <linearGradient id="w-moon" x1="0" x2="1" y1="0" y2="1">
+                <stop stop-color="#fff"/>
+                <stop offset="1" stop-color="#efc887"/>
+              </linearGradient>
+            </defs>
+            <circle cx="200" cy="200" r="149" fill="url(#w-halo)" class="w-star-glow"/>
+            <g fill="none" stroke="currentColor">
+              <circle cx="200" cy="200" r="179" opacity=".64"/>
+              <circle cx="200" cy="200" r="168" opacity=".67" stroke-width="5" stroke-dasharray="1 6.33"/>
+              <circle cx="200" cy="200" r="158" opacity=".6"/>
+              <circle cx="200" cy="200" r="136" opacity=".54" stroke-dasharray="3 4"/>
+              <g transform="translate(200 200)">
+                
+                  <g transform="rotate(0)">
+                    <path d="M0-155V-184M-4-177L0-191 4-177"/>
+                    <path d="M-4-152L0-156 4-152 0-148Z"/>
+                  </g>
+                
+                  <g transform="rotate(30)">
+                    <path d="M0-155V-184M-4-177L0-191 4-177"/>
+                    <path d="M-4-152L0-156 4-152 0-148Z"/>
+                  </g>
+                
+                  <g transform="rotate(60)">
+                    <path d="M0-155V-184M-4-177L0-191 4-177"/>
+                    <path d="M-4-152L0-156 4-152 0-148Z"/>
+                  </g>
+                
+                  <g transform="rotate(90)">
+                    <path d="M0-155V-184M-4-177L0-191 4-177"/>
+                    <path d="M-4-152L0-156 4-152 0-148Z"/>
+                  </g>
+                
+                  <g transform="rotate(120)">
+                    <path d="M0-155V-184M-4-177L0-191 4-177"/>
+                    <path d="M-4-152L0-156 4-152 0-148Z"/>
+                  </g>
+                
+                  <g transform="rotate(150)">
+                    <path d="M0-155V-184M-4-177L0-191 4-177"/>
+                    <path d="M-4-152L0-156 4-152 0-148Z"/>
+                  </g>
+                
+                  <g transform="rotate(180)">
+                    <path d="M0-155V-184M-4-177L0-191 4-177"/>
+                    <path d="M-4-152L0-156 4-152 0-148Z"/>
+                  </g>
+                
+                  <g transform="rotate(210)">
+                    <path d="M0-155V-184M-4-177L0-191 4-177"/>
+                    <path d="M-4-152L0-156 4-152 0-148Z"/>
+                  </g>
+                
+                  <g transform="rotate(240)">
+                    <path d="M0-155V-184M-4-177L0-191 4-177"/>
+                    <path d="M-4-152L0-156 4-152 0-148Z"/>
+                  </g>
+                
+                  <g transform="rotate(270)">
+                    <path d="M0-155V-184M-4-177L0-191 4-177"/>
+                    <path d="M-4-152L0-156 4-152 0-148Z"/>
+                  </g>
+                
+                  <g transform="rotate(300)">
+                    <path d="M0-155V-184M-4-177L0-191 4-177"/>
+                    <path d="M-4-152L0-156 4-152 0-148Z"/>
+                  </g>
+                
+                  <g transform="rotate(330)">
+                    <path d="M0-155V-184M-4-177L0-191 4-177"/>
+                    <path d="M-4-152L0-156 4-152 0-148Z"/>
+                  </g>
+                
+                <g class="w-rotor">
+                  <ellipse rx="162" ry="54" transform="rotate(30)" opacity=".58"/>
+                  <ellipse rx="162" ry="54" transform="rotate(-30)" opacity=".58"/>
+                  <circle r="3" cx="141" cy="-81" fill="currentColor"/>
+                  <circle r="3" cx="-141" cy="-81" fill="currentColor"/>
+                </g>
+              </g>
+              <path d="M200 64L280 310 71 158 329 158 120 310Z" opacity=".28"/>
+              
+                <path class="w-beam" data-from="0" data-to="2" d="M200 64L280 310"/>
+              
+                <path class="w-beam" data-from="1" data-to="3" d="M329 158L120 310"/>
+              
+                <path class="w-beam" data-from="2" data-to="4" d="M280 310L71 158"/>
+              
+                <path class="w-beam" data-from="3" data-to="0" d="M120 310L200 64"/>
+              
+                <path class="w-beam" data-from="4" data-to="1" d="M71 158L329 158"/>
+              
+              <circle cx="200" cy="200" r="42" stroke-dasharray="1 4"/>
+            </g>
+            <path d="M211 171A31 31 0 1 0 230 212A30 30 0 0 1 211 171Z" fill="url(#w-moon)"/>
+            <use href="#w-diamond" transform="translate(213 188) scale(.88)" fill="#fff4d2"/>
+            
+              <use href="#w-diamond" fill="#f8f6ff" transform="translate(256 200) scale(0.10)"/>
+            
+              <use href="#w-diamond" fill="#f8f6ff" transform="translate(313 223) scale(0.14)"/>
+            
+              <use href="#w-diamond" fill="#f8f6ff" transform="translate(269 230) scale(0.18)"/>
+            
+              <use href="#w-diamond" fill="#f8f6ff" transform="translate(310 277) scale(0.22)"/>
+            
+              <use href="#w-diamond" fill="#f8f6ff" transform="translate(265 268) scale(0.26)"/>
+            
+              <use href="#w-diamond" fill="#f8f6ff" transform="translate(281 330) scale(0.30)"/>
+            
+              <use href="#w-diamond" fill="#f8f6ff" transform="translate(239 306) scale(0.10)"/>
+            
+              <use href="#w-diamond" fill="#f8f6ff" transform="translate(211 272) scale(0.14)"/>
+            
+              <use href="#w-diamond" fill="#f8f6ff" transform="translate(193 332) scale(0.18)"/>
+            
+              <use href="#w-diamond" fill="#f8f6ff" transform="translate(177 289) scale(0.22)"/>
+            
+              <use href="#w-diamond" fill="#f8f6ff" transform="translate(134 336) scale(0.26)"/>
+            
+              <use href="#w-diamond" fill="#f8f6ff" transform="translate(132 288) scale(0.30)"/>
+            
+              <use href="#w-diamond" fill="#f8f6ff" transform="translate(146 246) scale(0.10)"/>
+            
+              <use href="#w-diamond" fill="#f8f6ff" transform="translate(86 263) scale(0.14)"/>
+            
+              <use href="#w-diamond" fill="#f8f6ff" transform="translate(114 227) scale(0.18)"/>
+            
+              <use href="#w-diamond" fill="#f8f6ff" transform="translate(52 215) scale(0.22)"/>
+            
+              <use href="#w-diamond" fill="#f8f6ff" transform="translate(92 189) scale(0.26)"/>
+            
+              <use href="#w-diamond" fill="#f8f6ff" transform="translate(134 179) scale(0.30)"/>
+            
+              <use href="#w-diamond" fill="#f8f6ff" transform="translate(88 138) scale(0.10)"/>
+            
+              <use href="#w-diamond" fill="#f8f6ff" transform="translate(133 143) scale(0.14)"/>
+            
+              <use href="#w-diamond" fill="#f8f6ff" transform="translate(110 84) scale(0.18)"/>
+            
+              <use href="#w-diamond" fill="#f8f6ff" transform="translate(153 104) scale(0.22)"/>
+            
+              <use href="#w-diamond" fill="#f8f6ff" transform="translate(183 135) scale(0.26)"/>
+            
+              <use href="#w-diamond" fill="#f8f6ff" transform="translate(193 74) scale(0.30)"/>
+            
+              <use href="#w-diamond" fill="#f8f6ff" transform="translate(213 115) scale(0.10)"/>
+            
+              <use href="#w-diamond" fill="#f8f6ff" transform="translate(250 64) scale(0.14)"/>
+            
+              <use href="#w-diamond" fill="#f8f6ff" transform="translate(255 111) scale(0.18)"/>
+            
+              <use href="#w-diamond" fill="#f8f6ff" transform="translate(245 153) scale(0.22)"/>
+            
+              <use href="#w-diamond" fill="#f8f6ff" transform="translate(302 129) scale(0.26)"/>
+            
+              <use href="#w-diamond" fill="#f8f6ff" transform="translate(277 167) scale(0.30)"/>
+            
+              <use href="#w-diamond" fill="#f8f6ff" transform="translate(340 171) scale(0.10)"/>
+            
+          </svg>
+          
+            <button type="button" class="w-star" style="left:50%;top:16%" aria-label="星星 1" aria-pressed="false">
+              <svg viewBox="-15 -15 30 30" aria-hidden="true"><use href="#w-diamond" fill="currentColor"/></svg>
+            </button>
+          
+            <button type="button" class="w-star" style="left:82.25%;top:39.5%" aria-label="星星 2" aria-pressed="false">
+              <svg viewBox="-15 -15 30 30" aria-hidden="true"><use href="#w-diamond" fill="currentColor"/></svg>
+            </button>
+          
+            <button type="button" class="w-star" style="left:70%;top:77.5%" aria-label="星星 3" aria-pressed="false">
+              <svg viewBox="-15 -15 30 30" aria-hidden="true"><use href="#w-diamond" fill="currentColor"/></svg>
+            </button>
+          
+            <button type="button" class="w-star" style="left:30%;top:77.5%" aria-label="星星 4" aria-pressed="false">
+              <svg viewBox="-15 -15 30 30" aria-hidden="true"><use href="#w-diamond" fill="currentColor"/></svg>
+            </button>
+          
+            <button type="button" class="w-star" style="left:17.75%;top:39.5%" aria-label="星星 5" aria-pressed="false">
+              <svg viewBox="-15 -15 30 30" aria-hidden="true"><use href="#w-diamond" fill="currentColor"/></svg>
+            </button>
+          
+        </div>
+        <p role="status" data-sky-status>点亮星图上的五颗星</p>
+        <button type="button" class="w-again" hidden>重置星图</button>
+      </div>
+    </section>
+    <section class="w-log">
+      <h2>开发手记</h2>
+      
+        <a href="/2026/09/18/%E7%BE%A4%E6%98%9F%E5%BD%92%E4%BD%8D%E4%B9%8B%E5%89%8D/">
+          <time datetime="2026-09-18">2026.09.18</time>
+          <span>群星归位之前</span>
+          <svg class="lucide lucide-arrow-right" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" > <path d="M5 12h14" /> <path d="m12 5 7 7-7 7" /> </svg>
+        </a>
+      
+    </section>
+
+  
+</div>
+
+
+</main>
+<footer class="sole">
+  <div class="wrap"><div><svg viewBox="0 0 48 44" width="44" height="40" fill="currentColor" aria-hidden="true" class="firefly-mark">
+<path d="M21 27C10 25 0 14 2 5c11 0 18 10 19 22Z"/>
+<path d="M25 26C25 15 34 3 46 2c-1 12-10 21-21 24Z"/>
+<path d="M19 29C11 26 3 27 1 32c6 6 14 4 18-3Zm8 0c9-3 16-1 17 4-6 5-14 2-17-4Z"/>
+<path d="m23 27 2.7 5.8L23 43l-2.7-10.2zM20 10l2.1-2.4L23 3l1 4.6L26.4 10 24 12l-1 5-1-5z"/>
+</svg>
+ © 2026 Firefly</div>
+  <nav aria-label="页脚"><a href="/archives/">归档</a><a href="/study/">学习资料库</a><a href="/about/">关于我</a><a href="https://github.com/Mas-Qx" target="_blank" rel="noopener">GitHub <svg class="lucide lucide-arrow-up-right" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" > <path d="M7 7h10v10" /> <path d="M7 17 17 7" /> </svg></a></nav>
+  <div>Hexo <span>×</span> Glow</div></div>
+</footer>
+
+<audio id="glow-audio" preload="none" data-tracks="[{&#34;title&#34;:&#34;The Brave&#34;,&#34;artist&#34;:&#34;YOASOBI&#34;,&#34;src&#34;:&#34;/music/music1.mp3&#34;,&#34;cover&#34;:&#34;/music/cover1.jpg&#34;,&#34;sleeve&#34;:&#34;/media/text1-blog1-card.webp&#34;,&#34;seconds&#34;:194,&#34;lrc&#34;:null},{&#34;title&#34;:&#34;对不起，因为我是活在二次元的女孩&#34;,&#34;artist&#34;:&#34;初音ミク / 41スレ673&#34;,&#34;src&#34;:&#34;/music/rainbowgirl.mp3&#34;,&#34;cover&#34;:&#34;/music/cover2.jpg&#34;,&#34;seconds&#34;:238,&#34;sleeve&#34;:&#34;/music/cover2.jpg&#34;,&#34;lrc&#34;:null}]"></audio>
+<aside id="glow-mini" class="fm-mini" aria-label="迷你播放器" hidden>
+  <a href="/music/" class="fm-mini-link" title="打开音乐小屋">
+    <img data-fm-cover width="42" height="42" alt="">
+    <span>
+      <strong data-fm-title></strong>
+      <small data-fm-artist></small>
+    </span>
+    <svg class="lucide lucide-arrow-up-right" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" > <path d="M7 7h10v10" /> <path d="M7 17 17 7" /> </svg>
+  </a>
+  <button type="button" data-fm-action="play" aria-label="播放">
+    <span class="fm-play"><svg class="lucide lucide-play" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" > <polygon points="6 3 20 12 6 21 6 3" /> </svg></span>
+    <span class="fm-pause"><svg class="lucide lucide-pause" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" > <rect x="14" y="4" width="4" height="16" rx="1" /> <rect x="6" y="4" width="4" height="16" rx="1" /> </svg></span>
+  </button>
+  <button type="button" data-fm-action="next" aria-label="下一首" title="下一首"><svg class="lucide lucide-skip-forward" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" > <polygon points="5 4 15 12 5 20 5 4" /> <line x1="19" x2="19" y1="5" y2="19" /> </svg></button>
+  <button type="button" data-fm-action="close" aria-label="收起播放器" title="收起播放器"><svg class="lucide lucide-x" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" > <path d="M18 6 6 18" /> <path d="m6 6 12 12" /> </svg></button>
+  <span class="fm-mini-meter" aria-hidden="true"></span>
+</aside>
+
+<button id="go-up" class="icon-btn" title="回到顶部" aria-label="回到顶部" hidden><svg class="lucide lucide-arrow-up" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" > <path d="m5 12 7-7 7 7" /> <path d="M12 19V5" /> </svg></button>
+<dialog class="search-pane" aria-label="搜索文章">
+  <form method="dialog"><svg class="lucide lucide-search" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" > <circle cx="11" cy="11" r="8" /> <path d="m21 21-4.3-4.3" /> </svg><input type="search" placeholder="输入标题、标签或正文关键词" aria-label="搜索关键词" autofocus autocomplete="off"><button type="button" class="icon-btn" aria-label="关闭搜索"><svg class="lucide lucide-x" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" > <path d="M18 6 6 18" /> <path d="m6 6 12 12" /> </svg></button></form>
+  <div class="results" aria-live="polite"></div>
+</dialog>
+<aside class="desk" aria-label="看板娘" hidden data-pending="1">
+  <div class="desk-line" hidden>
+    <button data-hide-desk aria-label="关闭看板娘" title="关闭看板娘"><svg class="lucide lucide-x" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" > <path d="M18 6 6 18" /> <path d="m6 6 12 12" /> </svg></button>
+    <small>Firefly ✦</small><p aria-live="polite"></p>
+    <a href="/anime/">今晚看什么？</a>
+  </div>
+  <button class="desk-face" aria-label="和看板娘聊天" aria-expanded="false"><img width="58" height="58" src="/media/profile-card.webp" alt=""></button>
+</aside>
+<div class="toast" role="status"></div>
+</body>
+</html>

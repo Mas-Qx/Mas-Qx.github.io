@@ -1,207 +1,233 @@
-<!DOCTYPE html><html lang="zh-CN" data-theme="light"><head><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1.0,viewport-fit=cover"><title>群星归位之前 | FIREFLY</title><meta name="author" content="Firefly"><meta name="copyright" content="Firefly"><meta name="format-detection" content="telephone=no"><meta name="theme-color" content="ffffff"><meta name="description" content="The Fool&#39;s Gambit">
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>群星归位之前 · Firefly</title>
+<meta name="description" content="The Fool&#39;s Gambit">
+<meta name="color-scheme" content="light dark">
+<link rel="canonical" href="https://mas-qx.github.io/2026/09/18/%E7%BE%A4%E6%98%9F%E5%BD%92%E4%BD%8D%E4%B9%8B%E5%89%8D/">
 <meta property="og:type" content="article">
-<meta property="og:title" content="群星归位之前">
-<meta property="og:url" content="http://mas-qx.github.io/2026/09/18/%E7%BE%A4%E6%98%9F%E5%BD%92%E4%BD%8D%E4%B9%8B%E5%89%8D/index.html">
-<meta property="og:site_name" content="FIREFLY">
+<meta property="og:title" content="群星归位之前 · Firefly">
 <meta property="og:description" content="The Fool&#39;s Gambit">
-<meta property="og:locale" content="zh_CN">
-<meta property="og:image" content="http://mas-qx.github.io/img/textphoto3.png">
-<meta property="article:published_time" content="2026-09-18T10:18:00.000Z">
-<meta property="article:modified_time" content="2026-09-18T05:48:55.870Z">
-<meta property="article:author" content="Firefly">
-<meta property="article:tag" content="密码学,游戏开发,Godot,二次元,编程,技术博客">
-<meta name="twitter:card" content="summary">
-<meta name="twitter:image" content="http://mas-qx.github.io/img/textphoto3.png"><script type="application/ld+json">{
-  "@context": "https://schema.org",
-  "@type": "BlogPosting",
-  "headline": "群星归位之前",
-  "url": "http://mas-qx.github.io/2026/09/18/%E7%BE%A4%E6%98%9F%E5%BD%92%E4%BD%8D%E4%B9%8B%E5%89%8D/",
-  "image": "http://mas-qx.github.io/img/textphoto3.png",
-  "datePublished": "2026-09-18T10:18:00.000Z",
-  "dateModified": "2026-09-18T05:48:55.870Z",
-  "author": [
-    {
-      "@type": "Person",
-      "name": "Firefly",
-      "url": "http://Mas-Qx.github.io"
-    }
-  ]
-}</script><link rel="shortcut icon" href="/img/profile.jpg"><link rel="canonical" href="http://mas-qx.github.io/2026/09/18/%E7%BE%A4%E6%98%9F%E5%BD%92%E4%BD%8D%E4%B9%8B%E5%89%8D/index.html"><link rel="preconnect" href="//cdn.jsdelivr.net"/><link rel="preconnect" href="//busuanzi.ibruce.info"/><link rel="stylesheet" href="/css/index.css"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free/css/all.min.css"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fancyapps/ui/dist/fancybox/fancybox.min.css" media="print" onload="this.media='all'"><script>
-    (() => {
-      
-    const saveToLocal = {
-      set: (key, value, ttl) => {
-        if (!ttl) return
-        const expiry = Date.now() + ttl * 86400000
-        localStorage.setItem(key, JSON.stringify({ value, expiry }))
-      },
-      get: key => {
-        const itemStr = localStorage.getItem(key)
-        if (!itemStr) return undefined
-        const { value, expiry } = JSON.parse(itemStr)
-        if (Date.now() > expiry) {
-          localStorage.removeItem(key)
-          return undefined
-        }
-        return value
-      }
-    }
-
-    window.btf = {
-      saveToLocal,
-      getScript: (url, attr = {}) => new Promise((resolve, reject) => {
-        const script = document.createElement('script')
-        script.src = url
-        script.async = true
-        Object.entries(attr).forEach(([key, val]) => script.setAttribute(key, val))
-        script.onload = script.onreadystatechange = () => {
-          if (!script.readyState || /loaded|complete/.test(script.readyState)) resolve()
-        }
-        script.onerror = reject
-        document.head.appendChild(script)
-      }),
-      getCSS: (url, id) => new Promise((resolve, reject) => {
-        const link = document.createElement('link')
-        link.rel = 'stylesheet'
-        link.href = url
-        if (id) link.id = id
-        link.onload = link.onreadystatechange = () => {
-          if (!link.readyState || /loaded|complete/.test(link.readyState)) resolve()
-        }
-        link.onerror = reject
-        document.head.appendChild(link)
-      }),
-      addGlobalFn: (key, fn, name = false, parent = window) => {
-        if (!false && key.startsWith('pjax')) return
-        const globalFn = parent.globalFn || {}
-        globalFn[key] = globalFn[key] || {}
-        globalFn[key][name || Object.keys(globalFn[key]).length] = fn
-        parent.globalFn = globalFn
-      }
-    }
-  
-      
-      const activateDarkMode = () => {
-        document.documentElement.setAttribute('data-theme', 'dark')
-        if (document.querySelector('meta[name="theme-color"]') !== null) {
-          document.querySelector('meta[name="theme-color"]').setAttribute('content', '#0d0d0d')
-        }
-      }
-      const activateLightMode = () => {
-        document.documentElement.setAttribute('data-theme', 'light')
-        if (document.querySelector('meta[name="theme-color"]') !== null) {
-          document.querySelector('meta[name="theme-color"]').setAttribute('content', 'ffffff')
-        }
-      }
-
-      btf.activateDarkMode = activateDarkMode
-      btf.activateLightMode = activateLightMode
-
-      const theme = saveToLocal.get('theme')
-    
-          theme === 'dark' ? activateDarkMode() : theme === 'light' ? activateLightMode() : null
+<meta property="og:image" content="https://mas-qx.github.io/media/textphoto3-card.webp">
+<link rel="icon" href="/media/profile-card.webp">
+<script>
+(() => {
+  let h=new Date().getHours(),mode
+  try{mode=localStorage.getItem('glow-theme')}catch{}
+  document.documentElement.dataset.theme=mode==='dark'||mode==='light'?mode:h>=18||h<6?'dark':'light'
+  document.documentElement.classList.add('js')
+})()
+</script>
+<link rel="preload" href="/media/outfit.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/css/glow.css"><link rel="stylesheet" href="/css/reader.css"><link rel="stylesheet" href="/css/music.css"><link rel="stylesheet" href="/css/worlds.css"><link rel="stylesheet" href="/css/atmosphere.css">
+<script defer src="/js/glow.js"></script><script defer src="/js/reader.js"></script><script defer src="/js/music.js"></script><script defer src="/js/worlds.js"></script>
+<meta name="generator" content="Hexo 7.3.0"></head>
+<body class="">
+<a href="#view" class="skip">跳到正文</a>
+<header class="mast">
+  <div class="mast-inner">
+    <a class="brand" href="/" aria-label="Firefly 首页"><svg viewBox="0 0 48 44" width="44" height="40" fill="currentColor" aria-hidden="true" class="firefly-mark">
+<path d="M21 27C10 25 0 14 2 5c11 0 18 10 19 22Z"/>
+<path d="M25 26C25 15 34 3 46 2c-1 12-10 21-21 24Z"/>
+<path d="M19 29C11 26 3 27 1 32c6 6 14 4 18-3Zm8 0c9-3 16-1 17 4-6 5-14 2-17-4Z"/>
+<path d="m23 27 2.7 5.8L23 43l-2.7-10.2zM20 10l2.1-2.4L23 3l1 4.6L26.4 10 24 12l-1 5-1-5z"/>
+</svg>
+<span>Firefly</span></a>
+    <nav class="primary" id="menu" aria-label="主导航">
+      <a href="/" data-match="home"><svg class="lucide lucide-house" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" > <path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8" /> <path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /> </svg>首页</a>
+      <div class="nav-group">
+        <button aria-expanded="false" data-match="read"><svg class="lucide lucide-book-open" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" > <path d="M12 7v14" /> <path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z" /> </svg>文章 <svg class="lucide lucide-chevron-down" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" > <path d="m6 9 6 6 6-6" /> </svg></button>
+        <div class="sub-menu">
+          
+          <a href="/archives/"><svg class="lucide lucide-archive" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" > <rect width="20" height="5" x="2" y="3" rx="1" /> <path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8" /> <path d="M10 12h4" /> </svg>文章归档</a>
+          <a href="/study/"><svg class="lucide lucide-graduation-cap" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" > <path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z" /> <path d="M22 10v6" /> <path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5" /> </svg>学习资料库</a>
+          <a href="/categories/"><svg class="lucide lucide-folder" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" > <path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z" /> </svg>文章分类</a>
+          <a href="/tags/"><svg class="lucide lucide-tags" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" > <path d="m15 5 6.3 6.3a2.4 2.4 0 0 1 0 3.4L17 19" /> <path d="M9.586 5.586A2 2 0 0 0 8.172 5H3a1 1 0 0 0-1 1v5.172a2 2 0 0 0 .586 1.414L8.29 18.29a2.426 2.426 0 0 0 3.42 0l3.58-3.58a2.426 2.426 0 0 0 0-3.42z" /> <circle cx="6.5" cy="9.5" r=".5" fill="currentColor" /> </svg>全部标签</a>
+        </div>
+      </div>
+      <div class="nav-group">
+        <button aria-expanded="false" data-match="world"><svg class="lucide lucide-orbit" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" > <circle cx="12" cy="12" r="3" /> <circle cx="19" cy="5" r="2" /> <circle cx="5" cy="19" r="2" /> <path d="M10.4 21.9a10 10 0 0 0 9.941-15.416" /> <path d="M13.5 2.1a10 10 0 0 0-9.841 15.416" /> </svg>我的世界 <svg class="lucide lucide-chevron-down" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" > <path d="m6 9 6 6 6-6" /> </svg></button>
+        <div class="sub-menu">
+          <a href="/anime/"><svg class="lucide lucide-tv-minimal-play" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" > <path d="M10 7.75a.75.75 0 0 1 1.142-.638l3.664 2.249a.75.75 0 0 1 0 1.278l-3.664 2.25a.75.75 0 0 1-1.142-.64z" /> <path d="M7 21h10" /> <rect width="20" height="14" x="2" y="3" rx="2" /> </svg>番剧收藏馆</a>
+          <a href="/games/"><svg class="lucide lucide-gamepad-2" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" > <line x1="6" x2="10" y1="11" y2="11" /> <line x1="8" x2="8" y1="9" y2="13" /> <line x1="15" x2="15.01" y1="12" y2="12" /> <line x1="18" x2="18.01" y1="10" y2="10" /> <path d="M17.32 5H6.68a4 4 0 0 0-3.978 3.59c-.006.052-.01.101-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258-.007-.05-.011-.1-.017-.151A4 4 0 0 0 17.32 5z" /> </svg>游戏开发室</a>
+        </div>
+      </div>
+      <a href="/music/" data-match="music"><svg class="lucide lucide-music-2" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" > <circle cx="8" cy="18" r="4" /> <path d="M12 18V2l7 4" /> </svg>音乐</a>
+      <a href="/link/" data-match="link"><svg class="lucide lucide-link-2" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" > <path d="M9 17H7A5 5 0 0 1 7 7h2" /> <path d="M15 7h2a5 5 0 1 1 0 10h-2" /> <line x1="8" x2="16" y1="12" y2="12" /> </svg>友链</a>
+      <a href="/about/" data-match="about"><svg class="lucide lucide-user-round" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" > <circle cx="12" cy="8" r="5" /> <path d="M20 21a8 8 0 0 0-16 0" /> </svg>关于我</a>
+    </nav>
+    <div class="actions">
+      <button class="icon-btn" data-search-open title="搜索文章 ( / )" aria-label="搜索文章"><svg class="lucide lucide-search" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" > <circle cx="11" cy="11" r="8" /> <path d="m21 21-4.3-4.3" /> </svg></button>
+      <button class="icon-btn" data-player-toggle title="迷你播放器" aria-label="迷你播放器"><svg class="lucide lucide-audio-lines" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" > <path d="M2 10v3" /> <path d="M6 6v11" /> <path d="M10 3v18" /> <path d="M14 8v7" /> <path d="M18 5v13" /> <path d="M22 10v3" /> </svg></button>
+      <button class="icon-btn" data-theme-toggle title="切换日夜" aria-label="切换日夜"><svg class="lucide lucide-moon" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" > <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" /> </svg><svg class="lucide lucide-sun" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" > <circle cx="12" cy="12" r="4" /> <path d="M12 2v2" /> <path d="M12 20v2" /> <path d="m4.93 4.93 1.41 1.41" /> <path d="m17.66 17.66 1.41 1.41" /> <path d="M2 12h2" /> <path d="M20 12h2" /> <path d="m6.34 17.66-1.41 1.41" /> <path d="m19.07 4.93-1.41 1.41" /> </svg></button>
+      <button class="icon-btn nav-trigger" aria-expanded="false" aria-controls="menu" aria-label="导航菜单"><svg class="lucide lucide-menu" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" > <line x1="4" x2="20" y1="12" y2="12" /> <line x1="4" x2="20" y1="6" y2="6" /> <line x1="4" x2="20" y1="18" y2="18" /> </svg><svg class="lucide lucide-x" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" > <path d="M18 6 6 18" /> <path d="m6 6 12 12" /> </svg></button>
+    </div>
+  </div>
+</header>
+<main id="view" tabindex="-1" data-home="no">
+<div class="glow-post">
+  <div class="reader-meter" aria-hidden="true"></div>
+  <article class="reader-page" aria-labelledby="reader-heading">
+    <div class="reader-paper">
+      <header class="reader-heading">
         
-      
-      const asideStatus = saveToLocal.get('aside-status')
-      if (asideStatus !== undefined) {
-        document.documentElement.classList.toggle('hide-aside', asideStatus === 'hide')
-      }
+          <img class="reader-art" src="/media/textphoto3-card.webp" fetchpriority="high" alt="">
+        
+        <div class="reader-head-inner">
+          <div class="reader-category">
+            <a href="/archives/">文章</a>
+            
+              <svg class="lucide lucide-chevron-right" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" > <path d="m9 18 6-6-6-6" /> </svg>
+              <a href="/categories/%E6%B8%B8%E6%88%8F%E7%9B%B8%E5%85%B3/">游戏相关</a>
+            
+          </div>
+          <h1 id="reader-heading"><span>群星归位之前</span></h1>
+          <div class="reader-meta">
+            <span><svg class="lucide lucide-calendar" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" > <path d="M8 2v4" /> <path d="M16 2v4" /> <rect width="18" height="18" x="3" y="4" rx="2" /> <path d="M3 10h18" /> </svg><time datetime="2026-09-18T10:18:00.000Z">2026.09.18</time></span>
+            <span><svg class="lucide lucide-clock" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" > <circle cx="12" cy="12" r="10" /> <polyline points="12 6 12 12 16 14" /> </svg>阅读约 1 分钟</span>
+            <span class="progress-label">开发日志 00</span>
+          </div>
+          <button type="button" class="reader-resume" hidden><svg class="lucide lucide-book-open" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" > <path d="M12 7v14" /> <path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z" /> </svg>继续上次阅读 <span></span><svg class="lucide lucide-arrow-right" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" > <path d="M5 12h14" /> <path d="m12 5 7 7-7 7" /> </svg></button>
+        </div>
+      </header>
+      <div id="article-container" class="reader-body"><p>我说诡秘之主游戏做的太烂了，不如自己做一个</p>
+</div>
+      <footer class="reader-signature">
+        <div>
+          
+            <a href="/tags/Godot/">#Godot</a>
+          
+            <a href="/tags/%E6%B8%B8%E6%88%8F%E5%BC%80%E5%8F%91/">#游戏开发</a>
+          
+        </div>
+        <span>Firefly</span>
+      </footer>
+    </div>
     
+      <nav class="reader-next" aria-label="前后文章">
+        
+          <a href="/2026/09/18/%E7%90%AA%E9%9C%B2%E8%AF%BA%E9%83%BD%E8%83%BD%E7%9C%8B%E6%87%82%E7%9A%84AI%EF%BC%9A%E4%BB%8E%E5%85%A5%E9%97%A8%E5%88%B0%E5%85%A5%E5%9D%9F/">
+            <small><svg class="lucide lucide-arrow-right" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" > <path d="M5 12h14" /> <path d="m12 5 7 7-7 7" /> </svg>下一篇</small>
+            <span>琪露诺都能看懂的AI：从入门到入坟</span>
+          </a>
+        
+      </nav>
+    
+  </article>
+  <aside class="reader-aside">
+    <div class="reader-tools">
+      <div class="reader-tool-head">
+        <span><svg class="lucide lucide-book-open" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" > <path d="M12 7v14" /> <path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z" /> </svg>阅读工具</span>
+        <output class="reader-percent" aria-live="off">0%</output>
+        <button class="reader-sheet-close" aria-label="关闭阅读工具" type="button"><svg class="lucide lucide-x" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" > <path d="M18 6 6 18" /> <path d="m6 6 12 12" /> </svg></button>
+      </div>
+      <div class="reader-tool-actions">
+        <button type="button" data-reader-action="focus" aria-pressed="false">
+          <svg class="lucide lucide-maximize" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" > <path d="M8 3H5a2 2 0 0 0-2 2v3" /> <path d="M21 8V5a2 2 0 0 0-2-2h-3" /> <path d="M3 16v3a2 2 0 0 0 2 2h3" /> <path d="M16 21h3a2 2 0 0 0 2-2v-3" /> </svg><span>专注</span>
+        </button>
+        <button type="button" data-reader-action="settings" aria-expanded="false" aria-controls="reader-settings">
+          <svg class="lucide lucide-settings" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" > <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z" /> <circle cx="12" cy="12" r="3" /> </svg>排版
+        </button>
+      </div>
+      <div id="reader-settings" hidden>
+        
+          <div class="reader-setting" data-setting="size">
+            <span>字号</span>
+            <button type="button" data-step="-1" aria-label="减小字号"><svg class="lucide lucide-minus" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" > <path d="M5 12h14" /> </svg></button>
+            <output></output>
+            <button type="button" data-step="1" aria-label="增大字号"><svg class="lucide lucide-plus" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" > <path d="M5 12h14" /> <path d="M12 5v14" /> </svg></button>
+          </div>
+        
+          <div class="reader-setting" data-setting="leading">
+            <span>行距</span>
+            <button type="button" data-step="-1" aria-label="减小行距"><svg class="lucide lucide-minus" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" > <path d="M5 12h14" /> </svg></button>
+            <output></output>
+            <button type="button" data-step="1" aria-label="增大行距"><svg class="lucide lucide-plus" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" > <path d="M5 12h14" /> <path d="M12 5v14" /> </svg></button>
+          </div>
+        
+          <div class="reader-setting" data-setting="width">
+            <span>页宽</span>
+            <button type="button" data-step="-1" aria-label="减小页宽"><svg class="lucide lucide-minus" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" > <path d="M5 12h14" /> </svg></button>
+            <output></output>
+            <button type="button" data-step="1" aria-label="增大页宽"><svg class="lucide lucide-plus" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" > <path d="M5 12h14" /> <path d="M12 5v14" /> </svg></button>
+          </div>
+        
+        <button type="button" class="reader-reset">恢复默认</button>
+      </div>
       
-    const detectApple = () => {
-      if (/iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent)) {
-        document.documentElement.classList.add('apple')
-      }
-    }
-    detectApple()
+      <a href="#reader-heading" class="reader-top"><svg class="lucide lucide-arrow-up" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" > <path d="m5 12 7-7 7 7" /> <path d="M12 19V5" /> </svg>回到顶部</a>
+    </div>
+  </aside>
+  <div class="reader-float">
+    <button type="button" aria-label="退出专注阅读" title="退出专注阅读" class="reader-unfocus"><svg class="lucide lucide-minimize" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" > <path d="M8 3v3a2 2 0 0 1-2 2H3" /> <path d="M21 8h-3a2 2 0 0 1-2-2V3" /> <path d="M3 16h3a2 2 0 0 1 2 2v3" /> <path d="M16 21v-3a2 2 0 0 1 2-2h3" /> </svg></button>
+    <span class="reader-focus-title">群星归位之前</span>
+    <button type="button" aria-label="打开目录与阅读设置" title="目录与阅读设置" aria-haspopup="dialog" class="reader-open"><svg class="lucide lucide-settings" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" > <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z" /> <circle cx="12" cy="12" r="3" /> </svg></button>
+  </div>
+  <dialog class="reader-sheet" aria-label="目录与阅读设置"></dialog>
+  <dialog class="reader-lightbox" aria-label="查看图片">
+    <div class="reader-image-view"><img alt=""></div>
+    <div class="reader-image-actions">
+      <button type="button" aria-label="上一张" data-action="prev"><svg class="lucide lucide-arrow-left" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" > <path d="m12 19-7-7 7-7" /> <path d="M19 12H5" /> </svg></button>
+      <span aria-live="polite"></span>
+      <button type="button" aria-label="下一张" data-action="next"><svg class="lucide lucide-arrow-right" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" > <path d="M5 12h14" /> <path d="m12 5 7 7-7 7" /> </svg></button>
+      <button type="button" aria-label="切换图片原始尺寸" data-action="zoom"><svg class="lucide lucide-maximize" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" > <path d="M8 3H5a2 2 0 0 0-2 2v3" /> <path d="M21 8V5a2 2 0 0 0-2-2h-3" /> <path d="M3 16v3a2 2 0 0 0 2 2h3" /> <path d="M16 21h3a2 2 0 0 0 2-2v-3" /> </svg></button>
+      <button type="button" aria-label="关闭图片" data-action="close"><svg class="lucide lucide-x" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" > <path d="M18 6 6 18" /> <path d="m6 6 12 12" /> </svg></button>
+    </div>
+  </dialog>
+  <template class="reader-copy-button">
+    <button type="button" class="reader-copy" aria-label="复制代码" title="复制代码"><svg class="lucide lucide-copy" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" > <rect width="14" height="14" x="8" y="8" rx="2" ry="2" /> <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" /> </svg><span>复制</span></button>
+  </template>
   
-    })()
-  </script><script>const GLOBAL_CONFIG = {
-  root: '/',
-  algolia: undefined,
-  localSearch: undefined,
-  translate: undefined,
-  highlight: {"plugin":"highlight.js","highlightCopy":true,"highlightLang":true,"highlightHeightLimit":false,"highlightFullpage":false,"highlightMacStyle":false},
-  copy: {
-    success: '复制成功',
-    error: '复制失败',
-    noSupport: '浏览器不支持'
-  },
-  relativeDate: {
-    homepage: false,
-    post: false
-  },
-  runtime: '',
-  dateSuffix: {
-    just: '刚刚',
-    min: '分钟前',
-    hour: '小时前',
-    day: '天前',
-    month: '个月前'
-  },
-  copyright: undefined,
-  lightbox: 'fancybox',
-  Snackbar: undefined,
-  infinitegrid: {
-    js: 'https://cdn.jsdelivr.net/npm/@egjs/infinitegrid/dist/infinitegrid.min.js',
-    buttonText: '加载更多'
-  },
-  isPhotoFigcaption: false,
-  islazyloadPlugin: false,
-  isAnchor: false,
-  percent: {
-    toc: true,
-    rightside: false,
-  },
-  autoDarkmode: false
-}</script><script id="config-diff">var GLOBAL_CONFIG_SITE = {
-  title: '群星归位之前',
-  isHighlightShrink: false,
-  isToc: false,
-  pageType: 'post'
-}</script><link rel="stylesheet" href="/css/echocbx.css"><link rel="stylesheet" href="https://cdn.bootcdn.net/ajax/libs/font-awesome/6.7.2/css/all.min.css"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css"><meta name="generator" content="Hexo 7.3.0"></head><body><div id="loading-box"><div class="loading-left-bg"></div><div class="loading-right-bg"></div><div class="spinner-box"><div class="configure-border-1"><div class="configure-core"></div></div><div class="configure-border-2"><div class="configure-core"></div></div><div class="loading-word">加载中...</div></div></div><script>(()=>{
-  const $loadingBox = document.getElementById('loading-box')
-  const $body = document.body
-  const preloader = {
-    endLoading: () => {
-      if ($loadingBox.classList.contains('loaded')) return
-      $body.style.overflow = ''
-      $loadingBox.classList.add('loaded')
-    },
-    initLoading: () => {
-      $body.style.overflow = 'hidden'
-      $loadingBox.classList.remove('loaded')
-    }
-  }
+  
+</div>
+</main>
+<footer class="sole">
+  <div class="wrap"><div><svg viewBox="0 0 48 44" width="44" height="40" fill="currentColor" aria-hidden="true" class="firefly-mark">
+<path d="M21 27C10 25 0 14 2 5c11 0 18 10 19 22Z"/>
+<path d="M25 26C25 15 34 3 46 2c-1 12-10 21-21 24Z"/>
+<path d="M19 29C11 26 3 27 1 32c6 6 14 4 18-3Zm8 0c9-3 16-1 17 4-6 5-14 2-17-4Z"/>
+<path d="m23 27 2.7 5.8L23 43l-2.7-10.2zM20 10l2.1-2.4L23 3l1 4.6L26.4 10 24 12l-1 5-1-5z"/>
+</svg>
+ © 2026 Firefly</div>
+  <nav aria-label="页脚"><a href="/archives/">归档</a><a href="/study/">学习资料库</a><a href="/about/">关于我</a><a href="https://github.com/Mas-Qx" target="_blank" rel="noopener">GitHub <svg class="lucide lucide-arrow-up-right" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" > <path d="M7 7h10v10" /> <path d="M7 17 17 7" /> </svg></a></nav>
+  <div>Hexo <span>×</span> Glow</div></div>
+</footer>
 
-  preloader.initLoading()
+<audio id="glow-audio" preload="none" data-tracks="[{&#34;title&#34;:&#34;The Brave&#34;,&#34;artist&#34;:&#34;YOASOBI&#34;,&#34;src&#34;:&#34;/music/music1.mp3&#34;,&#34;cover&#34;:&#34;/music/cover1.jpg&#34;,&#34;sleeve&#34;:&#34;/media/text1-blog1-card.webp&#34;,&#34;seconds&#34;:194,&#34;lrc&#34;:null},{&#34;title&#34;:&#34;对不起，因为我是活在二次元的女孩&#34;,&#34;artist&#34;:&#34;初音ミク / 41スレ673&#34;,&#34;src&#34;:&#34;/music/rainbowgirl.mp3&#34;,&#34;cover&#34;:&#34;/music/cover2.jpg&#34;,&#34;seconds&#34;:238,&#34;sleeve&#34;:&#34;/music/cover2.jpg&#34;,&#34;lrc&#34;:null}]"></audio>
+<aside id="glow-mini" class="fm-mini" aria-label="迷你播放器" hidden>
+  <a href="/music/" class="fm-mini-link" title="打开音乐小屋">
+    <img data-fm-cover width="42" height="42" alt="">
+    <span>
+      <strong data-fm-title></strong>
+      <small data-fm-artist></small>
+    </span>
+    <svg class="lucide lucide-arrow-up-right" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" > <path d="M7 7h10v10" /> <path d="M7 17 17 7" /> </svg>
+  </a>
+  <button type="button" data-fm-action="play" aria-label="播放">
+    <span class="fm-play"><svg class="lucide lucide-play" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" > <polygon points="6 3 20 12 6 21 6 3" /> </svg></span>
+    <span class="fm-pause"><svg class="lucide lucide-pause" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" > <rect x="14" y="4" width="4" height="16" rx="1" /> <rect x="6" y="4" width="4" height="16" rx="1" /> </svg></span>
+  </button>
+  <button type="button" data-fm-action="next" aria-label="下一首" title="下一首"><svg class="lucide lucide-skip-forward" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" > <polygon points="5 4 15 12 5 20 5 4" /> <line x1="19" x2="19" y1="5" y2="19" /> </svg></button>
+  <button type="button" data-fm-action="close" aria-label="收起播放器" title="收起播放器"><svg class="lucide lucide-x" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" > <path d="M18 6 6 18" /> <path d="m6 6 12 12" /> </svg></button>
+  <span class="fm-mini-meter" aria-hidden="true"></span>
+</aside>
 
-  if (document.readyState === 'complete') {
-    preloader.endLoading()
-  } else {
-    window.addEventListener('load', preloader.endLoading)
-    document.addEventListener('DOMContentLoaded', preloader.endLoading)
-    // Add timeout protection: force end after 7 seconds
-    setTimeout(preloader.endLoading, 7000)
-  }
-
-  if (false) {
-    btf.addGlobalFn('pjaxSend', preloader.initLoading, 'preloader_init')
-    btf.addGlobalFn('pjaxComplete', preloader.endLoading, 'preloader_end')
-  }
-})()</script><div class="bg-animation" id="web_bg" style="background-image: url(/img/doufou1.jpg);"></div><div id="sidebar"><div id="menu-mask"></div><div id="sidebar-menus"><div class="avatar-img text-center"><img src="/img/profile.jpg" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar"/></div><div class="site-data text-center"><a href="/archives/"><div class="headline">文章</div><div class="length-num">7</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">0</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">4</div></a></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> Home</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> Archives</span></a></div><div class="menus_item"><a class="site-page" href="/categories/"><i class="fa-fw fas fa-folder-open"></i><span> Categories</span></a></div><div class="menus_item"><a class="site-page" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> Tags</span></a></div><div class="menus_item"><a class="site-page" href="/music/"><i class="fa-fw fas fa-music"></i><span> Music</span></a></div><div class="menus_item"><a class="site-page" href="/link/"><i class="fa-fw fas fa-link"></i><span> Link</span></a></div></div></div></div><div class="post" id="body-wrap"><header class="post-bg fixed" id="page-header" style="background-image: url(/img/textphoto3.png);"><nav id="nav"><span id="blog-info"><a class="nav-site-title" href="/"><img class="site-icon" src="/img/profile.jpg" alt="Logo"><span class="site-name">FIREFLY</span></a><a class="nav-page-title" href="/"><span class="site-name">群星归位之前</span><span class="site-name"><i class="fa-solid fa-circle-arrow-left"></i><span>  返回首页</span></span></a></span><div id="menus"><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> Home</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> Archives</span></a></div><div class="menus_item"><a class="site-page" href="/categories/"><i class="fa-fw fas fa-folder-open"></i><span> Categories</span></a></div><div class="menus_item"><a class="site-page" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> Tags</span></a></div><div class="menus_item"><a class="site-page" href="/music/"><i class="fa-fw fas fa-music"></i><span> Music</span></a></div><div class="menus_item"><a class="site-page" href="/link/"><i class="fa-fw fas fa-link"></i><span> Link</span></a></div></div><div id="toggle-menu"><span class="site-page"><i class="fas fa-bars fa-fw"></i></span></div></div></nav><div id="post-info"><h1 class="post-title">群星归位之前</h1><div id="post-meta"><div class="meta-firstline"><span class="post-meta-date"><i class="far fa-calendar-alt fa-fw post-meta-icon"></i><span class="post-meta-label">发表于</span><time class="post-meta-date-created" datetime="2026-09-18T10:18:00.000Z" title="发表于 2026-09-18 18:18:00">2026-09-18</time><span class="post-meta-separator">|</span><i class="fas fa-history fa-fw post-meta-icon"></i><span class="post-meta-label">更新于</span><time class="post-meta-date-updated" datetime="2026-09-18T05:48:55.870Z" title="更新于 2026-09-18 13:48:55">2026-09-18</time></span><span class="post-meta-categories"><span class="post-meta-separator">|</span><i class="fas fa-inbox fa-fw post-meta-icon"></i><a class="post-meta-categories" href="/categories/%E6%B8%B8%E6%88%8F%E7%9B%B8%E5%85%B3/">游戏相关</a></span></div><div class="meta-secondline"><span class="post-meta-separator">|</span><span class="post-meta-pv-cv" id="" data-flag-title=""><i class="far fa-eye fa-fw post-meta-icon"></i><span class="post-meta-label">浏览量:</span><span id="busuanzi_value_page_pv"><i class="fa-solid fa-spinner fa-spin"></i></span></span></div></div></div></header><main class="layout" id="content-inner"><div id="post"><article class="container post-content" id="article-container"><p>我说诡秘之主游戏做的太烂了，不如自己做一个</p>
-</article><div class="post-copyright"><div class="post-copyright__author"><span class="post-copyright-meta"><i class="fas fa-circle-user fa-fw"></i>文章作者: </span><span class="post-copyright-info"><a href="http://Mas-Qx.github.io">Firefly</a></span></div><div class="post-copyright__type"><span class="post-copyright-meta"><i class="fas fa-square-arrow-up-right fa-fw"></i>文章链接: </span><span class="post-copyright-info"><a href="http://mas-qx.github.io/2026/09/18/%E7%BE%A4%E6%98%9F%E5%BD%92%E4%BD%8D%E4%B9%8B%E5%89%8D/">http://mas-qx.github.io/2026/09/18/%E7%BE%A4%E6%98%9F%E5%BD%92%E4%BD%8D%E4%B9%8B%E5%89%8D/</a></span></div><div class="post-copyright__notice"><span class="post-copyright-meta"><i class="fas fa-circle-exclamation fa-fw"></i>版权声明: </span><span class="post-copyright-info">本博客所有文章除特别声明外，均采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank">CC BY-NC-SA 4.0</a> 许可协议。转载请注明来源 <a href="http://Mas-Qx.github.io" target="_blank">FIREFLY</a>！</span></div></div><div class="tag_share"><div class="post-share"><div class="social-share" data-image="/img/textphoto3.png" data-sites="facebook,twitter,wechat,weibo,qq"></div><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/butterfly-extsrc/sharejs/dist/css/share.min.css" media="print" onload="this.media='all'"><script src="https://cdn.jsdelivr.net/npm/butterfly-extsrc/sharejs/dist/js/social-share.min.js" defer></script></div></div><nav class="pagination-post" id="pagination"><a class="pagination-related full-width" href="/2026/09/18/%E7%90%AA%E9%9C%B2%E8%AF%BA%E9%83%BD%E8%83%BD%E7%9C%8B%E6%87%82%E7%9A%84AI%EF%BC%9A%E4%BB%8E%E5%85%A5%E9%97%A8%E5%88%B0%E5%85%A5%E5%9D%9F/" title="琪露诺都能看懂的AI：从入门到入坟"><img class="cover" src="/img/textphoto5.jpg" onerror="onerror=null;src='/img/404.jpg'" alt="cover of next post"><div class="info text-right"><div class="info-1"><div class="info-item-1">下一篇</div><div class="info-item-2">琪露诺都能看懂的AI：从入门到入坟</div></div><div class="info-2"><div class="info-item-1">当自称最强的⑨号学员遇见自称智能的语言模型，一场关于机器学习、神经网络与文字接龙的跨次元大战就此开始。她们之中究竟谁更聪明？很遗憾，这可能是一道没有正确答案的问题。</div></div></div></a></nav></div><div class="aside-content" id="aside-content"><div class="card-widget card-info text-center"><div class="avatar-img"><img src="/img/profile.jpg" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar"/></div><div class="author-info-name">Firefly</div><div class="author-info-description">✨Cryptarithm<br> 四次元跳躍機関</div><div class="site-data"><a href="/archives/"><div class="headline">文章</div><div class="length-num">7</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">0</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">4</div></a></div><a id="card-info-btn" target="_blank" rel="noopener" href="https://github.com/Mas-Qx"><i class="fab fa-github"></i><span>Follow Me</span></a><div class="card-info-social-icons"><a class="social-icon" href="https://github.com/Mas-Qx" target="_blank" title="Github"><i class="fab fa-github" style="color: #24292e;"></i></a><a class="social-icon" href="mailto:firefly@example.com" target="_blank" title="Email"><i class="fas fa-envelope" style="color: #4a7dbe;"></i></a></div></div><div class="card-widget card-announcement"><div class="item-headline"><i class="fas fa-bullhorn fa-shake"></i><span>公告</span></div><div class="announcement_content">🌸 欢迎来到 Firefly 的小世界～<br>🚀 在写一些乱七八糟的文章<br>🎮 正在用 Godot 开发游戏ing</div></div><div class="sticky_layout"><div class="card-widget card-recent-post"><div class="item-headline"><i class="fas fa-history"></i><span>最新文章</span></div><div class="aside-list"><div class="aside-list-item"><a class="thumbnail" href="/2026/09/18/%E7%90%AA%E9%9C%B2%E8%AF%BA%E9%83%BD%E8%83%BD%E7%9C%8B%E6%87%82%E7%9A%84AI%EF%BC%9A%E4%BB%8E%E5%85%A5%E9%97%A8%E5%88%B0%E5%85%A5%E5%9D%9F/" title="琪露诺都能看懂的AI：从入门到入坟"><img src="/img/textphoto5.jpg" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="琪露诺都能看懂的AI：从入门到入坟"/></a><div class="content"><a class="title" href="/2026/09/18/%E7%90%AA%E9%9C%B2%E8%AF%BA%E9%83%BD%E8%83%BD%E7%9C%8B%E6%87%82%E7%9A%84AI%EF%BC%9A%E4%BB%8E%E5%85%A5%E9%97%A8%E5%88%B0%E5%85%A5%E5%9D%9F/" title="琪露诺都能看懂的AI：从入门到入坟">琪露诺都能看懂的AI：从入门到入坟</a><time datetime="2026-09-18T10:18:00.000Z" title="发表于 2026-09-18 18:18:00">2026-09-18</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/2026/09/18/%E7%BE%A4%E6%98%9F%E5%BD%92%E4%BD%8D%E4%B9%8B%E5%89%8D/" title="群星归位之前"><img src="/img/textphoto3.png" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="群星归位之前"/></a><div class="content"><a class="title" href="/2026/09/18/%E7%BE%A4%E6%98%9F%E5%BD%92%E4%BD%8D%E4%B9%8B%E5%89%8D/" title="群星归位之前">群星归位之前</a><time datetime="2026-09-18T10:18:00.000Z" title="发表于 2026-09-18 18:18:00">2026-09-18</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/2026/06/20/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%8E%9F%E7%90%86%EF%BC%88%E8%87%AA%E9%A1%B6%E5%90%91%E4%B8%8B%E6%96%B9%E6%B3%95%EF%BC%89%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0/" title="计算机网络原理（自顶向下方法）学习笔记"><img src="/img/textphoto1.jpg" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="计算机网络原理（自顶向下方法）学习笔记"/></a><div class="content"><a class="title" href="/2026/06/20/%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%BD%91%E7%BB%9C%E5%8E%9F%E7%90%86%EF%BC%88%E8%87%AA%E9%A1%B6%E5%90%91%E4%B8%8B%E6%96%B9%E6%B3%95%EF%BC%89%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0/" title="计算机网络原理（自顶向下方法）学习笔记">计算机网络原理（自顶向下方法）学习笔记</a><time datetime="2026-06-20T10:18:00.000Z" title="发表于 2026-06-20 18:18:00">2026-06-20</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/2026/06/19/%E5%85%B3%E4%BA%8ECRC%E6%A3%80%E6%B5%8B%E6%98%AF%E5%90%A6%E5%87%BA%E9%97%AE%E9%A2%98%E7%9A%84%E8%AF%81%E6%98%8E%20/" title="关于CRC检测是否出问题的证明"><img src="/img/doufou1.jpg" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="关于CRC检测是否出问题的证明"/></a><div class="content"><a class="title" href="/2026/06/19/%E5%85%B3%E4%BA%8ECRC%E6%A3%80%E6%B5%8B%E6%98%AF%E5%90%A6%E5%87%BA%E9%97%AE%E9%A2%98%E7%9A%84%E8%AF%81%E6%98%8E%20/" title="关于CRC检测是否出问题的证明">关于CRC检测是否出问题的证明</a><time datetime="2026-06-19T07:09:00.000Z" title="发表于 2026-06-19 15:09:00">2026-06-19</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/2026/06/17/Markdown%E8%AF%AD%E6%B3%95%E5%A4%A7%E5%85%A8/" title="Markdown 语法大全"><img src="/img/textphoto2.jpg" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="Markdown 语法大全"/></a><div class="content"><a class="title" href="/2026/06/17/Markdown%E8%AF%AD%E6%B3%95%E5%A4%A7%E5%85%A8/" title="Markdown 语法大全">Markdown 语法大全</a><time datetime="2026-06-17T12:00:00.000Z" title="发表于 2026-06-17 20:00:00">2026-06-17</time></div></div></div></div></div></div></main><footer id="footer" style="background-image: url(/img/doufou1.jpg);"><div class="footer-other"><div class="footer-copyright"><span class="copyright">&copy;&nbsp;2025 - 2026 By Firefly</span><span class="framework-info"><span>框架 </span><a target="_blank" rel="noopener" href="https://hexo.io">Hexo 7.3.0</a><span class="footer-separator">|</span><span>主题 </span><a target="_blank" rel="noopener" href="https://github.com/jerryc127/hexo-theme-butterfly">Butterfly 5.5.5</a></span></div><div class="footer_custom_text"><i class="fas fa-heart" style="color:#ff7a7a"></i> 三三说Master最棒啦～</div></div></footer></div><div id="rightside"><div id="rightside-config-hide"><button id="readmode" type="button" title="阅读模式"><i class="fas fa-book-open"></i></button><button id="darkmode" type="button" title="日间和夜间模式切换"><i class="fas fa-adjust"></i></button><button id="hide-aside-btn" type="button" title="单栏和双栏切换"><i class="fas fa-arrows-alt-h"></i></button></div><div id="rightside-config-show"><button id="rightside-config" type="button" title="设置"><i class="fas fa-cog fa-spin"></i></button><button id="go-up" type="button" title="回到顶部"><span class="scroll-percent"></span><i class="fas fa-arrow-up"></i></button></div></div><div><script src="/js/utils.js"></script><script src="/js/main.js"></script><script src="https://cdn.jsdelivr.net/npm/@fancyapps/ui/dist/fancybox/fancybox.umd.min.js"></script><div class="js-pjax"><script>(async () => {
-  const showKatex = () => {
-    document.querySelectorAll('#article-container .katex').forEach(el => el.classList.add('katex-show'))
-  }
-
-  if (!window.katex_js_css) {
-    window.katex_js_css = true
-    await btf.getCSS('https://cdn.jsdelivr.net/npm/katex/dist/katex.min.css')
-    if (false) {
-      await btf.getScript('https://cdn.jsdelivr.net/npm/katex/dist/contrib/copy-tex.min.js')
-    }
-  }
-
-  showKatex()
-})()</script></div><script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script><script>document.addEventListener('DOMContentLoaded',function(){try{katex}catch(e){return};var c=document.getElementById('article-container');if(!c)return;c.querySelectorAll('script[type="math/tex"]').forEach(function(el){try{var span=document.createElement('span');span.innerHTML=katex.renderToString(el.textContent,{displayMode:false,throwOnError:false});el.parentNode.replaceChild(span,el)}catch(e){}});c.querySelectorAll('script[type="math/tex; mode=display"]').forEach(function(el){try{var span=document.createElement('span');span.innerHTML=katex.renderToString(el.textContent,{displayMode:true,throwOnError:false});el.parentNode.replaceChild(span,el)}catch(e){}});var t=[];function walk(n){if(n.nodeType===3&&n.textContent.indexOf('$')>=0)t.push(n);else if(n.nodeType===1&&!/^(script|style|code|pre)$/i.test(n.tagName))n.childNodes.forEach(walk)}walk(c);t.forEach(function(n){var p=n.parentNode;if(!p||p.closest&&p.closest('.katex'))return;var html=n.textContent;var changed=false;html=html.replace(/\$\$(.+?)\$\$/gs,function(_,m){changed=true;try{return katex.renderToString(m.trim(),{displayMode:true,throwOnError:false})}catch(e){return'$$'+m+'$$'}});html=html.replace(/\$(.+?)\$/gs,function(_,m){changed=true;try{if(m.indexOf('<')>=0)return'$'+m+'$';return katex.renderToString(m.trim(),{displayMode:false,throwOnError:false})}catch(e){return'$'+m+'$'}});if(changed){var s=document.createElement('span');s.innerHTML=html;p.replaceChild(s,n)}})})</script><script>(function(){var sub=["✨ 欢迎来到幻想乡","我的酷爱——《the EmpErroR》","我提车了——IT boy","w5和生日哪个先到——竹绫筕","你指尖闪烁的电光，是我此生不变的信仰——《某科学的超电磁炮》","天苍苍，野茫茫，风吹草低现牛羊，争渡争渡惊起一滩鸥鹭——《PANDORA PARADOXXX》","真相只有一个！——《名侦探柯南》"];function shuffle(arr){for(var i=arr.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var tmp=arr[i];arr[i]=arr[j];arr[j]=tmp}return arr}var origInit=typedJSFn.init;typedJSFn.init=function(str){origInit(shuffle(str.slice()))}})();</script><canvas class="fireworks" mobile="false"></canvas><script src="https://cdn.jsdelivr.net/npm/butterfly-extsrc/dist/fireworks.min.js"></script><script id="canvas_nest" defer="defer" color="255,122,122" opacity="0.5" zIndex="-1" count="99" mobile="false" src="https://cdn.jsdelivr.net/npm/butterfly-extsrc/dist/canvas-nest.min.js"></script><script id="click-heart" src="https://cdn.jsdelivr.net/npm/butterfly-extsrc/dist/click-heart.min.js" async="async" mobile="false"></script><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/aplayer/dist/APlayer.min.css" media="print" onload="this.media='all'"><script src="https://cdn.jsdelivr.net/npm/aplayer/dist/APlayer.min.js"></script><script src="https://cdn.jsdelivr.net/npm/butterfly-extsrc/metingjs/dist/Meting.min.js"></script><script async data-pjax src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script></div></body></html>
+<button id="go-up" class="icon-btn" title="回到顶部" aria-label="回到顶部" hidden><svg class="lucide lucide-arrow-up" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" > <path d="m5 12 7-7 7 7" /> <path d="M12 19V5" /> </svg></button>
+<dialog class="search-pane" aria-label="搜索文章">
+  <form method="dialog"><svg class="lucide lucide-search" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" > <circle cx="11" cy="11" r="8" /> <path d="m21 21-4.3-4.3" /> </svg><input type="search" placeholder="输入标题、标签或正文关键词" aria-label="搜索关键词" autofocus autocomplete="off"><button type="button" class="icon-btn" aria-label="关闭搜索"><svg class="lucide lucide-x" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" > <path d="M18 6 6 18" /> <path d="m6 6 12 12" /> </svg></button></form>
+  <div class="results" aria-live="polite"></div>
+</dialog>
+<aside class="desk" aria-label="看板娘" hidden data-pending="1">
+  <div class="desk-line" hidden>
+    <button data-hide-desk aria-label="关闭看板娘" title="关闭看板娘"><svg class="lucide lucide-x" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" > <path d="M18 6 6 18" /> <path d="m6 6 12 12" /> </svg></button>
+    <small>Firefly ✦</small><p aria-live="polite"></p>
+    <a href="/anime/">今晚看什么？</a>
+  </div>
+  <button class="desk-face" aria-label="和看板娘聊天" aria-expanded="false"><img width="58" height="58" src="/media/profile-card.webp" alt=""></button>
+</aside>
+<div class="toast" role="status"></div>
+</body>
+</html>
