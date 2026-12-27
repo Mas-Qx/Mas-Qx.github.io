@@ -189,16 +189,36 @@
         {
           "title": "摩根",
           "location": "卡美洛",
-          "heading": "这页只写了她的名字",
-          "body": "前面听了那么多声“陛下”。到了她自己的这一节，扉页上连“女王”两个字都没写。就叫摩根。",
-          "illustrations": [
+          "pages": [
             {
-              "image": "/collection/avalon/queen.webp",
-              "caption": "石拱门下的摩根"
+              "heading": "王姐怎么还没回来",
+              "body": "说起来，我过 2.6 的时候，好像一直在替迦勒底操一个根本不用操的心。\n\n前面我们连王姐的分身都打不过。我当时就想，一个分身都打成这样了，后面真见到她本人可怎么办啊？\n\n那时候要是有人跑来给我剧透，说摩根后面会死，我估计还挺好奇的。\n\n谁啊？这么能打？",
+              "illustrations": [
+                {
+                  "image": "/collection/avalon/tale-hill.webp",
+                  "caption": "月下的卡美洛"
+                }
+              ]
             },
             {
-              "image": "/collection/avalon/morgan.webp",
-              "caption": "彩窗前的王姐"
+              "heading": "王姐怎么还没回来",
+              "body": "结果她就这么死了。\n\n我到现在都不知道该怎么形容我看那段剧情的感觉。明明都看见她死了，我脑子里想的居然还是前面那个分身。\n\n我们连她的分身都打不过啊。\n\n那会儿你要是跟我说「喜欢王姐的话，这里记得多看两眼，后面就没了」，我大概会觉得你在逗我。\n\n后面明明还有那么长呢。",
+              "illustrations": [
+                {
+                  "image": "/collection/avalon/tale-water.webp",
+                  "caption": "落在水边的王冠"
+                }
+              ]
+            },
+            {
+              "heading": "王姐怎么还没回来",
+              "body": "我还真就这么一节一节往后推，一直等着王姐回来。\n\n写到这里才觉得有点好笑。前面我还在愁，万一再碰上她要怎么打。到了后面，我倒是巴不得屏幕上再跳出来一个摩根。\n\n哪怕还是个分身也行啊。\n\n我是什么时候才觉得，她大概真的不会再回来了呢？\n\n打完了 2.6 吧。",
+              "illustrations": [
+                {
+                  "image": "/collection/avalon/tale-throne.webp",
+                  "caption": "空下来的王座"
+                }
+              ]
             }
           ]
         },
