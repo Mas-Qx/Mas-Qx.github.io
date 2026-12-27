@@ -150,16 +150,6 @@
     "tone": "#162e33"
   },
   {
-    "id": "crown",
-    "title": "反叛的鲁路修",
-    "genre": "科幻",
-    "quote": "错的不是我，是这个世界。",
-    "year": 2006,
-    "poster": "/anime/covers/crown.webp",
-    "poster_source": "https://anilist.co/anime/1575",
-    "tone": "#220f48"
-  },
-  {
     "id": "anime-ada7a91f-14c",
     "title": "FGO2.6 不列颠·勒·菲",
     "genre": "二游",
@@ -174,6 +164,20 @@
       "subtitle": "妖精圆桌领域 · 星辰诞生之刻",
       "summary": "跟着 C 呆踏上巡礼之路，敲响不列颠的六口钟。",
       "chapters": [
+        {
+          "title": "一切的开端",
+          "pages": [
+            {
+              "heading": "我终于来到了这里",
+              "body": "不列颠勒菲，兜兜转转还是回到了这里啊\n我本来不想写这篇游记，但是当我过完剧情，我没法忘怀\n从什么开始的呢，一说到不列颠，莫名奇妙充满了一种难以言说的期待，我不知道为什么，大抵是因为呆毛王吧\n从很早之前就听说了2.6的大名，但是那个时候我还很年轻，以为也就和别的二游一样，剧情多多少少有参水的成分在里面\n现在我错了，为了赎罪（bushi），我决定写下这样的一篇文章",
+              "illustrations": [
+                {
+                  "image": "https://raw.githubusercontent.com/Mas-Qx/Mas-Qx.github.io/profile/uploads/c3de9949205c17d837c48672b45f550ba9989ba1982406ad37488f396471cb02.webp"
+                }
+              ]
+            }
+          ]
+        },
         {
           "title": "开端",
           "location": "无名之森",
@@ -329,5 +333,15 @@
         }
       ]
     }
+  },
+  {
+    "id": "crown",
+    "title": "反叛的鲁路修",
+    "genre": "科幻",
+    "quote": "错的不是我，是这个世界。",
+    "year": 2006,
+    "poster": "/anime/covers/crown.webp",
+    "poster_source": "https://anilist.co/anime/1575",
+    "tone": "#220f48"
   }
 ]
