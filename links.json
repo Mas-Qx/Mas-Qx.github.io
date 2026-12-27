@@ -1,0 +1,93 @@
+[
+  {
+    "class_name": "1.技术支持",
+    "class_desc": "本网站的搭建由以下开源作者提供技术支持",
+    "link_list": [
+      {
+        "name": "Hexo",
+        "link": "https://hexo.io/zh-cn/",
+        "avatar": "https://d33wubrfki0l68.cloudfront.net/6657ba50e702d84afb32fe846bed54fba1a77add/827ae/logo.svg",
+        "descr": "快速、简单且强大的网志框架",
+        "siteshot": "https://source.fomal.cc/siteshot/hexo.io.jpg"
+      }
+    ]
+  },
+  {
+    "class_name": "2.友情链接",
+    "class_desc": "一些好朋友~~",
+    "link_list": [
+      {
+        "name": "灵均子美",
+        "link": "https://space.bilibili.com/1529349659?spm_id_from=333.1387",
+        "avatar": "/img/friend3.jpg",
+        "descr": "传奇COSER&画手"
+      },
+      {
+        "name": "竹绫筕",
+        "link": "https://space.bilibili.com/38719538?spm_id_from=333.1387",
+        "avatar": "/img/friend1.jpg",
+        "descr": "这是一个乌蒙吃"
+      },
+      {
+        "name": "IT boy",
+        "link": "https://space.bilibili.com/66003595?spm_id_from=333.1387",
+        "avatar": "/img/friend2.jpg",
+        "descr": "致敬传奇小米su7卡布里蓝车主"
+      },
+      {
+        "name": "エッジ",
+        "link": "https://edge-bird.top/",
+        "avatar": "/img/friend4.jpg",
+        "descr": "边缘白鸟"
+      },
+      {
+        "name": "纸箱PaperBox",
+        "link": "https://space.bilibili.com/359979800?spm_id_from=333.1387",
+        "avatar": "/img/friend5.png",
+        "descr": "吾王剑之所指，吾等心之所向"
+      },
+      {
+        "name": "追",
+        "link": "https://zintey.github.io/",
+        "avatar": "/img/friend6.jpg",
+        "descr": "zintey"
+      },
+      {
+        "name": "森道天绫",
+        "link": "https://space.bilibili.com/3546709556726203?spm_id_from=333.1387",
+        "avatar": "/img/friend7.jpg",
+        "descr": "一只秩序精灵，平时玩玩米家游戏和音游，偶尔换口味。"
+      },
+      {
+        "name": "Caster",
+        "link": "https://space.bilibili.com/451922194?spm_id_from=333.337.0.0",
+        "avatar": "/img/friend8.jpg",
+        "descr": "阴暗潮湿"
+      },
+      {
+        "name": "Pygmalion",
+        "link": "https://space.bilibili.com/395952661?spm_id_from=333.337.0.0",
+        "avatar": "/img/friend9.jpg",
+        "descr": "加拉泰亚没有醒来，因为爱神从未将皮格马利翁垂怜"
+      },
+      {
+        "name": "冧酒提子冰淇淋",
+        "link": "https://space.bilibili.com/348605959?spm_id_from=333.1387",
+        "avatar": "/img/friend10.jpg",
+        "descr": "不过附庸风雅"
+      }
+    ]
+  },
+  {
+    "class_name": "3.一些好用的工具",
+    "class_desc": "一些工具~",
+    "link_list": [
+      {
+        "name": "争锋小助手",
+        "link": "https://acc.hh17.top/",
+        "avatar": "/img/tool1.png",
+        "descr": "一款便捷、免费、中文的神力科莎：争锋（ACC）工具箱"
+      }
+    ]
+  }
+]
