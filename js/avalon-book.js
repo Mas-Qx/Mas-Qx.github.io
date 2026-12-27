@@ -20,7 +20,7 @@ const raw='https://raw.githubusercontent.com/Mas-Qx/Mas-Qx.github.io/profile/upl
 export function mountBook(host,row,{preview,chapter,classic}){
   const list=row.detail.chapters, people=row.detail.characters||[]
   const template=document.getElementById('avalon-book-template')
-  const root=template.content.firstElementChild.cloneNode(true)
+  const root=document.importNode(template.content.firstElementChild,true)
   const local=new Set(document.getElementById('collection-template').dataset.assets.split(','))
   const q=s=>root.querySelector(s)
   const put=(s,t)=>{const x=q(s);x.textContent=t||'';x.hidden=!t}

@@ -1,5 +1,6 @@
+import './content-schema.js?v=3'
 import {renderPanel} from './collection-panels.js?v=1'
-import {isAvalon,mountBook} from './avalon-book.js?v=1'
+import {isAvalon,mountBook} from './avalon-book.js?v=2'
 
 const raw='https://raw.githubusercontent.com/Mas-Qx/Mas-Qx.github.io/profile/uploads/'
 const views={work:'作品详情',cast:'角色墙',time:'时间轴',note:'手记',person:'角色手记',gallery:'相册'}
@@ -165,7 +166,7 @@ function collection(host,row,{preview,others=[],review,openBook}={}){
     const same=current===view
     if(!same)previous=current
     current=view;number=index
-    const root=one(template.content,'.ff-stage').cloneNode(true)
+    const root=document.importNode(one(template.content,'.ff-stage'),true)
     const active=view==='person'?'cast':view==='note'&&previous==='time'?'time':['cast','time'].includes(view)?view:'work'
     one(root,'.ff-trail b').textContent=row.title
     if(preview)one(root,'.ff-trail').remove()
@@ -310,45 +311,81 @@ function reader(host,row,options){
       update=collection(host,row,{...options,openBook:()=>move('')})
     }else{
       host.classList.remove('ff-avalon','ff-preview','ff-island')
-      update=mountBook(host,row,{classic:()=>move('#classic')})
+      // A cached page may predate the chapter template. Keep the work accessible.
+      try{
+        update=mountBook(host,row,{classic:()=>move('#classic')})
+      }catch(error){
+        console.warn('章节绘本未能打开，已切换到作品详情。',error)
+        update=collection(host,row,{...options,openBook:()=>location.reload()})
+      }
     }
   }
   route()
   return route
 }
-export function mountReader(root){
+export function mountReader(root,fail=message=>{
+  const status=one(root,'.work-loading [role=status]')
+  if(status)status.textContent=message
+}){
   const host=one(root,'[data-work-host]')
   const id=new URLSearchParams(location.search).get('id')
+  if(!id){
+    fail('链接缺少作品编号，请从收藏馆选择作品。',false)
+    return ()=>{}
+  }
   const controller=new AbortController()
-  let update,latest,seen,displayed=false
+  let update,latest,seen,found=false,checked=false
   const listen=()=>update?.()
   window.addEventListener('hashchange',listen)
   window.addEventListener('popstate',listen)
   const alive=()=>!controller.signal.aborted&&root.isConnected
-  function show(items,remote){
-    if(!alive()||(!remote&&latest))return
+  function show(items,remote=false){
+    if(!alive()||latest)return
+    checked=true
     const row=items.find(x=>x.id===id)
     if(!row)return
-    if(remote)latest=true
+    found=true
     const json=JSON.stringify(row)
-    if(seen===json)return
-    update=reader(host,row,{others:items,review:root.dataset.flowers})
-    displayed=true
-    seen=json
+    if(seen!==json){
+      try{
+        update=reader(host,row,{others:items,review:root.dataset.flowers})
+        seen=json
+      }catch(error){
+        console.warn('作品详情显示失败。',error)
+        return
+      }
+    }
+    latest=remote
   }
   async function load(){
+    // The same public data as the shelf travels with the HTML, even through
+    // PJAX (which removes scripts). Sync is optional, including its module.
+    const catalog=one(root,'template[data-work-catalog]')
+    if(catalog){
+      try{
+        const items=JSON.parse(catalog.content.textContent)
+        show(window.GlowContent.clean('anime',items))
+      }catch(error){
+        console.warn('页面内的作品数据不可用，正在读取站内快照。',error)
+      }
+    }
+    const online=location.origin==='https://mas-qx.github.io'
+    if(seen&&!online)return
     const api=await import('./content-remote.js?v=6')
-    const requests=[api.readSnapshot('anime',controller.signal).then(a=>show(a.items,false))]
-    if(location.origin==='https://mas-qx.github.io')
-      requests.push(api.readContent('anime',controller.signal).then(a=>show(a.items,true)))
-    await Promise.allSettled(requests)
-    if(!displayed)throw Error()
-  }
-  load().catch(()=>{
     if(!alive())return
-    const status=one(host,'[role=status]')
-    if(status)status.textContent='暂时找不到这部作品，请回收藏馆重试。'
-  })
+    const requests=[]
+    if(!seen)requests.push(api.readSnapshot('anime',controller.signal).then(a=>show(a.items)))
+    if(online)requests.push(api.readContent('anime',controller.signal).then(a=>show(a.items,true)))
+    const results=await Promise.allSettled(requests)
+    if(!seen&&results.some(r=>r.status==='rejected'))throw Error('read')
+  }
+  function finish(unavailable){
+    if(!alive()||seen)return
+    if(found)fail('作品已找到，但页面显示失败，请重新加载。')
+    else if(unavailable||!checked)fail('未能读取完整的收藏列表，请重新加载。')
+    else fail('收藏馆中没有这部作品，请检查链接。',false)
+  }
+  load().then(()=>finish(false),()=>finish(true))
   return ()=>{
     controller.abort()
     window.removeEventListener('hashchange',listen)

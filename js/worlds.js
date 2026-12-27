@@ -17,11 +17,20 @@
       case 'work': {
         let closed = false, stop;
         dispose = () => { closed=true; stop?.(); };
-        import('./collection.js?v=2').then(module => {
-          if (!closed && root.isConnected) stop = module.mountReader(root);
+        function fail(message, retry=true) {
+          if (closed || !root.isConnected) return;
+          const hint=root.querySelector('.work-loading [role=status]');
+          if (hint) hint.textContent=message;
+          const action=root.querySelector('[data-work-retry]');
+          if (retry && action) {
+            action.querySelector('a').href=location.href;
+            action.hidden=false;
+          }
+        }
+        import('./collection.js?v=3').then(module => {
+          if (!closed && root.isConnected) stop = module.mountReader(root, fail);
         }).catch(() => {
-          const hint=root.querySelector('[role=status]');
-          if (hint) hint.textContent='作品加载失败，请刷新页面。';
+          fail('作品阅读器加载失败，请重新加载。');
         });
         break;
       }
