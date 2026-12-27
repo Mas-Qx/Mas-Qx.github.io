@@ -1,6 +1,6 @@
 import {binding,bind,unlock,forget} from './admin-device.js?v=2'
-import {readRepository,readSnapshot} from './repository-read.js?v=3'
-import {saveToBlog} from './save-to-blog.js?v=2'
+import {readRepository,readSnapshot} from './repository-read.js?v=4'
+import {saveToBlog} from './save-to-blog.js?v=3'
 const $=s=>document.querySelector(s)
 const gate=$('#gate'),form=$('#gate-form'),info=$('#gate-info'),error=$('#gate-error')
 const name=$('#gate-name'),password=$('#gate-password'),repeat=$('#gate-confirm'),token=$('#gate-token')
@@ -229,7 +229,7 @@ function startSession(kind,editor){
 async function mount(){
   const kind=document.body.dataset.kind
   const version=authVersion
-  const mod=kind==='about'?await import('./profile-editor.js?v=4'):await import('./content-editor.js?v=5')
+  const mod=kind==='about'?await import('./profile-editor.js?v=5'):await import('./content-editor.js?v=6')
   if(!key||version!==authVersion)return
   const editor=mod.mount()
   session=startSession(kind,editor)

@@ -14,6 +14,17 @@
     root.dataset.active = 'true';
     switch (root.dataset.world) {
       case 'anime': dispose = collection(root); break;
+      case 'work': {
+        let closed = false, stop;
+        dispose = () => { closed=true; stop?.(); };
+        import('./collection.js?v=1').then(module => {
+          if (!closed && root.isConnected) stop = module.mountReader(root);
+        }).catch(() => {
+          const hint=root.querySelector('[role=status]');
+          if (hint) hint.textContent='作品加载失败，请刷新页面。';
+        });
+        break;
+      }
       case 'games': sky(root); break;
       case 'study': library(root); break;
       case 'about': dispose = topics(root); break;
@@ -26,7 +37,7 @@
     const controller = new AbortController();
     const { signal } = controller;
     if (location.origin === 'https://mas-qx.github.io') {
-      import('/js/content-remote.js?v=2').then(async ({readContent}) => {
+      import('/js/content-remote.js?v=5').then(async ({readContent}) => {
         if (signal.aborted) return;
         const {items} = await readContent(kind, signal);
         if (!signal.aborted && root.isConnected) update(items);
@@ -170,6 +181,7 @@
       const title = show.querySelector('strong').textContent;
       one('[data-chosen-kind]').textContent = show.dataset.kind + ' · ' + show.dataset.year;
       one('#w-chosen-title').textContent = title;
+      one('[data-work-link]').href = show.href;
       const source = one('[data-poster-source]');
       const poster = one('[data-poster]');
       const image = show.querySelector('.w-print-art img');
@@ -204,10 +216,6 @@
     moods.addEventListener('click', e => {
       const genre = e.target.closest('[data-genre]');
       if (genre) chooseGenre(genre);
-    });
-    shelf.addEventListener('click', e => {
-      const show = e.target.closest('[data-show]');
-      if (show) open(show);
     });
     root.addEventListener('error', e => {
       if (e.target.matches('.w-print-art img,[data-poster]')) e.target.parentElement.classList.add('w-no-image');
@@ -265,6 +273,7 @@
       });
       const cards = items.map((item,i) => {
         const card = shows[0].cloneNode(true);
+        card.href = '/anime/work/?id='+encodeURIComponent(item.id);
         Object.assign(card.dataset, {show:item.id, kind:item.genre, line:item.quote || '',
           source:item.poster_source || '', year:item.year});
         card.style.setProperty('--tone',item.tone);
@@ -340,7 +349,7 @@
     // Hexo's last published snapshot remains usable offline and on local previews.
     if (location.origin !== 'https://mas-qx.github.io') return;
     const controller = new AbortController();
-    import('/js/profile-remote.js?v=2').then(async api => {
+    import('/js/profile-remote.js?v=5').then(async api => {
       if (controller.signal.aborted) return;
       const {profile} = await api.readProfile(controller.signal, false);
       if (root.isConnected && !controller.signal.aborted) api.renderProfile(root,profile);

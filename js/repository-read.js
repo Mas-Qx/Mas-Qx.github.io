@@ -1,4 +1,4 @@
-import './content-schema.js?v=1'
+import './content-schema.js?v=2'
 import './profile-schema.js?v=1'
 
 const repo='Mas-Qx/Mas-Qx.github.io'

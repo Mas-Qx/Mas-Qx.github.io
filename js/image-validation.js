@@ -13,7 +13,20 @@ const verifyImages=(()=>{
       check(namePattern.test(name))
       names.add(name)
     }
-    if(kind==='anime')for(const row of items)add(row.poster)
+    if(kind==='anime')for(const row of items){
+      add(row.poster)
+      // Only actual image fields authorize uploads. A pasted URL in a note,
+      // article link or caption must not publish a discarded local picture.
+      for(const key of ['heroes','characters','notes','album','timeline']){
+        const list=row.detail?.[key]
+        if(list===undefined)continue
+        check(Array.isArray(list))
+        for(const entry of list){
+          add(entry?.image)
+          if(key==='characters')add(entry?.alternate)
+        }
+      }
+    }
     if(kind==='links')for(const group of items)for(const link of group.link_list)add(link.avatar)
     if(kind==='posts')for(const row of items){
       add(row.meta.cover)

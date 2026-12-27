@@ -1,0 +1,61 @@
+/* Detail panels share the artwork and palette of the selected title. */
+.ff-avalon .ff-inner { overflow-wrap:anywhere }
+.ff-avalon .ff-inner :is(.ff-eventcopy,.ff-letter,.ff-bio,.ff-latin,.ff-year,.ff-head,.ff-track,.ff-snapshot figcaption span) { min-width:0 }
+.ff-avalon .ff-inner .ff-prose { white-space:pre-wrap; overflow-wrap:anywhere }
+.ff-avalon .ff-inner.ff-vacant { min-height:340px }
+.ff-avalon .ff-inner .ff-quiet {
+  min-height:250px; display:flex; flex-direction:column; align-items:center;
+  justify-content:center; text-align:center; color:var(--ff-pale); gap:14px;
+}
+.ff-avalon .ff-quiet>svg { width:32px; height:32px; color:var(--ff-pink); stroke-width:1.4 }
+.ff-avalon .ff-quiet>p { font-size:15px; margin:0 }
+.ff-avalon .ff-wall { grid-template-columns:repeat(2,minmax(0,1fr)) }
+.ff-avalon .ff-wall .ff-print:only-child { grid-column:1 / -1; width:min(100%,475px); justify-self:center }
+.ff-avalon .ff-print .ff-art { background-repeat:no-repeat; background-size:cover; background-position:50% 16% }
+.ff-avalon .ff-print .ff-bio { min-width:0; text-shadow:0 2px 5px #1511279e }
+.ff-avalon .ff-print .ff-bio>* { max-width:100% }
+.ff-avalon .ff-print .ff-latin { overflow:hidden; white-space:nowrap; max-width:96% }
+.ff-avalon .ff-print .ff-latin::before,.ff-avalon .ff-print .ff-latin::after { flex-shrink:0 }
+.ff-avalon .ff-print .ff-bio :is(strong,.ff-designation,.ff-why),.ff-avalon .ff-snapshot figcaption span {
+  display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden;
+}
+.ff-avalon .ff-print .ff-bio .ff-designation { -webkit-line-clamp:1 }
+.ff-avalon .ff-person .ff-motto { color:var(--ff-pale); margin:20px 0 0; padding-left:14px; border-left:2px solid var(--ff-pink) }
+.ff-avalon .ff-person button.ff-ghost {
+  max-width:100%; height:auto; min-height:44px; white-space:normal; padding:10px 16px; overflow-wrap:anywhere;
+}
+.ff-avalon .ff-person .ff-byline,.ff-avalon .ff-person .ff-overline { line-height:1.6 }
+.ff-avalon .ff-track .ff-year:not(:first-child) { margin-top:20px }
+.ff-avalon .ff-events button { grid-template-columns:var(--ff-date) var(--ff-node) minmax(0,1fr) }
+.ff-avalon .ff-events button[aria-pressed=false] .ff-prose {
+  display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:3; overflow:hidden;
+}
+.ff-avalon .ff-snapshot .ff-paperphoto { background-position:center 20%; background-repeat:no-repeat; background-size:cover }
+.ff-avalon .ff-inner .ff-journal {
+  display:block; width:100%; max-width:680px; min-height:44px; margin:22px auto 0; padding:8px 14px;
+  overflow:hidden; text-overflow:ellipsis; font-size:16px; border-radius:12px;
+  color:var(--ff-white); background:var(--ff-night); border:1px solid var(--ff-rule);
+}
+.ff-avalon .ff-inner .ff-related {
+  display:inline-flex; align-items:center; min-height:44px; gap:8px; color:var(--ff-pink); font-weight:600;
+}
+.ff-avalon .ff-inner .ff-related:hover { color:var(--ff-white); text-decoration:underline }
+.ff-avalon .ff-notes .ff-panorama { background-repeat:no-repeat; background-position:center 28%; background-size:cover }
+.ff-avalon .ff-notes summary { cursor:pointer }
+.ff-avalon .ff-notes .ff-byline { margin-top:12px }
+.ff-avalon .ff-gallery .ff-album { margin-top:16px }
+.ff-avalon .ff-gallery .ff-albumart {
+  width:min(72%,840px); height:clamp(300px,55cqw,580px); aspect-ratio:auto;
+  background-size:contain; background-position:center; background-repeat:no-repeat;
+  border-radius:0; box-shadow:none; touch-action:pan-y pinch-zoom;
+}
+.ff-avalon .ff-gallery .ff-miniatures { flex-wrap:wrap }
+.ff-avalon .ff-gallery .ff-miniatures button { background-size:cover; background-repeat:no-repeat }
+.ff-avalon .ff-gallery .ff-albumname { white-space:pre-wrap }
+@container (max-width:609px) {
+  .ff-avalon .ff-wall { grid-template-columns:minmax(0,1fr) }
+  .ff-avalon .ff-gallery .ff-albumart { width:calc(100% - 102px); height:clamp(245px,89cqw,445px) }
+  .ff-avalon .ff-gallery button[hidden]+.ff-albumart { width:100% }
+  .ff-avalon .ff-gallery .ff-album button { width:44px; height:44px; flex:none }
+  .ff-avalon .ff-gallery .ff-miniatures button { width:44px }
+}

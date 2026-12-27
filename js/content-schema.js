@@ -22,6 +22,57 @@
     const [y,mo,d,h=0,mi=0,ss=0]=m.slice(1).map(n=>+(n||0))
     return y>1900&&mo>0&&mo<=12&&d>0&&d<=new Date(Date.UTC(y,mo,0)).getUTCDate()&&h<24&&mi<60&&ss<60
   }
+  // Optional detail keeps all older collection records valid. Never coerce
+  // dates, assign defaults or reorder arrays when reading an author's draft.
+  function workDetail(d,n) {
+    const fields=(obj,keys,label)=>{
+      assert(obj&&typeof obj==='object'&&!Array.isArray(obj)&&Object.keys(obj).every(k=>keys.includes(k)),
+        label+'字段格式有误，请检查导入的草稿。')
+    }
+    const copy=(s,max)=>s===undefined||text(s,max,false)
+    const day=s=>typeof s==='string'&&/^\d{4}-\d\d-\d\d$/.test(s)&&validDate(s)
+    const date=s=>s===undefined||s===''||day(s)
+    const address=(s,optional=true)=>url(s,optional)&&(!s||!s.startsWith('https:///'))
+    function list(key,name,max,keys,check){
+      if(d[key]===undefined)return
+      assert(Array.isArray(d[key])&&d[key].length<=max,n+name+'最多可添加 '+max+' 项。')
+      for(const [i,item] of d[key].entries()){
+        const label=n+name+'第 '+(i+1)+' 项 · '
+        fields(item,keys,label)
+        check(item,label)
+      }
+    }
+    fields(d,['headline','eyebrow','subtitle','summary','status','rating','date','article',
+      'heroes','characters','notes','album','timeline'],n)
+    assert(copy(d.headline,140)&&copy(d.eyebrow,100)&&copy(d.subtitle,160),n+'请检查详情标题、顶标和副标题。')
+    assert(copy(d.summary,2000)&&copy(d.status,40),n+'感想最多 2000 字，状态最多 40 字。')
+    assert(d.rating===undefined||Number.isInteger(d.rating)&&d.rating>=0&&d.rating<=5,n+'评分应为 0 到 5 的整数。')
+    assert(date(d.date),n+'请检查日期，格式为 YYYY-MM-DD。')
+    assert(address(d.article),n+'相关文章请填站内路径或 HTTPS 地址。')
+    list('heroes','主视觉',24,['image','caption','cutout'],(r,l)=>{
+      assert(address(r.image,false),l+'请选图或填写有效的图片地址。')
+      assert(copy(r.caption,300)&&(r.cutout===undefined||typeof r.cutout==='boolean'),l+'请检查图片说明和透明立绘选项。')
+    })
+    list('characters','角色墙',100,['name','alias','role','tagline','image','alternate','note'],(r,l)=>{
+      assert(text(r.name,100)&&copy(r.alias,100)&&copy(r.role,100),l+'请填写角色名，名称、别名和身份最多各 100 字。')
+      assert(address(r.image)&&address(r.alternate),l+'立绘请填站内路径或 HTTPS 地址。')
+      assert(copy(r.tagline,300)&&copy(r.note,20000),l+'角色介绍最多 300 字，角色手记最多 20000 字。')
+    })
+    list('notes','手记',100,['title','date','image','body','spoiler'],(r,l)=>{
+      assert(text(r.title,160)&&date(r.date),l+'请填写手记标题并检查日期。')
+      assert(address(r.image),l+'插图请填站内路径或 HTTPS 地址。')
+      assert(copy(r.body,50000)&&copy(r.spoiler,50000),l+'正文和剧透内容最多各 50000 字。')
+    })
+    list('album','相册',200,['image','caption'],(r,l)=>{
+      assert(address(r.image,false),l+'请选图或填写有效的图片地址。')
+      assert(copy(r.caption,300),l+'说明最多 300 字。')
+    })
+    list('timeline','时间轴',300,['date','title','body','image'],(r,l)=>{
+      assert(day(r.date)&&text(r.title,160),l+'请填写有效的日期和标题。')
+      assert(address(r.image),l+'配图请填站内路径或 HTTPS 地址。')
+      assert(copy(r.body,5000),l+'记录最多 5000 字。')
+    })
+  }
   function post(row,n,used){
     const {file,meta:m,body}=row
     assert(text(file,220)&&/^[^._\s][^/\\<>:"|?*]*\.md$/i.test(file)&&
@@ -62,6 +113,7 @@
         assert(text(r.title,140)&&text(r.genre,30)&&r.genre!=='全部'&&text(r.quote,2000,false),n+'请填写番名、题材和摘句，题材不能为「全部」。')
         assert(Number.isInteger(r.year)&&r.year>=1880&&r.year<=2200&&/^#[0-9a-f]{6}$/i.test(r.tone),n+'年份或主题色格式有误。')
         assert(url(r.poster)&&url(r.poster_source,true),n+'请填写海报地址，使用站内路径或 HTTPS 地址。')
+        if(r.detail!==undefined)workDetail(r.detail,n+'作品详情 · ')
       }else if(kind==='links'){
         assert(text(r.class_name,80)&&text(r.class_desc||'',1000,false)&&Array.isArray(r.link_list),n+'请填写友链分组。')
         assert(!used.has(r.class_name),n+'分组重名。')

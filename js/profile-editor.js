@@ -1,4 +1,4 @@
-import {clean,renderProfile,publish,serialize} from './profile-remote.js?v=4'
+import {clean,renderProfile,publish,serialize} from './profile-remote.js?v=5'
 export function mount(){
   'use strict'
   const node=(tag,text,cls)=>{

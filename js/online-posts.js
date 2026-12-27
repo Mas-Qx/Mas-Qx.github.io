@@ -62,7 +62,7 @@ function buildIndex(){
   return built??=fetch('/post-index.json',{cache:'no-store'}).then(r=>r.json()).catch(e=>{built=null;throw e})
 }
 async function loadCatalog() {
-  const {readContent}=await import('/js/content-remote.js?v=2')
+  const {readContent}=await import('/js/content-remote.js?v=5')
   const [local,{items}]=await Promise.all([buildIndex(),readContent('posts')])
   const built=new Map(local.map((row,i)=>[row.file,{...row,i}]))
   const posts=await Promise.all(items.map(async row=>{

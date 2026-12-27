@@ -1,4 +1,4 @@
-import {readForPublish} from './repository-read.js?v=3'
+import {readForPublish} from './repository-read.js?v=4'
 import {canSwitch} from './publish-route.js?v=1'
 
 const api='https://api.github.com/repos/Mas-Qx/Mas-Qx.github.io/contents/'
