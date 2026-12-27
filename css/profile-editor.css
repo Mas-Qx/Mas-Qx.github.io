@@ -45,7 +45,10 @@
 .pf-dialog-body details {border-top:1px solid var(--line);padding-top:10px}
 .pf-dialog-body summary {cursor:pointer;font-weight:600}
 .pf-dialog-body a,.pf-other button {font-weight:650;color:var(--accent);text-decoration:underline}
-.pf-other {gap:20px}
+.pf-other {gap:4px 18px;flex-wrap:wrap}
+.pf-other :is(button,a) {display:inline-flex;align-items:center;min-height:38px}
+.pf-dialog-body details p {font-size:13px;color:var(--muted)}
+.pf-publish {flex-wrap:wrap}
 .pf-dialog-body textarea {display:block;width:100%;margin-top:8px}
 .pf-dialog-body .pf-error:empty {display:none}
 .pf-dialog-body .pf-hint {margin-top:-6px;font-size:13px;color:var(--muted)}

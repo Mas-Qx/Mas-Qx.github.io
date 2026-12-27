@@ -1,5 +1,5 @@
 import {binding,bind,unlock,forget} from './admin-device.js?v=1'
-import {readRepository,readSnapshot} from './repository-read.js?v=1'
+import {readRepository,readSnapshot,readForPublish} from './repository-read.js?v=2'
 const $=s=>document.querySelector(s)
 const gate=$('#gate'),form=$('#gate-form'),info=$('#gate-info'),error=$('#gate-error')
 const name=$('#gate-name'),password=$('#gate-password'),repeat=$('#gate-confirm'),token=$('#gate-token')
@@ -58,10 +58,11 @@ function setStatus(value,warn=false){
 }
 const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b)
 function startSession(kind,editor){
-  let reader,ready=false
+  let reader,writer,revision,ready=false
+  const upload=$('#admin-import'),filePicker=$('#admin-file')
   const api={
     dirty:editor.dirty,
-    cancelRead:()=>reader?.abort(),
+    cancelRead(){reader?.abort();writer?.abort()},
     refresh,
     close(){api.cancelRead();editor.dispose?.()}
   }
@@ -86,6 +87,7 @@ function startSession(kind,editor){
         if(!ready){
           editor.open(data)
           ready=true
+          upload.disabled=false
         }else if(!same(data.items,editor.original())){
           if(editor.dirty()||editor.active()){
             setStatus('GitHub 已有更新，当前编辑未被替换。请下载草稿，再重新同步。',true)
@@ -93,6 +95,7 @@ function startSession(kind,editor){
           }
           editor.replace(data)
         }
+        revision=data.revision
         if(data.source==='snapshot'){
           const date=new Date(data.generatedAt).toLocaleString('zh-CN',{hour12:false})
           setStatus('已打开 '+date+' 的站内副本，正在核对 GitHub…')
@@ -133,11 +136,34 @@ function startSession(kind,editor){
     const href=URL.createObjectURL(new Blob([data],{type:'application/json;charset=utf-8'}))
     const link=document.createElement('a')
     link.href=href
-    link.download='firefly-'+kind+'-'+Date.now()+'.json'
+    link.download='firefly-'+kind+'-'+Date.now()+(revision?'-'+revision:'')+'.json'
     link.click()
     setTimeout(()=>URL.revokeObjectURL(href),2000)
   }
   const dialog=$('#pf-auth'),publish=$('#pf-publish'),warn=dialog.querySelector('[role=alert]')
+  dialog.querySelector('[data-export]').onclick=download.onclick
+  upload.onclick=()=>{if(ready&&key)filePicker.click()}
+  filePicker.onchange=async()=>{
+    const file=filePicker.files[0],version=authVersion
+    filePicker.value=''
+    if(!file||!ready||!key)return
+    try{
+      const match=/^firefly-(about|anime|links|quotes|posts)-\d{13}(?:-([a-f0-9]{40}))?(?: \(\d+\))?\.json$/.exec(file.name)
+      if(!match||match[1]!==kind||file.size>1048576)throw Error('请选择本栏目下载的 JSON 草稿，保留原文件名。')
+      const raw=JSON.parse(await file.text())
+      if(version!==authVersion||session!==api||dialog.open)return
+      const items=kind==='about'?window.GlowProfileSchema.clean(raw):window.GlowContent.clean(kind,raw)
+      if(same(items,editor.draft()))return setStatus('草稿与当前内容相同，无需导入。')
+      if(match[2]&&match[2]!==revision)throw Error('草稿对应的版本与本页不同。请同步最新内容后对照合并，未替换当前编辑。')
+      const prompt=(!match[2]?'旧版草稿没有版本号，请在发布前核对其他设备的修改。\n':'')+
+        (editor.dirty()?'导入会替换本页未保存的修改。\n':'')
+      if(prompt&&!confirm(prompt+'确定导入到编辑器？导入不会自动发布。'))return
+      editor.loadDraft(items)
+      setStatus('已导入草稿，尚未发布。请核对内容后再保存。')
+    }catch(e){
+      if(version===authVersion&&session===api)setStatus(e instanceof SyntaxError||e instanceof TypeError?'草稿格式不正确，当前内容未替换。':e.message,true)
+    }
+  }
   dialog.querySelectorAll('[data-close]').forEach(btn=>btn.onclick=()=>{if(!publish.disabled)dialog.close()})
   dialog.addEventListener('cancel',e=>{if(publish.disabled)e.preventDefault()})
   dialog.querySelector('[data-copy]').onclick=async()=>{
@@ -152,22 +178,38 @@ function startSession(kind,editor){
     warn.textContent=''
     reader?.abort()
     $('#admin-retry').disabled=false
+    writer=new AbortController()
+    const {signal}=writer
     const version=authVersion
+    const active=()=>version===authVersion&&session===api&&dialog.open&&!signal.aborted
+    const progress=text=>{if(active())publish.textContent=text}
     try{
-      publish.textContent='核对版本…'
-      const latest=await readRepository(kind,undefined,true,requireKey())
-      if(!same(latest.items,editor.original())){
-        setStatus('GitHub 版本已变更，保留了本页草稿。',true)
-        throw Error('版本冲突。请下载或复制草稿，另开页面对照最新内容后合并。')
+      progress('核对版本…')
+      const intended=editor.serialize()
+      const latest=await readForPublish(kind,signal,requireKey())
+      if(!active())return
+      let updated=latest.revision
+      if(!same(latest.items,JSON.parse(intended))){
+        if(!same(latest.items,editor.original())){
+          setStatus('GitHub 版本已变更，保留了本页草稿。',true)
+          throw Error('版本冲突。请下载或复制草稿，另开页面对照最新内容后合并。')
+        }
+        progress('正在发布…')
+        updated=await editor.publish(latest.revision,requireKey(),{signal,progress})
       }
-      if(authVersion!==version||!dialog.open)return
-      publish.textContent='正在发布…'
-      const updated=await editor.publish(latest.revision,requireKey())
-      if(session!==api)return
+      if(!active())return
+      if(editor.serialize()!==intended)throw Error('草稿已有新改动，请先下载并重新核对。')
+      revision=updated
       editor.complete(updated)
       dialog.close()
       setStatus('已发布到 GitHub。')
-    }catch(e){warn.textContent=e.message||'无法确认提交结果，草稿仍在本页。'}
+    }catch(e){
+      if(!active())return
+      warn.textContent=['NETWORK','TIMEOUT','OFFLINE','HTTP'].includes(e.code)?
+        '无法连接 GitHub 写入接口，本次尚未提交。请下载草稿，或使用下方备用方式。':
+        e.message||'无法确认提交结果，草稿仍在本页。'
+      dialog.querySelector('details').open=true
+    }
     finally{publish.innerHTML=label;publish.disabled=false}
   }
   refresh()
@@ -176,7 +218,7 @@ function startSession(kind,editor){
 async function mount(){
   const kind=document.body.dataset.kind
   const version=authVersion
-  const mod=kind==='about'?await import('./profile-editor.js?v=2'):await import('./content-editor.js?v=2')
+  const mod=kind==='about'?await import('./profile-editor.js?v=3'):await import('./content-editor.js?v=3')
   if(!key||version!==authVersion)return
   const editor=mod.mount()
   session=startSession(kind,editor)

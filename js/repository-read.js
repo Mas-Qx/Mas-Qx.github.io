@@ -86,6 +86,10 @@ async function get(kind,source,signal,editor,key){
 export function readSnapshot(kind='about',signal){
   return get(kind,'snapshot',signal)
 }
+// A cached Raw response can be useful for editing, but can't confirm a write.
+export function readForPublish(kind,signal,key){
+  return get(kind,'api',signal,true,key)
+}
 
 // Prefer raw files for readers to avoid exhausting the shared anonymous API quota.
 // Start a second route only when the first fails or stalls, and cancel the loser.

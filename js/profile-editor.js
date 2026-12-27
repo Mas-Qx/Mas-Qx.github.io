@@ -1,4 +1,4 @@
-import {clean,renderProfile,publish,serialize} from './profile-remote.js?v=2'
+import {clean,renderProfile,publish,serialize} from './profile-remote.js?v=3'
 export function mount(){
   'use strict'
   const node=(tag,text,cls)=>{
@@ -203,8 +203,13 @@ export function mount(){
       dirty:changed,active:()=>mode!=='view',original:()=>saved,
       draft:()=>profile,serialize:()=>serialize(profile),
       open:resetSource,replace:resetSource,
+      loadDraft(items){
+        profile=items
+        active=Math.max(0,profile.topics.findIndex((t,i)=>JSON.stringify(t)!==JSON.stringify(saved.topics[i])))
+        setMode('edit')
+      },
       failure(){state.textContent='暂时无法打开资料，请重试。'},
-      publish:(revision,key)=>publish(profile,revision,key),
+      publish:(revision,key,options)=>publish(profile,revision,key,options),
       complete(){
         saved=structuredClone(profile)
         setMode('view')

@@ -1,40 +1,14 @@
 import {readRepository} from './repository-read.js?v=1'
 export {readSnapshot} from './repository-read.js?v=1'
-const api='https://api.github.com/repos/Mas-Qx/Mas-Qx.github.io/contents/about.json'
-const encode=s=>{
-  let bytes=''
-  for(const b of new TextEncoder().encode(s))bytes+=String.fromCharCode(b)
-  return btoa(bytes)
-}
-const options={credentials:'omit',redirect:'error',referrerPolicy:'no-referrer',cache:'no-store'}
 export const clean=window.GlowProfileSchema.clean
 export async function readProfile(signal,editor=false,key) {
   const {items:profile,revision,source}=await readRepository('about',signal,editor,key)
   return {profile,revision,source}
 }
 export function serialize(profile) { return JSON.stringify(clean(profile),null,2)+'\n' }
-export async function publish(profile,revision,key) {
-  if(location.origin!=='https://mas-qx.github.io'||window.top!==window)
-    throw Error('请在正式博客单独打开编辑器。')
-  if(!/^github_pat_[a-zA-Z0-9_]{20,}$/.test(key))throw Error('请使用仅授权本仓库的 GitHub 细粒度令牌。')
-  if(!/^[a-f0-9]{40}$/.test(revision))throw Error('未取得文件版本，请刷新后重试。')
-  const body=JSON.stringify({message:'Update About profile from Firefly',branch:'profile',sha:revision,content:encode(serialize(profile))})
-  const controller=new AbortController()
-  const timeout=setTimeout(()=>controller.abort(),22000)
-  let r
-  try {
-    r=await fetch(api,{...options,method:'PUT',signal:controller.signal,headers:{
-      Accept:'application/vnd.github+json','Content-Type':'application/json',Authorization:'Bearer '+key
-    },body})
-  } catch {throw Error('网络中断，请先在 GitHub 检查是否已提交，草稿仍在本页。')}
-  finally{clearTimeout(timeout)}
-  if(r.status===409||r.status===422)throw Error('版本冲突或提交未通过。请复制草稿，刷新核对最新内容后再改。')
-  if(r.status===401)throw Error('令牌已失效，请重新授权。')
-  if([403,404].includes(r.status))throw Error('GitHub 拒绝写入。请核对仓库、Contents 读写权限和请求限额。')
-  if(!r.ok)throw Error('GitHub 暂时无法保存（'+r.status+'）。草稿仍在本页。')
-  const {content}=await r.json()
-  if(!content?.sha)throw Error('请在 GitHub 核对提交结果。')
-  return content.sha
+export async function publish(profile,revision,key,options) {
+  const {publishFile}=await import('./repository-write.js?v=1')
+  return publishFile('about',serialize(profile),revision,key,options)
 }
 export function renderProfile(root,profile,selected) {
   const get=s=>root.querySelector(s)

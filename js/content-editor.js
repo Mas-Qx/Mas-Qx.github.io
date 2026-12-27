@@ -1,4 +1,4 @@
-import {serialize,publishContent} from './content-remote.js?v=2'
+import {serialize,publishContent} from './content-remote.js?v=3'
 export function mount(){
 const $=s=>document.querySelector(s)
 const kind=document.body.dataset.kind
@@ -322,7 +322,11 @@ function setupPublish(){
 }
 const loading=$('#cm-loading')
 function resetSource(data){
-  saved=data.items;items=structuredClone(saved)
+  saved=data.items
+  loadDraft(structuredClone(saved))
+}
+function loadDraft(draft){
+  items=draft
   selected=folder=0
   if(isLink)folder=Math.max(0,items.findIndex(g=>g.class_name.endsWith('友情链接')))
   search.value=''
@@ -334,9 +338,9 @@ return {
   dirty:()=>dirty,active:()=>form.contains(document.activeElement)||!preview.hidden,
   original:()=>saved,draft:()=>items,serialize:()=>serialize(kind,items),
   open(data){initActions();setupPublish();resetSource(data)},
-  replace:resetSource,
+  replace:resetSource,loadDraft,
   failure(){loading.textContent='暂时没有可用数据，可在上方重新同步。'},
-  publish:(revision,key)=>publishContent(kind,items,revision,key),
+  publish:(revision,key,options)=>publishContent(kind,items,revision,key,options),
   complete(){
     saved=structuredClone(items)
     renderList();draw()
