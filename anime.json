@@ -166,7 +166,103 @@
     "year": 2026,
     "tone": "#754789",
     "poster": "https://raw.githubusercontent.com/Mas-Qx/Mas-Qx.github.io/profile/uploads/fbb69c0620c9c5ef221a988c91cc6763c3a103be3e2683285896510e885e688a.webp",
-    "poster_source": "",
-    "quote": ""
+    "poster_source": "https://www.famitsu.com/news/202307/30311220.html",
+    "quote": "",
+    "detail": {
+      "headline": "不列颠·勒·菲",
+      "eyebrow": "FATE/GRAND ORDER　 /　 LOSTBELT NO.6",
+      "subtitle": "妖精圆桌领域 · 星辰诞生之刻",
+      "summary": "跟着 C 呆踏上巡礼之路，敲响不列颠的六口钟。",
+      "heroes": [
+        {
+          "image": "/collection/avalon/castoria.webp",
+          "caption": "阿尔托莉雅·卡斯特",
+          "cutout": true
+        },
+        {
+          "image": "/collection/avalon/morgan.webp",
+          "caption": "摩根"
+        },
+        {
+          "image": "/collection/avalon/sword.webp",
+          "caption": "阿尔托莉雅与圣剑"
+        }
+      ],
+      "characters": [
+        {
+          "name": "阿尔托莉雅·卡斯特",
+          "alias": "ARTORIA CASTER",
+          "role": "乐园的妖精",
+          "tagline": "戴着灰帽子出发的预言之子",
+          "image": "/collection/avalon/meadow.webp",
+          "alternate": "/collection/avalon/sword.webp",
+          "note": "大家叫她 C 呆。刚出发时，她戴着灰色帽子，身上挎着一只小皮包。换到第三阶段，帽子换成了王冠，身上也多了一件白色披风。"
+        },
+        {
+          "name": "摩根",
+          "alias": "MORGAN",
+          "role": "妖精国的女王",
+          "tagline": "坐镇卡美洛的王姐",
+          "image": "/collection/avalon/queen.webp",
+          "alternate": "/collection/avalon/morgan.webp",
+          "note": "银发、黑色王冠，手里握着蓝黑色的长杖。两张画里有个相同的小细节，摩根的长发都用黑色的蝴蝶结扎了起来。"
+        }
+      ],
+      "notes": [
+        {
+          "title": "封面上的 C 呆和王姐",
+          "image": "/collection/avalon/field.webp",
+          "body": "收藏馆里这张蓝天白云的封面，来自《周刊 Fami通》的 FGO 八周年特刊。左边是摩根，右边是阿尔托莉雅·卡斯特。原画由武内崇绘制。\n\n这次把两人的游戏立绘也放在了一起。点进角色墙，切换「初遇」和「再临」，就能看到她们在游戏里的另一套造型。"
+        }
+      ],
+      "album": [
+        {
+          "image": "/collection/avalon/meadow.webp",
+          "caption": "麦田里的阿尔托莉雅"
+        },
+        {
+          "image": "/collection/avalon/queen.webp",
+          "caption": "妖精国的女王"
+        },
+        {
+          "image": "/collection/avalon/sword.webp",
+          "caption": "阿尔托莉雅与圣剑"
+        },
+        {
+          "image": "/collection/avalon/morgan.webp",
+          "caption": "彩窗前的摩根"
+        },
+        {
+          "image": "/collection/avalon/flowers.webp",
+          "caption": "花海中的阿尔托莉雅"
+        }
+      ],
+      "timeline": [
+        {
+          "date": "2021-06-11",
+          "title": "日服前篇开放",
+          "body": "第二部第六章开篇，迦勒底来到不列颠。",
+          "image": "/collection/avalon/meadow.webp"
+        },
+        {
+          "date": "2021-07-14",
+          "title": "日服后篇开放",
+          "body": "巡礼继续，故事走向摩根统治的卡美洛。",
+          "image": "/collection/avalon/queen.webp"
+        },
+        {
+          "date": "2021-08-04",
+          "title": "日服追加终幕剧情",
+          "body": "后篇之后的故事开放，妖精国篇章完结。",
+          "image": "/collection/avalon/sword.webp"
+        },
+        {
+          "date": "2026-12-27",
+          "title": "收进 Firefly 的收藏馆",
+          "body": "选了 C 呆和摩根同框的八周年特刊做封面。",
+          "image": "https://raw.githubusercontent.com/Mas-Qx/Mas-Qx.github.io/profile/uploads/fbb69c0620c9c5ef221a988c91cc6763c3a103be3e2683285896510e885e688a.webp"
+        }
+      ]
+    }
   }
 ]
