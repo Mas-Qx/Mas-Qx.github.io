@@ -30,10 +30,15 @@ const verifyImages=(()=>{
       if(chapters!==undefined){
         check(Array.isArray(chapters))
         for(const chapter of chapters){
-          const pictures=chapter?.illustrations
-          if(pictures===undefined)continue
-          check(Array.isArray(pictures))
-          for(const picture of pictures)add(picture?.image)
+          // Existing drafts use the chapter itself as the only page.
+          const pages=chapter.pages===undefined?[chapter]:chapter.pages
+          check(Array.isArray(pages))
+          for(const page of pages){
+            const pictures=page?.illustrations
+            if(pictures===undefined)continue
+            check(Array.isArray(pictures))
+            for(const picture of pictures)add(picture?.image)
+          }
         }
       }
     }

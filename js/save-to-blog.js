@@ -1,4 +1,4 @@
-import {readForPublish} from './repository-read.js?v=5'
+import {readForPublish} from './repository-read.js?v=6'
 import {canSwitch,publishThroughSite,publishLocally} from './publish-route.js?v=2'
 import {publishImages} from './git-images.js?v=1'
 

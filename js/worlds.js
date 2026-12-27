@@ -27,7 +27,7 @@
             action.hidden=false;
           }
         }
-        import('./collection.js?v=3').then(module => {
+        import('./collection.js?v=4').then(module => {
           if (!closed && root.isConnected) stop = module.mountReader(root, fail);
         }).catch(() => {
           fail('作品阅读器加载失败，请重新加载。');
@@ -46,7 +46,7 @@
     const controller = new AbortController();
     const { signal } = controller;
     if (location.origin === 'https://mas-qx.github.io') {
-      import('/js/content-remote.js?v=6').then(async ({readContent}) => {
+      import('/js/content-remote.js?v=7').then(async ({readContent}) => {
         if (signal.aborted) return;
         const {items} = await readContent(kind, signal);
         if (!signal.aborted && root.isConnected) update(items);
@@ -358,7 +358,7 @@
     // Hexo's last published snapshot remains usable offline and on local previews.
     if (location.origin !== 'https://mas-qx.github.io') return;
     const controller = new AbortController();
-    import('/js/profile-remote.js?v=6').then(async api => {
+    import('/js/profile-remote.js?v=7').then(async api => {
       if (controller.signal.aborted) return;
       const {profile} = await api.readProfile(controller.signal, false);
       if (root.isConnected && !controller.signal.aborted) api.renderProfile(root,profile);

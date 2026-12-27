@@ -1,6 +1,6 @@
-import './content-schema.js?v=3'
+import './content-schema.js?v=4'
 import {renderPanel} from './collection-panels.js?v=1'
-import {isAvalon,mountBook} from './avalon-book.js?v=2'
+import {isAvalon,mountBook} from './avalon-book.js?v=3'
 
 const raw='https://raw.githubusercontent.com/Mas-Qx/Mas-Qx.github.io/profile/uploads/'
 const views={work:'作品详情',cast:'角色墙',time:'时间轴',note:'手记',person:'角色手记',gallery:'相册'}
@@ -287,7 +287,7 @@ const hasBook=row=>isAvalon(row)&&row.detail?.chapters?.length
 export function mountPreview(panel,row,preview,options={}){
   if(options.chapter&&hasBook(row)){
     panel.classList.remove('ff-avalon','ff-preview','ff-island')
-    mountBook(panel,row,{preview,chapter:options.chapter})
+    mountBook(panel,row,{preview,chapter:options.chapter,page:options.page})
     return
   }
   collection(panel,row,{preview})
@@ -371,7 +371,7 @@ export function mountReader(root,fail=message=>{
     }
     const online=location.origin==='https://mas-qx.github.io'
     if(seen&&!online)return
-    const api=await import('./content-remote.js?v=6')
+    const api=await import('./content-remote.js?v=7')
     if(!alive())return
     const requests=[]
     if(!seen)requests.push(api.readSnapshot('anime',controller.signal).then(a=>show(a.items)))

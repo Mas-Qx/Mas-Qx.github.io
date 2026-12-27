@@ -1,5 +1,5 @@
-import {serialize,publishContent} from './content-remote.js?v=6'
-import {base,createStaging,prepareImage,accept} from './editor-images.js?v=3'
+import {serialize,publishContent} from './content-remote.js?v=7'
+import {base,createStaging,prepareImage,accept} from './editor-images.js?v=4'
 export function mount(){
 const $=s=>document.querySelector(s)
 const kind=document.body.dataset.kind
@@ -11,6 +11,11 @@ let saved,items,selected=0,folder=0,dirty=false,renderId=0
 let processing=false
 const avalonId='anime-ada7a91f-14c'
 let chapterIndex=0
+const pagePositions=new WeakMap()
+// A legacy chapter already contains one complete page. Visiting it must not
+// rewrite the draft or discard optional fields, images or staged upload URLs.
+const pagesOf=chapter=>chapter.pages||[chapter]
+const pageAt=chapter=>pagePositions.get(chapter)||0
 const media=createStaging(kind)
 const attachments=()=>media.files(items)
 const make=(tag,name,value)=>{
@@ -216,8 +221,10 @@ function imageField(obj,keyName,label,changed){
         }
       }
       for(const [i,chapter] of (show.detail?.chapters||[]).entries()){
-        for(const [j,art] of (chapter.illustrations||[]).entries()){
-          add(art.image,'第 '+(i+1)+' 页 · 插画 '+(j+1)+' · '+(art.caption||chapter.title||'').slice(0,24))
+        for(const [n,page] of pagesOf(chapter).entries()){
+          for(const [j,art] of (page.illustrations||[]).entries()){
+            add(art.image,'第 '+(i+1)+' 节 · 第 '+(n+1)+' 页 · 插画 '+(j+1)+' · '+(art.caption||page.heading||chapter.title||'').slice(0,24))
+          }
         }
       }
     }
@@ -304,7 +311,7 @@ function animeFields(x){
       detailField('article','相关文章（选填）',{max:2048,hint:'站内路径或 HTTPS 链接'}),
       collection('heroes'))
   }
-  function collection(key,chapter){
+  function collection(key,chapter,onImagesChanged){
     const {name,hint,max}=chapter?illustrations:detailLists[key]
     const owner=chapter||d
     const entries=owner[key]||[]
@@ -365,6 +372,7 @@ function animeFields(x){
       b.append(text)
     }
     function render(i){
+      onImagesChanged?.()
       if(chapter)artPositions.set(chapter,i)
       else positions[key]=i
       count.textContent=(chapter?'本页插画':key==='heroes'?'轮播主图':detailTabs[key])+' · '+entries.length
@@ -424,6 +432,7 @@ function animeFields(x){
         if(['title','caption','name','alias','role','date'].includes(prop)){
           const copy=active.querySelector('.cm-label')
           copy.firstChild.textContent=itemHeading(item,i)
+          onImagesChanged?.()
         }
       },change:refresh})
       const image=(label,prop='image')=>imageField(item,prop,label,refresh)
@@ -469,7 +478,7 @@ function animeFields(x){
     }
     const add=action('＋ 添加章节',()=>{
       if(busy()||entries.length>=100)return
-      entries.push({title:''})
+      entries.push({title:'',pages:[{}]})
       d.chapters=entries
       attach()
       render(entries.length-1)
@@ -481,14 +490,108 @@ function animeFields(x){
     const step=dir=>{
       if(!busy()&&entries[chapterIndex+dir])render(chapterIndex+dir)
     }
-    const previous=action('上一页',()=>step(-1)),next=action('下一页',()=>step(1))
+    const previous=action('上一节',()=>step(-1)),next=action('下一节',()=>step(1))
     previous.dataset.step='-1'
     next.dataset.step='1'
     select.onchange=()=>{if(busy())select.value=String(chapterIndex);else render(Number(select.value))}
     nav.append(previous,select,next)
-    const help=make('p','cm-note','一篇手记占一页，调整顺序后自动编号。填好节名，再写正文、剧透或上传插画。')
+    const help=make('p','cm-note','每节可放 1 至 100 张内页，调序后自动编号。正文太长会自动续页，想在下一页换图时，请点「添加内页」。')
     section.append(heading,help,nav,edit)
-    const optionLabel=(c,i)=>'第 '+(i+1)+' 页　'+(c.title||'待填写节名')
+    const optionLabel=(c,i)=>'第 '+(i+1)+' 节　'+(c.title||'待填写节名')
+    function pageEditor(entry){
+      const pages=make('section','cm-collection cm-book-pages')
+      pages.dataset.collection='pages'
+      const bar=make('div','cm-detail-heading'),total=make('h3')
+      const picker=make('div','cm-sheet-nav'),choose=make('select')
+      choose.setAttribute('aria-label','选择内页')
+      const fields=make('div','cm-page-entry')
+      const hint=make('p','cm-note')
+      const labelOf=(page,n)=>{
+        const text=page.heading||page.body?.trim()||page.illustrations?.[0]?.caption||
+          (page.illustrations?.length?'插画':page.spoiler?.trim()?'含剧透':'待填写')
+        return '第 '+(n+1)+' 页　'+text.slice(0,26).replace(/\s+/g,' ')
+      }
+      const addPage=action('＋ 添加内页',()=>{
+        if(busy()||pagesOf(entry).length>=100)return
+        if(!entry.pages){
+          const first={}
+          for(const key of ['heading','body','spoiler','illustrations']){
+            if(!Object.hasOwn(entry,key))continue
+            first[key]=entry[key]
+            delete entry[key]
+          }
+          if(artPositions.has(entry))artPositions.set(first,artPositions.get(entry))
+          entry.pages=[first]
+        }
+        entry.pages.push({})
+        display(entry.pages.length-1)
+        update()
+        fields.querySelector('[name=body]').focus()
+      },'cm-detail-add')
+      addPage.dataset.addItem='pages'
+      bar.append(total,addPage)
+      const jump=dir=>{
+        const target=pageAt(entry)+dir
+        if(!busy()&&pagesOf(entry)[target])display(target)
+      }
+      const prev=action('上一页',()=>jump(-1)),next=action('下一页',()=>jump(1))
+      prev.dataset.step='-1'
+      next.dataset.step='1'
+      choose.onchange=()=>{if(busy())choose.value=String(pageAt(entry));else display(Number(choose.value))}
+      picker.append(prev,choose,next)
+      pages.append(bar,picker,fields)
+      function display(at){
+        const list=pagesOf(entry)
+        const n=Math.max(0,Math.min(at,list.length-1)),page=list[n]
+        pagePositions.set(entry,n)
+        total.textContent='本节内页 · '+list.length
+        addPage.disabled=list.length>=100
+        choose.replaceChildren(...list.map((p,i)=>new Option(labelOf(p,i),String(i))))
+        choose.value=String(n)
+        prev.disabled=!n
+        next.disabled=n===list.length-1
+        function move(dir){
+          if(busy()||!list[n+dir])return
+          list.splice(n+dir,0,...list.splice(n,1))
+          display(n+dir)
+          update()
+        }
+        const up=action('前移',()=>move(-1)),down=action('后移',()=>move(1))
+        up.dataset.reorder='-1'
+        down.dataset.reorder='1'
+        up.disabled=prev.disabled
+        down.disabled=next.disabled
+        const remove=action('删除本页',()=>{
+          if(busy()||list.length<2)return
+          if(!confirm('删除第 '+(chapterIndex+1)+' 节「'+entry.title+'」第 '+(n+1)+' 页的文字和插画？其他内页会保留，发布后生效。'))return
+          list.splice(n,1)
+          display(n)
+          update()
+        },'cm-danger')
+        remove.dataset.deleteItem='pages'
+        remove.disabled=list.length===1
+        const ops=make('div','cm-child-actions')
+        ops.append(make('strong','','第 '+(n+1)+' 页'),up,down,remove)
+        hint.textContent=list.length===1?'每节至少保留一页。如需整节移除，请使用上方的「删除本节」。':''
+        hint.hidden=list.length>1
+        const relabel=()=>{choose.options[n].text=labelOf(page,n)}
+        const count=make('small','cm-note')
+        function recount(){
+          count.textContent=Array.from((page.body||'').replace(/\s/g,'')).length+' 字'
+          relabel()
+        }
+        const body=field(page,'body','本页正文',{lines:6,max:50000,hint:'记录你在这一页想说的话…',onedit:recount})
+        body.firstChild.classList.add('cm-page-length')
+        body.firstChild.append(count)
+        recount()
+        fields.replaceChildren(ops,hint,
+          field(page,'heading','本页标题（选填）',{max:160,onedit:relabel}),body,
+          field(page,'spoiler','剧透内容（默认折叠）',{lines:3,max:50000,hint:'读者展开即可查看，请勿填写私密信息。',onedit:relabel}),
+          collection('illustrations',page,relabel))
+      }
+      display(pageAt(entry))
+      return pages
+    }
     function render(index){
       chapterIndex=Math.max(0,Math.min(index,entries.length-1))
       const i=chapterIndex,entry=entries[i]
@@ -512,24 +615,21 @@ function animeFields(x){
       down.dataset.reorder='1'
       up.disabled=previous.disabled
       down.disabled=next.disabled
-      const remove=action('删除',()=>{
-        if(busy()||!confirm('删除第 '+(i+1)+' 页「'+entry.title+'」及本页的所有插画？后面的页码会提前，发布后生效。'))return
+      const remove=action('删除本节',()=>{
+        if(busy()||!confirm('删除第 '+(i+1)+' 节「'+entry.title+'」及本节全部 '+pagesOf(entry).length+' 页的文字和插画？发布后生效。'))return
         entries.splice(i,1)
         change('chapters')
         render(i)
         update()
       },'cm-danger')
       remove.dataset.deleteItem='chapters'
-      remove.setAttribute('aria-label','删除第 '+(i+1)+' 页')
+      remove.setAttribute('aria-label','删除第 '+(i+1)+' 节')
       const ops=make('div','cm-child-actions')
-      ops.append(make('strong','','第 '+(i+1)+' 页'),up,down,remove)
+      ops.append(make('strong','','第 '+(i+1)+' 节'),up,down,remove)
       edit.append(ops,
         row(field(entry,'title','扉页节名（必填）',{max:160,hint:'不用写页码',onedit:()=>{select.options[i].text=optionLabel(entry,i)}}),
           field(entry,'location','地点（选填）',{max:160,hint:'例如 无名之森'})),
-        field(entry,'heading','手记标题（选填）',{max:160}),
-        field(entry,'body','手记正文',{lines:6,max:50000,hint:'写下这一节最难忘的画面或想法…'}),
-        field(entry,'spoiler','剧透内容（默认折叠）',{lines:3,max:50000,hint:'读者展开即可查看，请勿填写私密信息。'}),
-        collection('illustrations',entry))
+        pageEditor(entry))
     }
     render(chapterIndex)
     return section
@@ -679,11 +779,11 @@ async function peek(){
       body.innerHTML=await renderMarkdown(x.body,media.preview)
       panel.append(body)
     }else if(kind==='anime'){
-      const {mountPreview}=await import('./collection.js?v=2')
+      const {mountPreview}=await import('./collection.js?v=4')
       if(id!==renderId)return
       panel.className='cm-work-preview'
       const chapter=x.id===avalonId&&form.querySelector('[data-detail-tab=chapters][aria-pressed=true]')&&x.detail?.chapters?.[chapterIndex]
-      await mountPreview(panel,x,media.preview,chapter?{chapter:chapterIndex+1}:{})
+      await mountPreview(panel,x,media.preview,chapter?{chapter:chapterIndex+1,page:pageAt(chapter)+1}:{})
     }else if(kind==='quotes')panel.append(quoteCard(x))
     else{
       const copy=make('div')

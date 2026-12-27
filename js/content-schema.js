@@ -75,18 +75,32 @@
     // Chapter numbers are derived from array order, including after reordering
     // and deletion. No empty placeholders are necessary for missing chapters.
     assert(d.chapters===undefined||id==='anime-ada7a91f-14c',n+'章节手记仅供不列颠·勒·菲使用。')
-    list('chapters','章节',100,['title','location','heading','body','spoiler','illustrations'],(c,label)=>{
-      assert(text(c.title,160),label+'请填写节名，最多 160 字。')
-      assert(copy(c.location,160)&&copy(c.heading,160),label+'地点和手记标题最多各 160 字。')
-      assert(copy(c.body,50000)&&copy(c.spoiler,50000),label+'正文和剧透内容最多各 50000 字。')
-      const pics=c.illustrations===undefined?[]:c.illustrations
-      assert(Array.isArray(pics)&&pics.length<=20,label+'每节最多 20 张插画。')
-      assert(c.body?.trim()||c.spoiler?.trim()||pics.length,label+'请填写手记或添加插画。')
+    const pageKeys=['heading','body','spoiler','illustrations']
+    function checkPage(page,label){
+      assert(copy(page.heading,160),label+'手记标题最多 160 字。')
+      assert(copy(page.body,50000)&&copy(page.spoiler,50000),label+'正文和剧透内容最多各 50000 字。')
+      const pics=page.illustrations===undefined?[]:page.illustrations
+      assert(Array.isArray(pics)&&pics.length<=20,label+'每页最多 20 张插画。')
+      assert(page.body?.trim()||page.spoiler?.trim()||pics.length,label+'请填写手记或添加插画。')
       for(const [j,picture] of pics.entries()){
         const name=label+'插画 '+(j+1)+' · '
         fields(picture,['image','caption'],name)
         assert(address(picture.image,false),name+'请选图或填写有效的图片地址。')
         assert(copy(picture.caption,300),name+'说明最多 300 字。')
+      }
+    }
+    list('chapters','章节',100,['title','location','pages',...pageKeys],(c,label)=>{
+      assert(text(c.title,160),label+'请填写节名，最多 160 字。')
+      assert(copy(c.location,160),label+'地点最多 160 字。')
+      // Old drafts keep a single leaf directly on the chapter. Never silently
+      // discard its content when a draft contains both representations.
+      if(!Object.hasOwn(c,'pages'))return checkPage(c,label)
+      fields(c,['title','location','pages'],label)
+      assert(Array.isArray(c.pages)&&c.pages.length>0&&c.pages.length<=100,label+'请保留 1 至 100 张内页。')
+      for(const [j,page] of c.pages.entries()){
+        const name=label+'第 '+(j+1)+' 页 · '
+        fields(page,pageKeys,name)
+        checkPage(page,name)
       }
     })
   }

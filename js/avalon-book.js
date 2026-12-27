@@ -17,7 +17,7 @@ const pad=i=>String(i).padStart(2,'0')
 const clamp=(n,max)=>Math.min(Math.max(1,Number(n)||1),max)
 const pages=(items,i,size)=>items.slice(i*size,i*size+size)
 const raw='https://raw.githubusercontent.com/Mas-Qx/Mas-Qx.github.io/profile/uploads/'
-export function mountBook(host,row,{preview,chapter,classic}){
+export function mountBook(host,row,{preview,chapter,page=1,classic}){
   const list=row.detail.chapters, people=row.detail.characters||[]
   const template=document.getElementById('avalon-book-template')
   const root=document.importNode(template.content.firstElementChild,true)
@@ -39,6 +39,9 @@ export function mountBook(host,row,{preview,chapter,classic}){
   let group=Math.floor((current-1)/9),spread=0,previous='title'
   let indexReturn=null,readingTop=0
   const active=()=>list[current-1]
+  const sheets=()=>active().pages||[active()]
+  let inner=clamp(page,sheets().length),part=1,book,plain=false
+  const entry=()=>sheets()[inner-1]
   const cast=()=>people[person-1]
   const announce=t=>put('.ab-announce',t)
   function image(src,alt){
@@ -55,7 +58,7 @@ export function mountBook(host,row,{preview,chapter,classic}){
     return img
   }
   function pictures(){
-    if(view!=='person')return active().illustrations||[]
+    if(view!=='person')return entry().illustrations||[]
     const c=cast()
     return [...new Set([c.image,c.alternate].filter(Boolean))].map((url,i)=>({image:url,caption:c.name+' · '+(i?'再临':'初遇')}))
   }
@@ -65,7 +68,7 @@ export function mountBook(host,row,{preview,chapter,classic}){
     bar.replaceChildren(el('span','手记书签'))
     if(start)bar.append(button('book',start,'‹','上一页'))
     list.slice(start,start+3).forEach((entry,i)=>{
-      const n=start+i+1,b=button('book',n,null,'第 '+n+' 页　'+entry.title)
+      const n=start+i+1,b=button('book',n,null,'第 '+n+' 节　'+entry.title)
       b.append(el('i',n),el('b',entry.title))
       b.setAttribute('aria-pressed',String(n===current))
       bar.append(b)
@@ -96,7 +99,7 @@ export function mountBook(host,row,{preview,chapter,classic}){
     ul.style.setProperty('--ab-mrows',Math.ceil(section.length/2))
     ul.replaceChildren()
     for(const [i,entry] of section.entries()){
-      const n=group*9+i+1,b=button('section',n,null,'第 '+n+' 页　'+entry.title)
+      const n=group*9+i+1,b=button('section',n,null,'第 '+n+' 节　'+entry.title)
       b.dataset.abLong=entry.title.length>7
       b.setAttribute('aria-current',String(n===current))
       b.append(el('i',pad(n)),el('span',entry.title))
@@ -143,10 +146,10 @@ export function mountBook(host,row,{preview,chapter,classic}){
     if(pics.length>1)toggle.append(button('step',1,'›','下一幅插画'))
   }
   function drawText(){
-    const who=view==='person',page=who?cast():active()
+    const who=view==='person',page=who?cast():entry()
     put('.ab-kicker',(who&&page.alias)||'Avalon le Fae')
-    put('.ab-copy h2',who?page.name:page.title)
-    put('.ab-byline',who?page.role:['第 '+current+' 页',page.location].filter(Boolean).join('　·　'))
+    put('.ab-copy h2',who?page.name:active().title)
+    put('.ab-byline',who?page.role:['第 '+current+' 节',active().location,inner+' / '+sheets().length].filter(Boolean).join('　·　'))
     put('.ab-copy h3',who?page.tagline:page.heading)
     put('.ab-copy > p',who?page.note:page.body)
     const spoiler=q('.ab-spoiler')
@@ -156,10 +159,44 @@ export function mountBook(host,row,{preview,chapter,classic}){
     q('.ab-smallrule').hidden=!q('.ab-copy h3').textContent&&!q('.ab-copy > p').textContent&&spoiler.hidden
     put('.ab-back',who?'人物目录':'回到扉页')
     q('[data-b="chapter"]').hidden=!who
-    if(who)put('[data-b="chapter"]','第 '+current+' 页')
-    q('.ab-detail').hidden=who?people.length<2:list.length===1&&!people.length
-    put('.ab-detail span',who?'下一位':current<list.length?'下一页':people.length?'人物插页':'回到开端')
+    if(who)put('[data-b="chapter"]','第 '+current+' 节')
+    const prev=q('[data-b="prev-leaf"]')
+    if(prev)prev.hidden=who||inner<=1
+    q('.ab-detail').hidden=who?people.length<2:inner===sheets().length&&list.length===1&&!people.length
+    put('.ab-detail span',who?'下一位':inner<sheets().length?'下一页':current<list.length?'下一节':people.length?'人物插页':'回到开端')
     gallery()
+  }
+  // Readable HTML remains available even if canvas or a picture is unavailable.
+  const extras=q('.ab-extras'),story=q('.ab-story')
+  function showPaper(){
+    if(!story||!book)return
+    const note=view==='note',available=!zoom&&(view==='title'||note)
+    const illustrated=available&&(!note||!plain)
+    volume.toggleAttribute('data-paper',illustrated)
+    story.hidden=!illustrated
+    extras.hidden=!available
+    q('.ab-paper-tip').hidden=note
+    q('.ab-paper-images').hidden=!note
+    q('.ab-paper-spoiler').hidden=true
+    q('[data-b="plain"]').hidden=!note
+    if(!illustrated){book.pause();if(note)put('[data-b="plain"]','绘本版');return}
+    book.display(current,note?inner:0,note?part:1,slide)
+    if(!note)return
+    put('[data-b="plain"]','文字版')
+    const controls=q('.ab-paper-images'),pics=pictures()
+    controls.replaceChildren()
+    if(pics.length){
+      if(pics.length>1)controls.append(button('step',-1,'‹','上一幅插画'))
+      const open=button('b','picture',(pics.length>1?(slide+1)+' / '+pics.length+'　':'')+(pics[slide].caption||'放大插画'))
+      open.setAttribute('aria-label','放大插画 '+open.textContent)
+      controls.append(open)
+      if(pics.length>1)controls.append(button('step',1,'›','下一幅插画'))
+    }
+    const spoiler=q('.ab-paper-spoiler')
+    if(spoiler.dataset.page!==current+'/'+inner)spoiler.open=false
+    spoiler.dataset.page=current+'/'+inner
+    spoiler.hidden=!entry().spoiler?.trim()
+    put('.ab-paper-spoiler p',entry().spoiler)
   }
   const heading=()=>view==='person'?cast().name:view==='index'?'章节目录':view==='cast'?'人物插页':active().title
   function render(saved){
@@ -177,24 +214,29 @@ export function mountBook(host,row,{preview,chapter,classic}){
     setRibbon()
     if(saved?.spoiler)q('.ab-spoiler').open=true
     leaf().scrollTop=saved?.top||0
+    showPaper()
     announce(heading())
     if(!preview)document.title=heading()+' · '+sign+' · Firefly'
   }
   function hash(){
-    if(view==='note')return '#chapter/'+current
+    if(view==='note')return '#chapter/'+current+(inner>1||part>1?'/'+inner:'')+(part>1?'/'+part:'')
     if(view==='person')return '#character/'+person+'/'+current
     if(view==='cast'||view==='index')return '#'+(view==='cast'?'portraits':'contents')+'/'+current
     return current>1?'#page/'+current:''
   }
-  function visit(next,n,replace=false){
+  function visit(next,n,replace=false,toPage,toPart=1){
     const saved=view==='index'&&next===previous&&!n?indexReturn:null
     if(next==='index'){
       indexReturn={top:zoom?readingTop:leaf().scrollTop,slide,spoiler:q('.ab-spoiler').open}
     }else indexReturn=null
+    const samePage=!n&&view==='note'&&next==='note'&&inner===toPage
     if(n)current=clamp(n,list.length)
+    if(n||next==='title'||toPage){
+      inner=clamp(toPage||1,sheets().length);part=toPart
+    }
     previous=view
     view=next
-    zoom=false;slide=saved?.slide||0
+    zoom=false;slide=samePage?slide:saved?.slide||0
     if(view==='index')group=Math.floor((current-1)/9)
     if(view==='cast')spread=Math.floor((person-1)/2)
     if(!preview&&hash()!==location.hash){
@@ -203,8 +245,10 @@ export function mountBook(host,row,{preview,chapter,classic}){
     render(saved)
   }
   function route(){
-    const [,key,num,at]=/^#(page|chapter|character|portraits|contents)\/(\d+)(?:\/(\d+))?$/.exec(location.hash)||[]
+    const [,key,num,at,fragment]=/^#(page|chapter|character|portraits|contents)\/(\d+)(?:\/(\d+))?(?:\/(\d+))?$/.exec(location.hash)||[]
     current=clamp(key==='character'?at:num,list.length)
+    inner=clamp(key==='chapter'?at:1,sheets().length)
+    part=key==='chapter'?clamp(fragment,50000):1
     person=clamp(key==='character'?num:1,people.length)
     view=key==='chapter'?'note':key==='character'&&person?'person':key==='portraits'&&person?'cast':key==='contents'?'index':'title'
     previous='title'
@@ -222,7 +266,8 @@ export function mountBook(host,row,{preview,chapter,classic}){
     q('.ab-note').hidden=on
     gallery()
     leaf().scrollTop=on?0:readingTop
-    q(on?'.ab-x':'.ab-pic').focus({preventScroll:true})
+    showPaper()
+    q(on?'.ab-x':volume.hasAttribute('data-paper')?'.ab-paper-images [data-b=picture]':'.ab-pic')?.focus({preventScroll:true})
   }
   root.addEventListener('keydown',e=>{
     if(e.key==='Escape'&&zoom){e.preventDefault();full(false)}
@@ -240,9 +285,10 @@ export function mountBook(host,row,{preview,chapter,classic}){
       slide=(slide+Number(d.step)+size)%size
       const top=leaf().scrollTop
       gallery()
+      showPaper()
       leaf().scrollTop=top
       announce('插画 '+(slide+1)+' / '+size)
-      q((zoom?'.ab-zoom-actions':'.ab-previews')+' [data-step="'+d.step+'"]')?.focus({preventScroll:true})
+      q((zoom?'.ab-zoom-actions':volume.hasAttribute('data-paper')?'.ab-paper-images':'.ab-previews')+' [data-step="'+d.step+'"]')?.focus({preventScroll:true})
       return
     }else switch(d.b){
       case 'classic':classic?.();return
@@ -251,8 +297,11 @@ export function mountBook(host,row,{preview,chapter,classic}){
       case 'cast':visit(view==='cast'?'title':'cast');break
       case 'title':visit(view==='person'?'cast':'title');break
       case 'chapter':visit('note');break
+      case 'prev-leaf':visit('note',null,false,inner-1);break
+      case 'plain':plain=!plain;showPaper();break
       case 'more':
         if(view==='person'){person=person%people.length+1;visit('person',null,true)}
+        else if(inner<sheets().length)visit('note',null,false,inner+1)
         else if(current===list.length&&people.length)visit('cast')
         else visit('title',current%list.length+1)
         break
@@ -260,12 +309,26 @@ export function mountBook(host,row,{preview,chapter,classic}){
       case 'dismiss':full(false);return
       default:return
     }
-    if(!b.isConnected||b.closest('[hidden]')){
-      leaf().focus({preventScroll:true})
-    }
+    if(!b.isConnected||b.closest('[hidden]'))
+      (volume.hasAttribute('data-paper')?q('[data-next]'):leaf()).focus({preventScroll:true})
   })
   if(preview)render()
   else route()
   host.replaceChildren(root)
+  if(story&&typeof window.CanvasRenderingContext2D==='function'&&typeof window.Path2D==='function'){
+    import('./fairy-paper.js?v=1').then(({createStory})=>{
+      if(!host.contains(root))return
+      book=createStory(story,list,image,(n,fragment)=>{
+        if(!root.isConnected||!volume.hasAttribute('data-paper'))return
+        visit(n?'note':'title',null,false,n,fragment)
+      },()=>{if(view==='note'&&pictures().length)full(true)})
+      showPaper()
+    }).catch(error=>{
+      volume.removeAttribute('data-paper')
+      story.hidden=extras.hidden=true
+      book=null
+      console.warn('绘本未能载入，已切换文字版。',error)
+    })
+  }
   return route
 }
