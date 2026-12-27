@@ -7,8 +7,10 @@
 #ff-abbey26 .ab-volume button:disabled {opacity:.4;cursor:default}
 #ff-abbey26 .ab-volume[data-view] .ab-sheet {height:auto;min-height:var(--book-height)}
 #ff-abbey26 .ab-page:not([hidden]) {position:relative;inset:auto;min-height:var(--book-height);padding-block:clamp(36px,4.6cqw,66px)}
-#ff-abbey26 .ab-center {padding:5% 0 9%;min-width:0}
-#ff-abbey26 .ab-caption {max-width:84%;text-wrap:balance;white-space:pre-wrap}
+/* Keep the frame and bookmarks still through two lines of title. The
+   surrounding page can still grow for unusually long, edited headings. */
+#ff-abbey26 .ab-center {padding:1% 0 5%;min-width:0}
+#ff-abbey26 .ab-caption {width:84%;text-align:center;white-space:pre-wrap;text-wrap:balance;overflow-wrap:anywhere}
 #ff-abbey26 .ab-order {margin-top:2.5%}
 #ff-abbey26 .ab-sign,#ff-abbey26 .ab-sign span {min-width:0}
 #ff-abbey26 .ab-sign span {overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -19,7 +21,7 @@
 #ff-abbey26 .ab-ribbon button {padding-inline:clamp(6px,1.9cqw,27px);min-width:44px;max-width:26%}
 #ff-abbey26 .ab-ribbon button b {min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #ff-abbey26 .ab-volume .ab-ribbon button:not(:has(b)) {padding:0 6px;font-size:24px}
-#ff-abbey26 .ab-title:not([hidden]) {padding-bottom:clamp(69px,7.7cqw,94px)}
+#ff-abbey26 .ab-title:not([hidden]) {min-height:clamp(455px,51.5cqw,660px);padding-bottom:clamp(69px,7.7cqw,94px)}
 #ff-abbey26 .ab-sheet .ab-plate {width:100%;min-width:0;align-self:start;position:sticky;top:100px}
 #ff-abbey26 .ab-plate .ab-picbox {margin:auto;width:min(84%,28cqw);height:auto;max-width:442px}
 #ff-abbey26 .ab-volume .ab-pic img,#ff-abbey26 .ab-volume .ab-pair img {display:block;margin:0;width:100%;height:100%;object-fit:cover;object-position:center 16%;border-radius:inherit}

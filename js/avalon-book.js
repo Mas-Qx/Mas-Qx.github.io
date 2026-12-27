@@ -72,7 +72,6 @@ export function mountBook(host,row,{preview,chapter,classic}){
     const entry=active()
     put('.ab-order b',String(current))
     put('.ab-caption',entry.title)
-    q('.ab-caption').dataset.len=entry.title.length>8?'long':entry.title.length>4?'medium':'short'
     q('.ab-center').setAttribute('aria-label',entry.title+'，翻开手记')
   }
   function pagination(s,part,count,key){
@@ -189,7 +188,7 @@ export function mountBook(host,row,{preview,chapter,classic}){
       history[replace?'replaceState':'pushState']({...history.state},'',location.pathname+location.search+hash())
     }
     render()
-    if(root.isConnected){
+    if(root.isConnected&&!(previous==='title'&&view==='title')){
       const top=root.getBoundingClientRect().top
       if(top<0)root.scrollIntoView({block:'start'})
     }

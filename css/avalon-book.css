@@ -39,9 +39,7 @@
 #ff-abbey26 .ab-order b{font:400 clamp(35px,5cqw,68px)/1 var(--ab-roman);font-variant-numeric:lining-nums;color:#392316;text-shadow:0 1px 4px #99652e4a}
 #ff-abbey26 .ab-latin{font:500 clamp(13px,1.9cqw,24px)/1.5 var(--ab-roman);letter-spacing:.31em;padding-left:.31em;margin-top:.25em;color:#855831;text-shadow:0 1px 3px #b06d3259}
 #ff-abbey26 .ab-curve{width:76%;height:auto;margin:-1.58cqw 0 -.6cqw;color:#946930}
-#ff-abbey26 .ab-caption{display:block;font:600 clamp(27px,4.35cqw,54px)/1.4 var(--ab-song);color:var(--ab-text);letter-spacing:.37em;padding-left:.37em;text-shadow:0 1px 6px #955d3440}
-#ff-abbey26 .ab-caption[data-len=medium]{font-size:clamp(23px,3.9cqw,46px);letter-spacing:.18em;padding-left:.18em}
-#ff-abbey26 .ab-caption[data-len=long]{font-size:clamp(19px,3.1cqw,36px);letter-spacing:.09em;padding-left:.09em}
+#ff-abbey26 .ab-caption{display:block;font:600 clamp(33px,4.35cqw,54px)/1.4 var(--ab-song);color:var(--ab-text);letter-spacing:.22em;padding-left:.22em;text-shadow:0 1px 6px #955d3440}
 #ff-abbey26 .ab-tail{width:29%;height:auto;margin-top:.5cqw;opacity:.44;color:#ae865a}
 #ff-abbey26 .ab-read{position:absolute;bottom:9%;left:50%;transform:translateX(-50%);display:flex;align-items:center;justify-content:center;gap:12px;white-space:nowrap;letter-spacing:.21em;font-size:clamp(14px,1.6cqw,20px);font-weight:600;color:var(--ab-brown);padding:0 16px}
 #ff-abbey26 .ab-read svg,#ff-abbey26 .ab-detail svg{width:2em;height:.95em}
@@ -118,9 +116,7 @@
  #ff-abbey26 .ab-order{gap:12px}
  #ff-abbey26 .ab-order svg{width:52px}
  #ff-abbey26 .ab-latin{font-size:14px;margin-top:.4em}
- #ff-abbey26 .ab-caption{font-size:33px}
- #ff-abbey26 .ab-caption[data-len=medium]{font-size:clamp(21px,5.65cqw,27px)}
- #ff-abbey26 .ab-caption[data-len=long]{font-size:clamp(17px,4.77cqw,23px);max-width:87%;text-wrap:balance;line-height:1.65}
+ #ff-abbey26 .ab-caption{font-size:clamp(20px,8cqw,33px)}
  #ff-abbey26 .ab-curve{width:92%;margin:-2px 0 5px}
  #ff-abbey26 .ab-tail{width:45%;margin-top:9px}
  #ff-abbey26 .ab-ribbon{height:60px}
