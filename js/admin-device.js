@@ -1,3 +1,4 @@
+import {verifyThroughSite} from './publish-route.js?v=1'
 // Local unlock only. GitHub authenticates the owner at enrollment and authorizes every write.
 const owner='Mas-Qx',ownerID=81308244
 const encoder=new TextEncoder()
@@ -31,19 +32,20 @@ async function derive(password,salt){
 async function verifyOwner(token){
   if(location.origin!=='https://mas-qx.github.io'||window.top!==window)throw Error('请在正式博客单独打开管理页。')
   const controller=new AbortController()
-  const timeout=setTimeout(()=>controller.abort(),30000)
+  const timeout=setTimeout(()=>controller.abort(),5000)
   try{
     const response=await fetch('https://api.github.com/user',{
       signal:controller.signal,credentials:'omit',redirect:'error',cache:'no-store',referrerPolicy:'no-referrer',
       headers:{Authorization:'Bearer '+token,Accept:'application/vnd.github+json'}
     })
+    if(response.status>=500)return verifyThroughSite(token)
     if(response.status===401)throw Error('令牌无效或已过期，请在 GitHub 重新创建。')
     if(response.status===403||response.status===429)throw Error('GitHub 拒绝了验证请求，请检查令牌或稍后重试。')
     if(!response.ok)throw Error('GitHub 暂时不能验证身份（'+response.status+'），请重试。')
     const user=await response.json()
     if(user.id!==ownerID||user.login?.toLowerCase()!==owner.toLowerCase())throw Error('此 GitHub 账号不是本站管理员。')
   }catch(e){
-    if(e.name==='AbortError'||e instanceof TypeError)throw Error('无法连接 api.github.com。首次绑定需要联网验证，原绑定未更改。')
+    if(e.name==='AbortError'||e instanceof TypeError)return verifyThroughSite(token)
     throw e
   }finally{clearTimeout(timeout)}
 }

@@ -1,5 +1,5 @@
-import {readRepository} from './repository-read.js?v=1'
-export {readSnapshot} from './repository-read.js?v=1'
+import {readRepository} from './repository-read.js?v=3'
+export {readSnapshot} from './repository-read.js?v=3'
 const cache=new Map()
 const {clean}=window.GlowContent
 export {clean}
@@ -14,7 +14,7 @@ export async function readContent(kind,signal,editor=false,key){
 }
 export function serialize(kind,items){return JSON.stringify(clean(kind,items),null,2)+'\n'}
 export async function publishContent(kind,items,revision,key,options){
-  const {publishFile}=await import('./repository-write.js?v=1')
+  const {publishFile}=await import('./repository-write.js?v=2')
   const updated=await publishFile(kind,serialize(kind,items),revision,key,options)
   cache.delete(kind)
   return updated

@@ -1,5 +1,6 @@
-import {binding,bind,unlock,forget} from './admin-device.js?v=1'
-import {readRepository,readSnapshot,readForPublish} from './repository-read.js?v=2'
+import {binding,bind,unlock,forget} from './admin-device.js?v=2'
+import {readRepository,readSnapshot} from './repository-read.js?v=3'
+import {saveToBlog} from './save-to-blog.js?v=1'
 const $=s=>document.querySelector(s)
 const gate=$('#gate'),form=$('#gate-form'),info=$('#gate-info'),error=$('#gate-error')
 const name=$('#gate-name'),password=$('#gate-password'),repeat=$('#gate-confirm'),token=$('#gate-token')
@@ -18,7 +19,7 @@ function showLogin(first){
   repeat.required=token.required=first
   password.autocomplete=first?'new-password':'current-password'
   $('#gate-heading').textContent=first?(bound?'重新绑定此浏览器':'首次绑定此浏览器'):'登录管理后台'
-  info.textContent=first?'仅限站主。先用 GitHub 验证身份，再为这台设备设置独立密码。授权会加密保存在这个浏览器里。':'使用本机设置的博客密码解锁。换设备或清除站点数据后需要重新绑定。'
+  info.textContent=first?'仅限站主。授权会加密保存在此浏览器。GitHub 直连失败时，由你的 Firefly 云端接口代转本次授权。':'用本机博客密码解锁。发布时会自动选择可用线路，云端备用接口仅在需要时转发 GitHub 授权和内容。'
   $('#gate-pass-title').textContent=first?'设置博客密码':'博客密码'
   password.placeholder=first?'至少 12 个字符':'输入博客密码'
   submit.querySelector('span').textContent=first?'验证并绑定':'登录'
@@ -182,21 +183,17 @@ function startSession(kind,editor){
     const {signal}=writer
     const version=authVersion
     const active=()=>version===authVersion&&session===api&&dialog.open&&!signal.aborted
-    const progress=text=>{if(active())publish.textContent=text}
-    try{
-      progress('核对版本…')
-      const intended=editor.serialize()
-      const latest=await readForPublish(kind,signal,requireKey())
+    const hint=dialog.querySelector('.pf-hint')
+    const progress=text=>{
       if(!active())return
-      let updated=latest.revision
-      if(!same(latest.items,JSON.parse(intended))){
-        if(!same(latest.items,editor.original())){
-          setStatus('GitHub 版本已变更，保留了本页草稿。',true)
-          throw Error('版本冲突。请下载或复制草稿，另开页面对照最新内容后合并。')
-        }
-        progress('正在发布…')
-        updated=await editor.publish(latest.revision,requireKey(),{signal,progress})
-      }
+      publish.textContent=text
+      hint.textContent=text==='本机发布中…'?'正在通过这台电脑的 Git 发布。首次使用时，请允许博客访问本地网络。':
+        text==='云端发布中…'?'正在通过你的 Firefly 云端接口核对并发布。':
+        '正在核对 GitHub 文件版本，请保留此页。'
+    }
+    try{
+      const intended=editor.serialize()
+      const {revision:updated}=await saveToBlog({kind,editor,revision,signal,progress,getKey:requireKey})
       if(!active())return
       if(editor.serialize()!==intended)throw Error('草稿已有新改动，请先下载并重新核对。')
       revision=updated
@@ -205,12 +202,12 @@ function startSession(kind,editor){
       setStatus('已发布到 GitHub。')
     }catch(e){
       if(!active())return
-      warn.textContent=['NETWORK','TIMEOUT','OFFLINE','HTTP'].includes(e.code)?
-        '无法连接 GitHub 写入接口，本次尚未提交。请下载草稿，或使用下方备用方式。':
+      hint.textContent='修改仍保留在此页。重试时会先核对是否已经发布。'
+      warn.textContent=e.code==='OFFLINE'?'当前处于离线状态。请保留这个页面，联网后重试发布。':
         e.message||'无法确认提交结果，草稿仍在本页。'
-      dialog.querySelector('details').open=true
+      if(warn.textContent.includes('冲突'))setStatus('GitHub 版本已变更，保留了本页草稿。',true)
     }
-    finally{publish.innerHTML=label;publish.disabled=false}
+    finally{publish.innerHTML=label;publish.disabled=false;if(warn.textContent)publish.textContent='重试发布'}
   }
   refresh()
   return api
@@ -218,7 +215,7 @@ function startSession(kind,editor){
 async function mount(){
   const kind=document.body.dataset.kind
   const version=authVersion
-  const mod=kind==='about'?await import('./profile-editor.js?v=3'):await import('./content-editor.js?v=3')
+  const mod=kind==='about'?await import('./profile-editor.js?v=4'):await import('./content-editor.js?v=4')
   if(!key||version!==authVersion)return
   const editor=mod.mount()
   session=startSession(kind,editor)

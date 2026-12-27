@@ -1,4 +1,5 @@
-import {readForPublish} from './repository-read.js?v=2'
+import {readForPublish} from './repository-read.js?v=3'
+import {canSwitch} from './publish-route.js?v=1'
 
 const api='https://api.github.com/repos/Mas-Qx/Mas-Qx.github.io/contents/'
 const sha=/^[a-f0-9]{40}$/
@@ -20,7 +21,7 @@ async function attempt(url,key,body,signal){
   const controller=new AbortController()
   const abort=()=>controller.abort()
   signal?.addEventListener('abort',abort,{once:true})
-  const timer=setTimeout(abort,45000)
+  const timer=setTimeout(abort,20000)
   try{
     const r=await fetch(url,{
       method:'PUT',credentials:'omit',redirect:'error',referrerPolicy:'no-referrer',cache:'no-store',
@@ -59,9 +60,12 @@ export async function publishFile(kind,text,revision,key,{signal,progress=()=>{}
     progress('核实结果…')
     let current
     try{current=await readForPublish(kind,signal,key)}
-    catch{throw Error(result.uncertain+'，暂时无法确认是否提交。请下载草稿，先在 GitHub 核对结果。')}
+    catch(e){
+      if(!canSwitch(e))throw e
+      throw Object.assign(Error(result.uncertain),{uncertain:true})
+    }
     if(JSON.stringify(current.items)===intended)return current.revision
     if(current.revision!==revision)throw Error('版本冲突。GitHub 内容已变更，已停止重试，请下载草稿后对照合并。')
-    if(n)throw Error(result.uncertain+'。已重试一次，GitHub 仍是原版。请保留草稿或改用网页提交。')
+    if(n)throw Object.assign(Error(result.uncertain),{uncertain:true})
   }
 }

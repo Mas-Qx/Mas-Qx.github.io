@@ -35,7 +35,7 @@ async function blobId(bytes){
   return Array.from(new Uint8Array(digest),x=>x.toString(16).padStart(2,'0')).join('')
 }
 
-async function get(kind,source,signal,editor,key){
+async function get(kind,source,signal,editor,key,timeout){
   if(signal?.aborted)throw cancelled()
   const name=fileFor(kind)
   const fresh=editor?'t='+Date.now():''
@@ -44,7 +44,14 @@ async function get(kind,source,signal,editor,key){
   const request={...options,signal:controller.signal}
   let url
   if(source==='snapshot')url='/cms-data/'+name
-  else if(source==='raw')url='https://raw.githubusercontent.com/'+repo+'/profile/'+name+(fresh?'?'+fresh:'')
+  else if(source==='raw'){
+    let ref='profile'
+    try{
+      const latest=JSON.parse(localStorage.getItem('firefly-release-'+kind))
+      if(latest?.until>Date.now()&&latest.until<=Date.now()+300000&&sha.test(latest.commit))ref=latest.commit
+    }catch{}
+    url='https://raw.githubusercontent.com/'+repo+'/'+ref+'/'+name+(fresh?'?'+fresh:'')
+  }
   else {
     url='https://api.github.com/repos/'+repo+'/contents/'+name+'?ref=profile'+(fresh?'&'+fresh:'')
     if(editor&&key){
@@ -53,7 +60,7 @@ async function get(kind,source,signal,editor,key){
     }
   }
   signal?.addEventListener('abort',abort,{once:true})
-  const timer=setTimeout(abort,source==='snapshot'?6000:editor?12000:6000)
+  const timer=setTimeout(abort,timeout??(source==='snapshot'?6000:editor?12000:6000))
   try{
     const response=await fetch(url,request)
     if(!response.ok)throw httpError(response,source)
@@ -87,8 +94,8 @@ export function readSnapshot(kind='about',signal){
   return get(kind,'snapshot',signal)
 }
 // A cached Raw response can be useful for editing, but can't confirm a write.
-export function readForPublish(kind,signal,key){
-  return get(kind,'api',signal,true,key)
+export function readForPublish(kind,signal,key,timeout=4500){
+  return get(kind,'api',signal,true,key,timeout)
 }
 
 // Prefer raw files for readers to avoid exhausting the shared anonymous API quota.

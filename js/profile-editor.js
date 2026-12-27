@@ -1,4 +1,4 @@
-import {clean,renderProfile,publish,serialize} from './profile-remote.js?v=3'
+import {clean,renderProfile,publish,serialize} from './profile-remote.js?v=4'
 export function mount(){
   'use strict'
   const node=(tag,text,cls)=>{
@@ -39,7 +39,7 @@ export function mount(){
       setMode(mode==='edit'?'preview':'edit')
       if(mode==='preview') heading.scrollIntoView({block:'start'})
     },'pf-preview')
-    const save=button('保存发布',authorize,'w-action')
+    const save=button('一键发布',authorize,'w-action')
     controls.append(edit)
     footer.append(notice,actions)
     actions.append(cancel,preview,save)
@@ -184,7 +184,10 @@ export function mount(){
       find('[data-copy]').textContent='复制内容'
       find('textarea').hidden=true
       alert.textContent=''
+      find('details').open=false
+      find('#pf-publish').textContent='确认发布'
       modal.showModal()
+      if(profile.topics.length>=saved.topics.length)find('#pf-publish').click()
     }
 
     document.querySelector('#pf-theme').onclick=()=>{

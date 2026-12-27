@@ -1,5 +1,5 @@
-import {readRepository} from './repository-read.js?v=1'
-export {readSnapshot} from './repository-read.js?v=1'
+import {readRepository} from './repository-read.js?v=3'
+export {readSnapshot} from './repository-read.js?v=3'
 export const clean=window.GlowProfileSchema.clean
 export async function readProfile(signal,editor=false,key) {
   const {items:profile,revision,source}=await readRepository('about',signal,editor,key)
@@ -7,7 +7,7 @@ export async function readProfile(signal,editor=false,key) {
 }
 export function serialize(profile) { return JSON.stringify(clean(profile),null,2)+'\n' }
 export async function publish(profile,revision,key,options) {
-  const {publishFile}=await import('./repository-write.js?v=1')
+  const {publishFile}=await import('./repository-write.js?v=2')
   return publishFile('about',serialize(profile),revision,key,options)
 }
 export function renderProfile(root,profile,selected) {

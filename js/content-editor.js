@@ -1,4 +1,4 @@
-import {serialize,publishContent} from './content-remote.js?v=3'
+import {serialize,publishContent} from './content-remote.js?v=4'
 export function mount(){
 const $=s=>document.querySelector(s)
 const kind=document.body.dataset.kind
@@ -316,7 +316,11 @@ function setupPublish(){
     warning.textContent=''
     $('#pf-auth textarea').hidden=true
     $('[data-copy]').textContent='复制内容'
+    const previousCount=isLink?saved.reduce((n,g)=>n+g.link_list.length,0):saved.length
+    $('#pf-auth details').open=false
+    $('#pf-publish').textContent='确认发布'
     modal.showModal()
+    if(!removed&&count>=previousCount)$('#pf-publish').click()
   }
 
 }
