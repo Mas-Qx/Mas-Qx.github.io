@@ -27,6 +27,8 @@ export function mountBook(host,row,{preview,chapter,classic}){
   const volume=q('.ab-volume')
   const sign=row.detail.headline||row.title
   put('.ab-work',sign)
+  const back=q('.ab-return')
+  if(back)back.hidden=!!preview
   q('[data-b="classic"]').hidden=!!preview
   q('[data-b="cast"]').hidden=!people.length
   q('.ab-ribbon').hidden=list.length<2
@@ -135,7 +137,7 @@ export function mountBook(host,row,{preview,chapter,classic}){
   }
   function drawText(){
     const who=view==='person',page=who?cast():active()
-    put('.ab-kicker',who?page.alias||'Avalon le Fae':'Avalon le Fae　 ·　 '+current)
+    put('.ab-kicker',(who&&page.alias)||'Avalon le Fae')
     put('.ab-copy h2',who?page.name:page.title)
     q('.ab-copy h2').dataset.long=q('.ab-copy h2').textContent.length>=8
     put('.ab-byline',who?page.role:['第 '+current+' 页',page.location].filter(Boolean).join('　·　'))

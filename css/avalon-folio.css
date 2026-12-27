@@ -1,0 +1,232 @@
+/* The public reader and the editor share the inks. Only a mounted, public
+   book gets the full page, so the ordinary collection and #classic keep Glow. */
+#ff-abbey26,
+:where(body:has(#view [data-work-host] > #ff-abbey26)) {
+  --folio-paper:#fcf5e8;
+  --folio-edge:#eddbc1;
+  --folio-ink:#39261c;
+  --folio-copy:#523b2d;
+  --folio-muted:#715139;
+  --folio-foil:#834b1d;
+  --folio-line:#95622e45;
+  --folio-light:#fffdf8;
+  --folio-edge-light:#dfb58340;
+  --folio-shade:#fff9eeeb;
+}
+html[data-theme=dark] #ff-abbey26,
+html[data-theme=dark] :where(body:has(#view [data-work-host] > #ff-abbey26)) {
+  --folio-paper:#1b2036;
+  --folio-edge:#0f1427;
+  --folio-ink:#fff3db;
+  --folio-copy:#e5dfdb;
+  --folio-muted:#cac1b7;
+  --folio-foil:#edc789;
+  --folio-line:#e8c38942;
+  --folio-light:#343044;
+  --folio-edge-light:#63557638;
+  --folio-shade:#13182bec;
+}
+#ff-abbey26, :where(body:has(#view [data-work-host] > #ff-abbey26)) {
+  --folio-sky:
+    radial-gradient(ellipse 44% 72% at 34% 48%,var(--folio-light),transparent),
+    radial-gradient(ellipse 94% 82% at 50% 48%,var(--folio-paper) 29%,var(--folio-edge) 94%);
+}
+html:not(.glow-focus) body:has(#view [data-work-host] > #ff-abbey26)::before {
+  background:var(--folio-sky);
+  top:0;
+  opacity:1;
+}
+html:not(.glow-focus) body:has(#view [data-work-host] > #ff-abbey26) :is(.mast,.sole) {
+  --glass-header:var(--folio-shade);
+  --sky:var(--folio-foil);
+  --accent:var(--folio-foil);
+  --muted:var(--folio-muted);
+  --ink:var(--folio-ink);
+  --line:var(--folio-line);
+  --rim:var(--folio-line);
+  --card:var(--folio-paper);
+  --chip:var(--folio-edge-light);
+  color:var(--folio-copy);
+}
+body:has(#view [data-work-host] > #ff-abbey26) .mast .firefly-mark {
+  filter:drop-shadow(0 0 8px var(--folio-line));
+}
+#view:has([data-work-host] > #ff-abbey26) {overflow-x:clip}
+#ff-abbey26 {background:var(--folio-sky)}
+#view:has([data-work-host] > #ff-abbey26) #ff-abbey26 {background:none}
+#ff-abbey26 .ab-volume {
+  --ab-brown:var(--folio-foil);
+  --ab-text:var(--folio-ink);
+  --ab-gold:var(--folio-foil);
+  background:none;
+}
+html[data-theme=dark] #ff-abbey26 .ab-volume {color-scheme:dark}
+#ff-abbey26 :focus-visible {outline:2px solid var(--folio-foil);outline-offset:2px}
+#ff-abbey26 .ab-zoom :focus-visible {outline-color:#ffe7b8}
+
+/* The breadcrumb and the index share the margins of the spread. */
+#ff-abbey26 .ab-head,
+#ff-abbey26 .ab-ribbon {
+  background:none;
+  border:0;
+  color:var(--folio-copy);
+}
+#ff-abbey26 .ab-head {
+  padding-inline:5.4%;
+  height:clamp(54px,5.4cqw,68px);
+  font:500 clamp(13px,1.3cqw,16px)/1.45 var(--sans);
+}
+#ff-abbey26 .ab-sign i {
+  border-color:var(--folio-line);
+  transform:rotate(22deg);
+  margin:0 1.05em;
+}
+#ff-abbey26 .ab-sign .ab-work {font-family:var(--ab-song);font-weight:600}
+#ff-abbey26 .ab-return {
+  display:inline-flex;
+  align-items:center;
+  min-height:44px;
+  white-space:nowrap;
+  color:var(--folio-muted);
+}
+#ff-abbey26 .ab-return svg {
+  width:1.65em;
+  height:.9em;
+  transform:rotate(180deg);
+  color:var(--folio-foil);
+}
+#ff-abbey26 .ab-nav {color:var(--folio-copy)}
+#ff-abbey26 .ab-nav button:is([aria-pressed=true],:hover),
+#ff-abbey26 .ab-return:hover {color:var(--folio-foil);text-decoration-color:currentColor}
+#ff-abbey26 .ab-sign:has(.ab-return[hidden]) i,
+.cm-work-preview #ff-abbey26 .ab-sign :is(i,.ab-return) {display:none}
+
+/* Let the engraved borders reach the viewport edges, while keeping the text
+   measure and the artwork independent of wide monitors. */
+#ff-abbey26 .ab-sheet,
+#ff-abbey26 .ab-furniture {background:none;box-shadow:none}
+#ff-abbey26 .ab-sheet::before {display:none}
+#ff-abbey26 .ab-furniture {overflow:hidden}
+#view:has([data-work-host] > #ff-abbey26) #ff-abbey26 .ab-sheet {overflow:visible}
+#view:has([data-work-host] > #ff-abbey26) #ff-abbey26 .ab-furniture {
+  left:50%;
+  right:auto;
+  width:100vw;
+  transform:translateX(-50%);
+}
+#ff-abbey26 .ab-furniture .ab-surface {
+  opacity:.28;
+  mask-image:linear-gradient(transparent,#000 14%,#000 85%,transparent);
+}
+#ff-abbey26 .ab-furniture .ab-rail {
+  height:clamp(14px,1.8cqw,23px);
+  opacity:.48;
+  mask-image:linear-gradient(90deg,#000, #0005 25%,#0002 50%,#0005 75%,#000);
+}
+#ff-abbey26 .ab-furniture .ab-c {
+  width:min(16%,220px);
+  opacity:.26;
+  color:var(--folio-foil);
+}
+#ff-abbey26 .ab-furniture .ab-watermark {width:min(91%,1030px);color:var(--folio-foil)}
+#ff-abbey26 .ab-note::after {display:none}
+#ff-abbey26 .ab-volume:has(.ab-note:not(.ab-no-art,[hidden])) .ab-watermark {display:none}
+#ff-abbey26 .ab-picbox .ab-halo {
+  position:absolute;
+  left:50%;
+  top:50%;
+  width:151%;
+  height:auto;
+  transform:translate(-50%,-50%);
+  color:var(--folio-foil);
+  z-index:-1;
+  pointer-events:none;
+}
+#ff-abbey26 .ab-page.ab-note:not([hidden]) {
+  padding-block:clamp(42px,4.25cqw,58px);
+  align-content:center;
+}
+#ff-abbey26 .ab-sheet .ab-plate {top:calc(var(--nav) + 24px)}
+#ff-abbey26 .ab-note .ab-copy {padding-inline:11% 4%}
+#ff-abbey26 .ab-copy p {color:var(--folio-copy)}
+#ff-abbey26 .ab-copy h2 {margin:.25em 0 .18em}
+#ff-abbey26 .ab-kicker {letter-spacing:.24em}
+#ff-abbey26 .ab-byline {font-size:clamp(13px,1.35cqw,16px);color:var(--folio-muted)}
+#ff-abbey26 .ab-smallrule {color:var(--folio-foil);margin:4.1% 0}
+#ff-abbey26 .ab-smallrule:before {background:currentColor}
+#ff-abbey26 .ab-copyfoot,
+#ff-abbey26 .ab-spoiler,
+#ff-abbey26 .ab-tabs,
+#ff-abbey26 .ab-list button {border-color:var(--folio-line)}
+#ff-abbey26 .ab-copyfoot button {color:var(--folio-muted)}
+#ff-abbey26 .ab-copyfoot .ab-detail,
+#ff-abbey26 .ab-sheet button:is(.ab-read,.ab-detail,.ab-back):hover {color:var(--folio-foil)}
+#ff-abbey26 .ab-previews {color:var(--folio-muted);margin-top:8px}
+#ff-abbey26 .ab-previews button,
+#ff-abbey26 .ab-tabs button,
+#ff-abbey26 .ab-zoom-actions button {border-radius:50%;outline-offset:-4px}
+#ff-abbey26 :is(.ab-tabs,.ab-previews) button:hover {
+  color:var(--folio-foil);
+  background:var(--folio-line);
+}
+#ff-abbey26 .ab-previews span {min-width:50px;font-variant-numeric:tabular-nums}
+#ff-abbey26 .ab-previews small {font-size:13px;letter-spacing:.08em}
+#ff-abbey26 .ab-note .ab-picbox {
+  border-color:var(--folio-foil);
+  background:var(--folio-paper);
+  box-shadow:0 0 0 4px var(--folio-paper),0 0 0 5px var(--folio-line),0 14px 35px #120e251c;
+}
+#ff-abbey26 .ab-picbox .ab-gem {
+  color:var(--folio-foil);
+  filter:drop-shadow(0 0 3px var(--folio-paper));
+}
+#ff-abbey26 .ab-pair button span {
+  border-color:var(--folio-paper);
+  box-shadow:0 0 0 1px var(--folio-foil),0 9px 24px #12102220;
+}
+#ff-abbey26 .ab-pair button:hover span {box-shadow:0 0 0 2px var(--folio-foil),0 0 20px var(--folio-line)}
+#ff-abbey26 .ab-list {margin-block-start:2em}
+#ff-abbey26 .ab-list button:is([aria-current=true],:hover) {
+  background:linear-gradient(90deg,transparent,var(--folio-edge-light),transparent);
+  color:var(--folio-foil);
+}
+#ff-abbey26 :is(.ab-order b,.ab-order svg,.ab-latin,.ab-tail,.ab-curve) {color:var(--folio-foil)}
+#ff-abbey26 .ab-ribbon {height:clamp(58px,5.8cqw,75px)}
+#ff-abbey26 .ab-ribbon > span {color:var(--folio-muted);border-color:var(--folio-line)}
+#ff-abbey26 .ab-ribbon button {color:var(--folio-copy);outline-offset:-5px}
+#ff-abbey26 .ab-ribbon i {color:var(--folio-foil)}
+#ff-abbey26 .ab-ribbon button:is([aria-pressed=true],:hover) {color:var(--folio-foil);background:none}
+#ff-abbey26 .ab-ribbon button[aria-pressed=true] b {font-weight:650}
+#ff-abbey26 .ab-ribbon button[aria-pressed=true]::before {
+  left:25%;right:25%;height:1px;
+  background:linear-gradient(90deg,transparent,var(--folio-foil),transparent);
+}
+#ff-abbey26 .ab-ribbon button[aria-pressed=true]::after {width:6px;height:6px;left:calc(50% - 3px)}
+
+html[data-theme=dark] #ff-abbey26 .ab-furniture .ab-surface {mix-blend-mode:soft-light;opacity:.44}
+html[data-theme=dark] #ff-abbey26 .ab-furniture .ab-rail {filter:brightness(1.95) saturate(.65)}
+html[data-theme=dark] #ff-abbey26 .ab-curve {filter:brightness(1.44)}
+html[data-theme=dark] #ff-abbey26 .ab-caption {text-shadow:0 0 24px #ffcf8526}
+html[data-theme=dark] #ff-abbey26 .ab-note .ab-picbox {background:var(--folio-edge)}
+html[data-theme=dark] #ff-abbey26 .ab-zoom {background:#0e1220b8}
+
+@container (max-width:680px) {
+  #ff-abbey26 .ab-head {padding-inline:4%;font-size:13px}
+  #ff-abbey26 .ab-return svg {margin-right:6px}
+  #ff-abbey26 .ab-nav {gap:2.5cqw}
+  #ff-abbey26 .ab-sign:has(.ab-return[hidden]) .ab-work,
+  .cm-work-preview #ff-abbey26 .ab-sign .ab-work {display:block}
+  #ff-abbey26 .ab-page.ab-note:not([hidden]) {padding-block:40px}
+  #ff-abbey26 .ab-picbox .ab-halo {width:143%}
+  #ff-abbey26 .ab-furniture .ab-c {opacity:.21;width:24%}
+  #ff-abbey26 .ab-note .ab-copy {padding-inline:0}
+  #ff-abbey26 .ab-note .ab-plate {position:relative;top:auto;isolation:isolate}
+  #ff-abbey26 .ab-plate .ab-previews {margin-top:5px}
+  #ff-abbey26 .ab-previews small {letter-spacing:.04em}
+  #ff-abbey26 .ab-list {margin-block-start:1em}
+}
+@container (max-width:355px) {
+  #ff-abbey26 .ab-nav {gap:3px;margin-left:4px}
+  #ff-abbey26 .ab-return svg {width:16px;margin-right:4px}
+  #ff-abbey26 .ab-head {padding-inline:3%}
+}
