@@ -20,7 +20,7 @@ engine.use({extensions:[{
   },
   renderer(t){return '<div class="note '+t.style+'">'+this.parser.parse(t.tokens)+'</div>'}
 }]})
-export async function renderMarkdown(body) {
+export async function renderMarkdown(body,previewImage) {
   if(body.includes('$')&&!math)math=(await import('./vendor/katex.js')).default
   const out=sanitize.sanitize(engine.parse(body),{
     USE_PROFILES:{html:true,mathMl:true},RETURN_DOM_FRAGMENT:true,
@@ -40,7 +40,11 @@ export async function renderMarkdown(body) {
       if(!/^(?:https?:\/\/|\/(?!\/)|#|mailto:|\.{1,2}\/)/i.test(value)||/[\x00-\x1F\\]/.test(value))el.removeAttribute(attr)
     }
     if(el.tagName==='A'&&el.origin!==location.origin){el.target='_blank';el.rel='noopener noreferrer'}
-    if(el.tagName==='IMG'){el.loading='lazy';el.referrerPolicy='no-referrer'}
+    if(el.tagName==='IMG'){
+      el.loading='lazy';el.referrerPolicy='no-referrer'
+      const src=el.getAttribute('src')
+      if(previewImage&&src)el.setAttribute('src',previewImage(src))
+    }
     if(el.tagName==='BUTTON'){
       el.type='button'
       if(!/^[01]$/.test(el.dataset.playTrack))el.replaceWith(el.textContent)

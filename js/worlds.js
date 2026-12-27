@@ -240,13 +240,19 @@
       pending = null;
       if (!items.length || !shows.length) return;
       const genre = one('[data-genre][aria-pressed="true"]').dataset.genre;
+      const uploaded = 'https://raw.githubusercontent.com/Mas-Qx/Mas-Qx.github.io/profile/uploads/';
+      const localImages = new Set(shows.map(card=>card.querySelector('img').getAttribute('src')).filter(src=>src?.startsWith('/uploads/')));
+      const resolved = src=>{
+        const local = src?.startsWith(uploaded) && '/uploads/'+src.slice(uploaded.length);
+        return local && localImages.has(local) ? local : src;
+      };
       if (items.length === shows.length && items.every((s,i) => {
         const card = shows[i];
         const data = card.dataset;
         return data.show === s.id && data.kind === s.genre && data.line === (s.quote || '') &&
           data.source === (s.poster_source || '') && data.year === String(s.year) &&
           card.style.getPropertyValue('--tone') === s.tone && card.querySelector('strong').textContent === s.title &&
-          card.querySelector('img').getAttribute('src') === s.poster;
+          card.querySelector('img').getAttribute('src') === resolved(s.poster);
       })) return;
       const focused = document.activeElement?.dataset;
       const last = chosen?.dataset.show;
@@ -265,7 +271,7 @@
         const img = card.querySelector('.w-print-art img');
         img.parentElement.classList.remove('w-no-image');
         img.loading = i < 4 ? 'eager' : 'lazy';
-        img.src = item.poster;
+        img.src = resolved(item.poster);
         card.querySelector('strong').textContent = item.title;
         const year = document.createElement('span');
         year.textContent = ' · ' + item.year;

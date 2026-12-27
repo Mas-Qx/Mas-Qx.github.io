@@ -27,7 +27,7 @@ async function post(url,body,signal,extra={},ms=6000){
 
 // Authenticate this specific computer before sending a draft. Never give the
 // local service the GitHub token, device record or blog password.
-export async function publishLocally(kind,revision,text,signal){
+export async function publishLocally(kind,revision,text,signal,images=[]){
   if(window.top!==window||location.origin!=='https://mas-qx.github.io'||!allowed.includes(kind)||!sha.test(revision))
     throw Error('本机发布请求无效。')
   let result
@@ -38,10 +38,12 @@ export async function publishLocally(kind,revision,text,signal){
     const pub=await crypto.subtle.importKey('spki',bytes(publicKey),{name:'ECDSA',namedCurve:'P-256'},false,['verify'])
     const input=new TextEncoder().encode('Firefly.Local.v1/'+nonce+'/'+data.ticket)
     if(!await crypto.subtle.verify({name:'ECDSA',hash:'SHA-256'},pub,bytes(data.proof),input))throw Error()
-    result=await post(local+kind,{sha:revision,items:JSON.parse(text)},signal,{'X-Firefly-Ticket':data.ticket},75000)
+    const payload={sha:revision,items:JSON.parse(text)}
+    if(images.length)payload.images=images
+    result=await post(local+kind,payload,signal,{'X-Firefly-Ticket':data.ticket},images.length?140000:75000)
   }catch{throw unavailable('暂时无法连接本机发布服务。')}
   if(result.status===409)throw Error('版本冲突。GitHub 已有其他修改，草稿仍保留在本页。')
-  if(result.status===422)throw Error('内容校验失败，请检查本次修改。')
+  if([413,422].includes(result.status))throw Error('内容或图片校验失败，请检查图片大小和引用地址。')
   if(result.status===423)throw Error('本机正在处理另一次发布，请稍后重试。')
   if(result.status!==200||!result.data.ok||!sha.test(result.data.revision))throw unavailable('本机暂时无法确认发布结果。')
   return result.data
@@ -54,7 +56,7 @@ async function relay(kind,key,payload,signal){
   if(signal?.aborted)throw new DOMException('已取消','AbortError')
   const controller=new AbortController()
   const abort=()=>controller.abort()
-  const timer=setTimeout(abort,kind==='owner'?18000:55000)
+  const timer=setTimeout(abort,kind==='owner'?18000:payload.images?.length?150000:55000)
   signal?.addEventListener('abort',abort,{once:true})
   let r,data
   try{
@@ -88,9 +90,11 @@ export async function verifyThroughSite(key){
 }
 
 // Only network failures switch routes. Do not repeat a denied or stale write.
-export async function publishThroughSite(kind,key,revision,text,signal){
+export async function publishThroughSite(kind,key,revision,text,signal,images=[],receipt=false){
   if(!allowed.includes(kind)||!sha.test(revision))throw Error('尚未取得文件版本，请先同步。')
-  const data=await relay(kind,key,{sha:revision,items:JSON.parse(text)},signal)
+  const payload={sha:revision,items:JSON.parse(text)}
+  if(images.length)payload.images=images
+  const data=await relay(kind,key,payload,signal)
   if(!sha.test(data.revision))throw Error('未收到 GitHub 文件版本，请重试核对。')
-  return data.revision
+  return receipt?data:data.revision
 }

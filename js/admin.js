@@ -1,6 +1,6 @@
 import {binding,bind,unlock,forget} from './admin-device.js?v=2'
 import {readRepository,readSnapshot} from './repository-read.js?v=3'
-import {saveToBlog} from './save-to-blog.js?v=1'
+import {saveToBlog} from './save-to-blog.js?v=2'
 const $=s=>document.querySelector(s)
 const gate=$('#gate'),form=$('#gate-form'),info=$('#gate-info'),error=$('#gate-error')
 const name=$('#gate-name'),password=$('#gate-password'),repeat=$('#gate-confirm'),token=$('#gate-token')
@@ -133,7 +133,13 @@ function startSession(kind,editor){
   download.hidden=false
   download.onclick=()=>{
     if(!ready||!key)return
-    const data=JSON.stringify(editor.draft(),null,2)+'\n'
+    let images
+    try{images=editor.attachments?.()||[]}catch{
+      setStatus('图片引用不完整。请检查后再下载，以免草稿丢失图片。',true)
+      return
+    }
+    const doc=images.length?{format:'firefly-images-v1',kind,items:editor.draft(),images}:editor.draft()
+    const data=JSON.stringify(doc,null,2)+'\n'
     const href=URL.createObjectURL(new Blob([data],{type:'application/json;charset=utf-8'}))
     const link=document.createElement('a')
     link.href=href
@@ -150,15 +156,21 @@ function startSession(kind,editor){
     if(!file||!ready||!key)return
     try{
       const match=/^firefly-(about|anime|links|quotes|posts)-\d{13}(?:-([a-f0-9]{40}))?(?: \(\d+\))?\.json$/.exec(file.name)
-      if(!match||match[1]!==kind||file.size>1048576)throw Error('请选择本栏目下载的 JSON 草稿，保留原文件名。')
+      if(!match||match[1]!==kind||file.size>16777216)throw Error('请选择本栏目下载的 JSON 草稿，保留原文件名。')
       const raw=JSON.parse(await file.text())
       if(version!==authVersion||session!==api||dialog.open)return
-      const items=kind==='about'?window.GlowProfileSchema.clean(raw):window.GlowContent.clean(kind,raw)
-      if(same(items,editor.draft()))return setStatus('草稿与当前内容相同，无需导入。')
+      const bundle=raw?.format==='firefly-images-v1'
+      if(bundle&&(raw.kind!==kind||!editor.restoreImages||!Array.isArray(raw.images)))throw Error('图片草稿与当前栏目不匹配。')
+      const value=bundle?raw.items:raw
+      const items=kind==='about'?window.GlowProfileSchema.clean(value):window.GlowContent.clean(kind,value)
+      if(!bundle&&same(items,editor.draft()))return setStatus('草稿与当前内容相同，无需导入。')
       if(match[2]&&match[2]!==revision)throw Error('草稿对应的版本与本页不同。请同步最新内容后对照合并，未替换当前编辑。')
+      const restore=await editor.restoreImages?.(items,bundle?raw.images:[])
+      if(version!==authVersion||session!==api||dialog.open)return
       const prompt=(!match[2]?'旧版草稿没有版本号，请在发布前核对其他设备的修改。\n':'')+
         (editor.dirty()?'导入会替换本页未保存的修改。\n':'')
       if(prompt&&!confirm(prompt+'确定导入到编辑器？导入不会自动发布。'))return
+      restore?.()
       editor.loadDraft(items)
       setStatus('已导入草稿，尚未发布。请核对内容后再保存。')
     }catch(e){
@@ -189,6 +201,8 @@ function startSession(kind,editor){
       publish.textContent=text
       hint.textContent=text==='本机发布中…'?'正在通过这台电脑的 Git 发布。首次使用时，请允许博客访问本地网络。':
         text==='云端发布中…'?'正在通过你的 Firefly 云端接口核对并发布。':
+        text.startsWith('上传图片')?'正在上传新图片，全部完成后会和文字一起提交。':
+        text==='提交修改…'?'正在提交图片和文字，请保留此页。':
         '正在核对 GitHub 文件版本，请保留此页。'
     }
     try{
@@ -215,7 +229,7 @@ function startSession(kind,editor){
 async function mount(){
   const kind=document.body.dataset.kind
   const version=authVersion
-  const mod=kind==='about'?await import('./profile-editor.js?v=4'):await import('./content-editor.js?v=4')
+  const mod=kind==='about'?await import('./profile-editor.js?v=4'):await import('./content-editor.js?v=5')
   if(!key||version!==authVersion)return
   const editor=mod.mount()
   session=startSession(kind,editor)

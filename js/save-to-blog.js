@@ -1,10 +1,23 @@
 import {readForPublish} from './repository-read.js?v=3'
-import {canSwitch,publishThroughSite,publishLocally} from './publish-route.js?v=1'
+import {canSwitch,publishThroughSite,publishLocally} from './publish-route.js?v=2'
+import {publishImages} from './git-images.js?v=1'
+
+function recent(kind,result){
+  try{
+    const k='firefly-release-'+kind
+    if(/^[a-f0-9]{40}$/.test(result.commit))
+      localStorage.setItem(k,JSON.stringify({commit:result.commit,until:Date.now()+300000}))
+    else localStorage.removeItem(k)
+  }catch{}
+  return result
+}
 
 // Each route checks the same base version. Only transport failures can switch
 // routes, never an invalid login, a permission error or a concurrent edit.
 export async function saveToBlog({kind,editor,revision,signal,progress,getKey}){
   const text=editor.serialize()
+  const images=editor.attachments?.()||[]
+  const refs=editor.imageRefs?.()
   const check=()=>{
     if(signal.aborted)throw new DOMException('已取消','AbortError')
     if(editor.serialize()!==text)throw Error('草稿已变动，已保留新内容，请检查后再试。')
@@ -19,8 +32,12 @@ export async function saveToBlog({kind,editor,revision,signal,progress,getKey}){
     if(remote!==JSON.stringify(editor.original()))throw Error('版本冲突。GitHub 已有其他修改，请核对后再发布。')
     revision=current.revision
     progress('正在发布…')
+    if(images.length||refs?.size){
+      const result=await publishImages({kind,revision,items:JSON.parse(text),images,refs,check,signal,progress})
+      return recent(kind,result)
+    }
     const updated=await editor.publish(revision,check(),{signal,progress})
-    return {revision:updated}
+    return recent(kind,{revision:updated})
   }catch(e){
     if(!canSwitch(e)||signal.aborted)throw e
   }
@@ -29,15 +46,9 @@ export async function saveToBlog({kind,editor,revision,signal,progress,getKey}){
     progress('本机发布中…')
     check()
     try{
-      const result=await publishLocally(kind,revision,text,signal)
-      if(/^[a-f0-9]{40}$/.test(result.commit)){
-        // Pin the public version briefly on this device while Raw's branch
-        // cache catches up. Never store a token or draft in web storage.
-        try{localStorage.setItem('firefly-release-'+kind,JSON.stringify({commit:result.commit,until:Date.now()+300000}))}catch{}
-      }
-      return result
+      return recent(kind,await publishLocally(kind,revision,text,signal,images))
     }catch(e){if(!e.unavailable||signal.aborted)throw e}
   }
   progress('云端发布中…')
-  return {revision:await publishThroughSite(kind,check(),revision,text,signal)}
+  return recent(kind,await publishThroughSite(kind,check(),revision,text,signal,images,true))
 }

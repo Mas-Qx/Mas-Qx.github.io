@@ -1,4 +1,5 @@
 import {serialize,publishContent} from './content-remote.js?v=4'
+import {base,createStaging,prepareImage,accept} from './editor-images.js?v=1'
 export function mount(){
 const $=s=>document.querySelector(s)
 const kind=document.body.dataset.kind
@@ -7,6 +8,9 @@ const root=$('#cm-work'),form=$('#cm-form'),preview=$('#cm-preview'),list=$('#cm
 const search=$('#cm-search'),state=$('#cm-status'),group=$('#cm-group'),save=$('#cm-save'),reset=$('#cm-reset')
 const modal=$('#pf-auth'),warning=$('#pf-auth [role=alert]')
 let saved,items,selected=0,folder=0,dirty=false,renderId=0
+let processing=false
+const media=createStaging(kind)
+const attachments=()=>media.files(items)
 const make=(tag,name,value)=>{
   const node=document.createElement(tag)
   if(name)node.className=name
@@ -41,7 +45,8 @@ function message(text,error=false){
 }
 function update(){
   dirty=!equal(items,saved)
-  save.disabled=reset.disabled=!dirty
+  reset.disabled=!dirty
+  save.disabled=!dirty||processing
   message(dirty?'有未保存的修改':'当前没有未保存的修改')
   $('#cm-title').textContent=chosen()?title(chosen()):'编辑分组'
   const count=isLink?items.reduce((n,g)=>n+g.link_list.length,0):items.length
@@ -62,7 +67,7 @@ function picture(x,n,cls){
     img.referrerPolicy='no-referrer'
     img.loading='lazy'
     img.onerror=()=>img.remove()
-    img.src=src
+    img.src=media.preview(src)
     slot.append(img)
   }
   return slot
@@ -109,25 +114,101 @@ function field(obj,keyName,label,opts={}){
   labelEl.append(make('span','',label),input)
   return labelEl
 }
+// Selecting, dropping and pasting all go through the same local-only path.
+function localPicker(zone,input,multiple,apply){
+  const picker=make('input')
+  picker.type='file'
+  picker.accept=accept
+  picker.multiple=multiple
+  picker.hidden=true
+  const pick=action(multiple?'插入本地图片':'本地选图',()=>picker.click(),'cm-upload')
+  pick.insertAdjacentHTML('afterbegin','<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8.5" cy="9" r="1.5"/><path d="m21 15-5-5-9 10"/></svg>')
+  pick.title='选择 JPG、PNG、WebP 或 GIF，发布前只在本页预览'
+  const wrap=make('div','cm-picker')
+  wrap.append(pick,picker)
+  async function add(list){
+    if(!list.length||processing||modal.open)return
+    if(list.length>(multiple?16:1))return message(multiple?'一次最多选择 16 张图片。':'此处只能选择一张图片。',true)
+    const previous=input.value
+    const start=input.selectionStart,end=input.selectionEnd
+    processing=pick.disabled=save.disabled=true
+    zone.setAttribute('aria-busy','true')
+    let failure=''
+    try{
+      const prepared=[]
+      for(const file of list){
+        message('正在处理图片 '+(prepared.length+1)+' / '+list.length+'…')
+        prepared.push(await prepareImage(file))
+      }
+      if(!zone.isConnected||input.value!==previous||modal.open||$('#admin').hidden)
+        throw Error('编辑位置已改变，请重新选择图片。')
+      const keep=media.refs(items)
+      if(!multiple&&previous.startsWith(base)&&JSON.stringify(items).split(previous).length===2)keep.delete(previous.slice(base.length))
+      const urls=media.stage(prepared,keep)
+      apply(urls,start,end)
+    }catch(e){failure=e.message||'图片处理失败，请重试。'}
+    finally{
+      processing=pick.disabled=false
+      zone.removeAttribute('aria-busy')
+      if(root.isConnected){
+        update()
+        if(failure)message(failure,true)
+        else message('已在本机预览，点「一键发布」后图片才会公开。')
+      }
+    }
+  }
+  picker.onchange=()=>{const files=Array.from(picker.files);picker.value='';add(files)}
+  zone.ondragover=e=>{if(e.dataTransfer.types.includes('Files')){e.preventDefault();zone.classList.add('cm-drag')}}
+  zone.ondragleave=e=>{if(!zone.contains(e.relatedTarget))zone.classList.remove('cm-drag')}
+  zone.ondrop=e=>{
+    zone.classList.remove('cm-drag')
+    if(e.dataTransfer.files.length){e.preventDefault();add([...e.dataTransfer.files])}
+  }
+  zone.onpaste=e=>{
+    const files=[...e.clipboardData.files].filter(f=>f.type.startsWith('image/'))
+    if(files.length){e.preventDefault();add(files)}
+  }
+  return wrap
+}
 function imageField(obj,keyName,label){
   const block=make('div','cm-image-field')
   const show=()=>picture(chosen(),selected,'cm-art')
-  const pick=field(obj,keyName,label,{list:'cm-images',hint:'站内图片路径或 HTTPS 图片地址',change:()=>block.firstChild.replaceWith(show())})
-  const select=make('select')
-  select.setAttribute('aria-label','选择已有图片')
-  select.add(new Option('从已有图片中选择…',''))
-  for(const option of $('#cm-images').options)select.add(new Option(option.value.split('/').at(-1),option.value))
-  select.onchange=()=>{
-    if(!select.value)return
-    const input=pick.querySelector('input')
-    obj[keyName]=input.value=select.value
+  const info=make('span','cm-image-status')
+  const refresh=()=>{
+    block.firstChild.replaceWith(show())
+    info.textContent=media.info(obj[keyName])||'支持拖放或粘贴图片'
+    info.classList.toggle('pending',Boolean(media.info(obj[keyName])))
+  }
+  const pick=field(obj,keyName,label,{list:'cm-images',hint:'站内路径或 HTTPS 图片地址',change:refresh})
+  const input=pick.querySelector('input')
+  const choose=value=>{
+    if(obj[keyName]!==value&&keyName==='poster'&&obj.poster_source){
+      obj.poster_source=''
+      const source=form.querySelector('[name=poster_source]')
+      if(source)source.value=''
+    }
+    obj[keyName]=input.value=value
     input.onchange()
     update()
+  }
+  const upload=localPicker(block,input,false,urls=>choose(urls[0]))
+  const select=make('select')
+  select.setAttribute('aria-label','选择已有图片')
+  select.add(new Option('已有图片…',''))
+  const choices=new Set([...$('#cm-images').options].map(x=>x.value))
+  for(const name of media.refs(saved))choices.add(base+name)
+  for(const url of choices)select.add(new Option(url.startsWith(base)?'已上传 · '+url.slice(base.length,base.length+10):url.split('/').at(-1),url))
+  select.onchange=()=>{
+    if(!select.value)return
+    choose(select.value)
     select.value=''
   }
   const right=make('div','cm-image-info')
-  right.append(pick,select)
+  const tools=make('div','cm-image-tools')
+  tools.append(upload,select)
+  right.append(pick,tools,info)
   block.append(show(),right)
+  refresh()
   return block
 }
 function optionList(terms){
@@ -188,7 +269,7 @@ function postFields(x){
   const toolbar=make('div','cm-md-tools')
   const input=body.querySelector('textarea')
   input.spellcheck=false
-  for(const [name,l,r,example] of [['标题','\n## ','\n','标题'],['加粗','**','**','文字'],['链接','[','](https://)','链接文字'],['图片','![','](/img/)','图片说明'],['引用','\n> ','\n','摘录'],['代码','\n~~~\n','\n~~~\n','代码'],['公式','$','$','a+b']]){
+  for(const [name,l,r,example] of [['标题','\n## ','\n','标题'],['加粗','**','**','文字'],['链接','[','](https://)','链接文字'],['图片链接','![','](/img/)','图片说明'],['引用','\n> ','\n','摘录'],['代码','\n~~~\n','\n~~~\n','代码'],['公式','$','$','a+b']]){
     toolbar.append(action(name,()=>{
       const {selectionStart:a,selectionEnd:b}=input
       const text=input.value.slice(a,b)||example
@@ -198,7 +279,15 @@ function postFields(x){
       input.oninput()
     }))
   }
+  toolbar.append(localPicker(body,input,true,(urls,a,b)=>{
+    const selected=input.value.slice(a,b).replace(/[\[\]\\\r\n]/g,' ').trim()
+    const md=urls.map((url,i)=>'!['+(i===0&&selected?selected:'图片')+']('+url+')').join('\n\n')
+    input.setRangeText(md,a,b,'end')
+    input.focus()
+    input.oninput()
+  }))
   body.insertBefore(toolbar,input)
+  body.append(make('small','cm-note','可直接粘贴截图或拖入多张图片。静态图会自动优化，动图请控制在 4 MB 以内。'))
   form.append(field(m,'title','文章标题',{max:250}),details,body,
     make('p','cm-note','发布后正文和历史版本都会公开。未发布的修改只在此页面保留。新文章会先提供在线阅读链接，下次 Hexo 发布后生成正式地址。'))
 }
@@ -235,7 +324,8 @@ function openEntry(){
   else $('.cm-item[aria-current=true]')?.scrollIntoView({block:'nearest'})
 }
 function check(){
-  try{serialize(kind,items);return true}
+  if(processing){message('正在处理图片，请稍候。');return false}
+  try{serialize(kind,items);media.refs(items);return true}
   catch(e){message(e.message,true);return false}
 }
 async function peek(){
@@ -245,10 +335,11 @@ async function peek(){
   const panel=make('div',isPost?'cm-article':'cm-sample')
   try{
     if(isPost){
+      if(x.meta.cover)panel.append(picture(x,selected,'cm-art cm-preview-cover'))
       panel.append(make('h2','',x.meta.title),make('small','',label(x)))
       const body=make('div','reader-body')
-      const {renderMarkdown}=await import('./post-markdown.js?v=1')
-      body.innerHTML=await renderMarkdown(x.body)
+      const {renderMarkdown}=await import('./post-markdown.js?v=2')
+      body.innerHTML=await renderMarkdown(x.body,media.preview)
       panel.append(body)
     }else if(kind==='quotes')panel.append(quoteCard(x))
     else{
@@ -303,6 +394,7 @@ function initActions(){
   }
   reset.onclick=()=>{
     if(!confirm('放弃本栏目所有未保存的修改？'))return
+    media.clear()
     items=structuredClone(saved);folder=selected=0;search.value='';renderList();draw()
   }
   $('#cm-peek').onclick=peek
@@ -312,7 +404,11 @@ function setupPublish(){
     if(!dirty||!check())return
     const count=isLink?items.reduce((n,g)=>n+g.link_list.length,0):items.length
     const removed=isPost?saved.filter(p=>!items.some(a=>p.file===a.file)).length:0
-    $('.pf-delta').textContent='将提交本栏目的全部修改，共 '+count+' 项。'+(removed?'含删除 '+removed+' 篇文章。':'')
+    const images=attachments()
+    $('.pf-delta').textContent='本次发布共 '+count+' 项'+(images.length?'，含 '+images.length+' 张本地图片':'')+'。'+(removed?'含删除 '+removed+' 篇文章。':'')
+    $('[data-copy]').hidden=Boolean(images.length)
+    $('#pf-auth details a').hidden=Boolean(images.length)
+    $('#pf-auth details').classList.toggle('with-images',Boolean(images.length))
     warning.textContent=''
     $('#pf-auth textarea').hidden=true
     $('[data-copy]').textContent='复制内容'
@@ -326,6 +422,7 @@ function setupPublish(){
 }
 const loading=$('#cm-loading')
 function resetSource(data){
+  media.clear()
   saved=data.items
   loadDraft(structuredClone(saved))
 }
@@ -339,7 +436,8 @@ function loadDraft(draft){
   loading.hidden=true;$('.cm-top').hidden=$('.cm-bottom').hidden=false
 }
 return {
-  dirty:()=>dirty,active:()=>form.contains(document.activeElement)||!preview.hidden,
+  dirty:()=>dirty,active:()=>processing||form.contains(document.activeElement)||!preview.hidden,
+  attachments,restoreImages:media.restore,imageRefs:()=>media.refs(items),
   original:()=>saved,draft:()=>items,serialize:()=>serialize(kind,items),
   open(data){initActions();setupPublish();resetSource(data)},
   replace:resetSource,loadDraft,
@@ -347,6 +445,7 @@ return {
   publish:(revision,key,options)=>publishContent(kind,items,revision,key,options),
   complete(){
     saved=structuredClone(items)
+    media.clear()
     renderList();draw()
     message('已保存到 GitHub，访客页刷新后读取。')
     if(isPost&&chosen()){
@@ -356,6 +455,6 @@ return {
       state.append(' ',link)
     }
   },
-  dispose(){++renderId}
+  dispose(){++renderId;media.clear()}
 }
 }

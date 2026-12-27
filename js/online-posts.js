@@ -71,7 +71,8 @@ async function loadCatalog() {
     const changed=!snapshot||snapshot.hash!==await digest(JSON.stringify(row))
     const date=dateOf(meta.date)
     const categories=names(meta.categories)
-    const plain=body.replace(/<!--[\s\S]*?-->|<[^>]*>|\{%[^%]*%\}/g,' ').replace(/\s+/g,' ').trim()
+    const plain=body.replace(/!\[(?:\\.|[^\]\\])*\]\(\s*<?https:\/\/raw\.githubusercontent\.com\/Mas-Qx\/Mas-Qx\.github\.io\/profile\/uploads\/[a-f0-9]{64}\.(?:jpg|png|gif|webp)>?(?:\s+(?:"[^"]*"|'[^']*'))?\s*\)/g,' ')
+      .replace(/<!--[\s\S]*?-->|<[^>]*>|\{%[^%]*%\}/g,' ').replace(/\s+/g,' ').trim()
     return {file,meta,body,changed,snapshot,date,plain,tags:names(meta.tags),
       title:meta.title,categories:categories.length?categories:['uncategorized'],
       url:snapshot?.url||'/read/?post='+encodeURIComponent(file),

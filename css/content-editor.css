@@ -62,7 +62,7 @@
 .cm-row {display:flex;align-items:flex-start;gap:16px}
 .cm-row>* {flex:1}
 .cm-row .cm-field:nth-child(3) {max-width:86px}
-.cm-image-field {display:grid;grid-template-columns:104px 1fr;align-items:center;gap:22px}
+.cm-image-field {display:grid;grid-template-columns:104px minmax(0,1fr);align-items:center;gap:22px}
 .cm-art {width:100%;border-radius:13px}
 .cm-image-info {min-width:0;gap:10px}
 [data-kind=links] .cm-art {aspect-ratio:1;border-radius:50%}
@@ -93,6 +93,23 @@
 .cm-article {overflow-wrap:anywhere}
 .cm-article small {display:block;color:var(--muted);margin:7px 0 20px}
 .cm-article .reader-body {--reader-size:16px;--reader-line:1.85}
+.cm-image-tools {display:flex;flex-wrap:wrap;align-items:stretch;gap:8px;min-width:0}
+.cm-image-tools select {flex:1 1 120px;min-width:0;max-width:100%;font-size:14px;padding:8px 11px}
+.cm-picker {display:flex;max-width:100%;min-width:0}
+.cm-picker .cm-upload {display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;white-space:nowrap;font-weight:650;font-size:14px;color:var(--accent);border:1px dashed color-mix(in srgb,var(--accent) 60%,transparent);background:var(--cm-wash);border-radius:12px;padding:7px 13px}
+.cm-md-tools .cm-upload {min-height:32px;font-size:13px;border-radius:8px;padding:4px 10px}
+.cm-picker .cm-upload:is(:hover,:focus-visible),.cm-drag {background:var(--chip);outline:2px solid var(--accent);outline-offset:3px}
+.cm-drag {border-radius:14px}
+.cm-image-status {font-size:12px;line-height:1.6;color:var(--muted)}
+.cm-image-status.pending {font-weight:650;color:var(--accent)}
+[data-kind=posts] .cm-article .cm-preview-cover {display:block;aspect-ratio:2;max-height:290px;margin:0 auto 16px}
+.cm-image-field[aria-busy=true] .cm-art {opacity:.55}
+.cm-field .cm-note {font-weight:400}
+.cm-picker input[hidden],.pf-other [hidden],#pf-auth details.with-images .no-images-only,#pf-auth details:not(.with-images) .images-only {display:none!important}
+@media(max-width:520px){
+ .cm-image-tools .cm-picker,.cm-image-tools .cm-upload {width:100%}
+ .cm-image-tools select {flex-basis:100%}
+}
 @media(max-width:1020px) {
  .cm-tabs a {padding:8px 10px;font-size:13px}
  .cm-tabs a svg {display:none}
