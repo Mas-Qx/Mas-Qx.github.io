@@ -158,5 +158,15 @@
     "poster": "/anime/covers/crown.webp",
     "poster_source": "https://anilist.co/anime/1575",
     "tone": "#220f48"
+  },
+  {
+    "id": "anime-ada7a91f-14c",
+    "title": "2.6 不列颠·勒·菲",
+    "genre": "二游",
+    "year": 2026,
+    "tone": "#754789",
+    "poster": "/img/friend7.jpg",
+    "poster_source": "",
+    "quote": ""
   }
 ]
