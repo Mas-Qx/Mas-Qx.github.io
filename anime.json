@@ -173,6 +173,51 @@
       "eyebrow": "FATE/GRAND ORDER　 /　 LOSTBELT NO.6",
       "subtitle": "妖精圆桌领域 · 星辰诞生之刻",
       "summary": "跟着 C 呆踏上巡礼之路，敲响不列颠的六口钟。",
+      "chapters": [
+        {
+          "title": "开端",
+          "location": "无名之森",
+          "heading": "还没想起自己的名字",
+          "body": "刚到这片林子，连自己叫什么都记不清了。再看这张画才发现，她已经往前走了一步，又回过头来，把手伸给了你。",
+          "illustrations": [
+            {
+              "image": "/collection/avalon/meadow.webp",
+              "caption": "麦田里的阿尔托莉雅"
+            }
+          ]
+        },
+        {
+          "title": "摩根",
+          "location": "卡美洛",
+          "heading": "这页只写了她的名字",
+          "body": "前面听了那么多声“陛下”。到了她自己的这一节，扉页上连“女王”两个字都没写。就叫摩根。",
+          "illustrations": [
+            {
+              "image": "/collection/avalon/queen.webp",
+              "caption": "石拱门下的摩根"
+            },
+            {
+              "image": "/collection/avalon/morgan.webp",
+              "caption": "彩窗前的王姐"
+            }
+          ]
+        },
+        {
+          "title": "星辰诞生之刻",
+          "heading": "又读到这六个字",
+          "body": "第一次看见“星辰诞生之刻”，它还跟在整章的名字后面。再读到它时，C 呆的灰帽子已经换成了王冠。翻回第一页，才想起来她出发时还挎着那只小皮包。",
+          "illustrations": [
+            {
+              "image": "/collection/avalon/sword.webp",
+              "caption": "阿尔托莉雅与圣剑"
+            },
+            {
+              "image": "/collection/avalon/flowers.webp",
+              "caption": "花海中的阿尔托莉雅"
+            }
+          ]
+        }
+      ],
       "heroes": [
         {
           "image": "/collection/avalon/castoria.webp",
