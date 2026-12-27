@@ -1,0 +1,17 @@
+/* Flexible names and missing external images on user-editable pages. */
+.world-anime :is(.w-caption,.w-detail-text,.w-moods button),
+[data-link-groups] :is(h2,.people a>div),.scene-copy .quote {min-width:0;overflow-wrap:anywhere}
+.scene-copy .quote.long small {white-space:normal;max-width:100%}
+.scene-copy .quote.long {max-height:7em;overflow:auto;scrollbar-width:thin}
+.scene-copy .quote span,.scene-copy .quote small {min-width:0;white-space:normal;overflow-wrap:anywhere}
+.world-anime .w-moods {min-width:0}
+.world-anime .w-status {flex:none}
+.world-anime .w-moods button {max-width:100%}
+.world-anime .w-source:not([href]) {cursor:default}
+.world-anime .w-source:not([href]) span,.world-anime .w-no-image img {display:none}
+.world-anime .w-no-image::before {
+  content:'暂无封面';display:grid;place-items:center;width:100%;aspect-ratio:7/10;
+  background:linear-gradient(145deg,var(--w-wash),transparent),color-mix(in srgb,var(--card) 85%,var(--tone));
+  color:var(--muted);font-size:13px;letter-spacing:.1em;border-radius:12px
+}
+.world-anime .w-detail blockquote {white-space:pre-wrap}

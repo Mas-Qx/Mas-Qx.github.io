@@ -17,18 +17,97 @@
       case 'games': sky(root); break;
       case 'study': library(root); break;
       case 'about': dispose = topics(root); break;
+      case 'links': dispose = friends(root); break;
     }
   });
 
+  // Keep the fully rendered snapshot until a validated update is available.
+  function refresh(root, kind, update) {
+    const controller = new AbortController();
+    const { signal } = controller;
+    if (location.origin === 'https://mas-qx.github.io') {
+      import('/js/content-remote.js?v=1').then(async ({readContent}) => {
+        if (signal.aborted) return;
+        const {items} = await readContent(kind, signal);
+        if (!signal.aborted && root.isConnected) update(items);
+      }).catch(() => {});
+    }
+    return () => controller.abort();
+  }
+
+  function friends(root) {
+    const list = root.querySelector('[data-link-groups]');
+    const icon = list.querySelector('.people svg');
+    const thumbnails = new Map([...list.querySelectorAll('a[data-avatar] img')].map(img =>
+      [img.parentElement.dataset.avatar,img.getAttribute('src')]));
+    function fallback(img) {
+      const spot = document.createElement('b');
+      spot.className = 'spot';
+      spot.textContent = Array.from(img.parentElement.querySelector('strong').textContent)[0];
+      img.replaceWith(spot);
+    }
+    list.addEventListener('error', e => {
+      if (e.target.tagName === 'IMG') fallback(e.target);
+    }, true);
+    for (const img of list.querySelectorAll('img')) {
+      if (img.complete && !img.naturalWidth) fallback(img);
+    }
+    return refresh(root, 'links', groups => {
+      const fragment = document.createDocumentFragment();
+      const focused = list.contains(document.activeElement) && document.activeElement.href;
+      let focus;
+      for (const group of groups.slice().reverse().sort((a,b) => b.link_list.length-a.link_list.length)) {
+        const title = group.class_name.replace(/^\d+\./,'');
+        if (title !== '友情链接') {
+          const heading = document.createElement('h2');
+          heading.textContent = title;
+          fragment.append(heading);
+        }
+        const people = document.createElement('div');
+        people.className = 'people';
+        people.title = group.class_desc || '';
+        for (const person of group.link_list) {
+          const link = document.createElement('a');
+          link.className = 'surface';
+          link.href = person.link;
+          link.rel = 'noopener noreferrer';
+          link.target = '_blank';
+          link.dataset.avatar = person.avatar || '';
+          if (focused === link.href) focus = link;
+          const img = document.createElement('img');
+          const bio = document.createElement('div');
+          const name = document.createElement('strong');
+          const desc = document.createElement('p');
+          name.textContent = person.name;
+          desc.textContent = person.descr || '';
+          bio.append(name, desc);
+          link.append(img, bio);
+          if (icon) link.append(icon.cloneNode(true));
+          if (person.avatar) {
+            img.width = img.height = 60;
+            img.alt = '';
+            img.loading = 'lazy';
+            img.referrerPolicy = 'no-referrer';
+            img.src = thumbnails.get(person.avatar) || person.avatar;
+          } else fallback(img);
+          people.append(link);
+        }
+        fragment.append(people);
+      }
+      list.replaceChildren(fragment);
+      focus?.focus({preventScroll:true});
+    });
+  }
+
   const key = 'glow:watchlist:v1';
-  let memory = {};
+  let memory = Object.create(null);
   function collection(root) {
     const one = s => root.querySelector(s);
     const all = s => Array.from(root.querySelectorAll(s));
-    const shows = all('[data-show]');
+    let shows = all('[data-show]');
     const marks = all('[data-mark]');
     const scores = all('[data-score]');
-    const genres = all('[data-genre]');
+    let genres = all('[data-genre]');
     const filter = one('[data-filter]');
     const picker = one('[data-pick]');
     const dialog = one('.w-dialog');
@@ -40,7 +119,7 @@
     let writable = true;
     try {
       const raw = JSON.parse(localStorage.getItem(key) || '{}');
-      if (raw && typeof raw === 'object' && !Array.isArray(raw)) memory = raw;
+      if (raw && typeof raw === 'object' && !Array.isArray(raw)) memory = Object.assign(Object.create(null), raw);
     } catch { writable = false; }
 
     function record(show) {
@@ -91,10 +170,20 @@
       const title = show.querySelector('strong').textContent;
       one('[data-chosen-kind]').textContent = show.dataset.kind + ' · ' + show.dataset.year;
       one('#w-chosen-title').textContent = title;
-      one('[data-poster]').src = show.querySelector('.w-print-art img').src;
-      one('[data-poster-source]').href = show.dataset.source;
-      one('[data-poster-source]').setAttribute('aria-label', '查看《' + title + '》的封面出处（新窗口）');
-      one('.w-detail blockquote').textContent = '「' + show.dataset.line + '」';
+      const source = one('[data-poster-source]');
+      const poster = one('[data-poster]');
+      const image = show.querySelector('.w-print-art img');
+      source.classList.remove('w-no-image');
+      poster.src = image.src;
+      if (poster.complete && !poster.naturalWidth) source.classList.add('w-no-image');
+      if (show.dataset.source) {
+        source.href = show.dataset.source;
+        source.setAttribute('aria-label', '查看《' + title + '》的封面出处（新窗口）');
+      } else {
+        source.removeAttribute('href');
+        source.removeAttribute('aria-label');
+      }
+      one('.w-detail blockquote').textContent = show.dataset.line ? '「' + show.dataset.line + '」' : '';
       if (review) review.hidden = show.dataset.show !== 'flowers';
       dialog.style.setProperty('--tone', show.style.getPropertyValue('--tone'));
       next.disabled = !available.some(s => s !== chosen);
@@ -110,8 +199,22 @@
       genres.forEach(btn => btn.setAttribute('aria-pressed', btn === current));
       renderList();
     }
-    genres.forEach(btn => btn.addEventListener('click', () => chooseGenre(btn)));
-    shows.forEach(show => show.addEventListener('click', () => open(show)));
+    const shelf = one('.w-shelf');
+    const moods = one('.w-moods');
+    moods.addEventListener('click', e => {
+      const genre = e.target.closest('[data-genre]');
+      if (genre) chooseGenre(genre);
+    });
+    shelf.addEventListener('click', e => {
+      const show = e.target.closest('[data-show]');
+      if (show) open(show);
+    });
+    root.addEventListener('error', e => {
+      if (e.target.matches('.w-print-art img,[data-poster]')) e.target.parentElement.classList.add('w-no-image');
+    }, true);
+    for (const img of all('.w-print-art img')) {
+      if (img.complete && !img.naturalWidth) img.parentElement.classList.add('w-no-image');
+    }
     marks.forEach((btn, i) => btn.addEventListener('click', () => save('mark', i)));
     scores.forEach(btn => btn.addEventListener('click', () => save('score', Number(btn.dataset.score))));
     filter.addEventListener('change', renderList);
@@ -124,13 +227,68 @@
     next.addEventListener('click', random);
     one('.w-close').addEventListener('click', () => dialog.close());
     dialog.addEventListener('click', e => {
-      if (e.target === dialog || e.target.closest('a')) dialog.close();
+      if (e.target === dialog || e.target.closest('a[href]')) dialog.close();
     });
+    let pending;
     dialog.addEventListener('close', () => {
       if (chosen?.hidden && root.isConnected && document.activeElement === document.body) filter.focus({preventScroll:true});
+      if (pending && root.isConnected) replaceShows(pending);
     });
+    function replaceShows(items) {
+      // Do not interrupt a rating that is being entered as the response arrives.
+      if (dialog.open) { pending = items; return; }
+      pending = null;
+      if (!items.length || !shows.length) return;
+      const genre = one('[data-genre][aria-pressed="true"]').dataset.genre;
+      if (items.length === shows.length && items.every((s,i) => {
+        const card = shows[i];
+        const data = card.dataset;
+        return data.show === s.id && data.kind === s.genre && data.line === (s.quote || '') &&
+          data.source === (s.poster_source || '') && data.year === String(s.year) &&
+          card.style.getPropertyValue('--tone') === s.tone && card.querySelector('strong').textContent === s.title &&
+          card.querySelector('img').getAttribute('src') === s.poster;
+      })) return;
+      const focused = document.activeElement?.dataset;
+      const last = chosen?.dataset.show;
+      const names = [...new Set(['全部', ...items.map(item => item.genre)])];
+      const buttons = names.map(name => {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.dataset.genre = button.textContent = name;
+        return button;
+      });
+      const cards = items.map((item,i) => {
+        const card = shows[0].cloneNode(true);
+        Object.assign(card.dataset, {show:item.id, kind:item.genre, line:item.quote || '',
+          source:item.poster_source || '', year:item.year});
+        card.style.setProperty('--tone',item.tone);
+        const img = card.querySelector('.w-print-art img');
+        img.parentElement.classList.remove('w-no-image');
+        img.loading = i < 4 ? 'eager' : 'lazy';
+        img.src = item.poster;
+        card.querySelector('strong').textContent = item.title;
+        const year = document.createElement('span');
+        year.textContent = ' · ' + item.year;
+        card.querySelector('.w-film-genre').replaceChildren(item.genre,year);
+        card.querySelector('.w-film-label').textContent = 'Nº ' + String(i+1).padStart(2,'0');
+        return card;
+      });
+      moods.replaceChildren(...buttons);
+      shelf.replaceChildren(...cards);
+      shows = cards;
+      genres = buttons;
+      chosen = shows.find(show => show.dataset.show === last);
+      const selected = genres.find(btn => btn.dataset.genre === genre) || genres[0];
+      chooseGenre(selected);
+      if (focused?.genre) selected.focus({preventScroll:true});
+      if (focused?.show) {
+        const replacement = shows.find(show => !show.hidden && show.dataset.show === focused.show);
+        (replacement || selected).focus({preventScroll:true});
+      }
+    }
     renderList();
-    return () => { if (dialog.open) dialog.close(); };
+    const stop = refresh(root, 'anime', replaceShows);
+    return () => { stop(); pending = null; if (dialog.open) dialog.close(); };
   }
 
   function sky(root) {
@@ -186,13 +344,13 @@
 
   function library(root) {
     const field = root.querySelector('.w-find input');
-    const books = Array.from(root.querySelectorAll('[data-book]'));
     const empty = root.querySelector('.w-empty');
     const norm = s => s.toLowerCase().replace(/\s/g,'');
     const matches = (elem, term) => norm(elem.textContent).includes(term);
     // Restore the reader's opened sections when they clear a search.
     const original = new Map();
     function filter() {
+      const books = Array.from(root.querySelectorAll('[data-book]'));
       const term = norm(field.value);
       books.forEach(book => {
         const byTitle = matches(book.querySelector('h2'), term);

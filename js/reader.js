@@ -198,7 +198,7 @@
       width:   { values: [670, 760, 870, 950], unit: 'px', initial: 2 }
     }
     const prefKey = 'glow:reader:settings'
-    const positionKey = 'glow:reader:' + location.pathname
+    const positionKey = 'glow:reader:' + (root.dataset.readerPath || location.pathname)
     const previous = load(positionKey)
     let active = -1
     let last = 0
@@ -387,12 +387,16 @@
   }
 
   let teardown
-  document.addEventListener('glow:ready', () => {
+  function start() {
     const root = document.querySelector('.glow-post')
     if (root && !root.classList.contains('is-ready')) teardown = reader(root)
-  })
-  document.addEventListener('glow:leave', () => {
+  }
+  function stop() {
     teardown?.()
     teardown = null
-  })
+  }
+  document.addEventListener('glow:ready',start)
+  document.addEventListener('glow:leave',stop)
+  document.addEventListener('glow:reader-start',start)
+  document.addEventListener('glow:reader-stop',stop)
 })()

@@ -112,6 +112,7 @@
     body.classList.toggle('reading',!!$('.glow-post'))
     scrollState()
   }
+  document.addEventListener('glow:refresh-nav',navState)
 
   // Local text index. Neither search queries nor reading positions leave the browser.
   const pane=$('.search-pane'), input=$('input',pane), results=$('.results',pane)
@@ -150,16 +151,23 @@
       results.replaceChildren(el('p','正在读取文章…'))
       try{
         fetching??=fetch('/search.json').then(r=>r.json())
-        index=await fetching
+        const snapshot=await fetching
+        index??=snapshot
       }catch{
         fetching=null
-        results.replaceChildren(el('p','暂时无法读取文章，关闭后再试。'))
-        return
+        if(!index){
+          results.replaceChildren(el('p','暂时无法读取文章，关闭后再试。'))
+          return
+        }
       }
     }
     renderSearch()
     pane.scrollTop=0
   }
+  document.addEventListener('glow:search-index',e=>{
+    index=e.detail
+    if(pane.open)renderSearch()
+  })
   input.oninput=renderSearch
   $('form',pane).onsubmit=e=>{e.preventDefault();$('a',results)?.click()}
   $('button',pane).onclick=()=>pane.close()
@@ -341,7 +349,8 @@
 
   // Per-wallpaper framing lives in CSS. Changes are only committed once decoded.
   function initHome(state){
-    const scene=$('.scene'), frames=JSON.parse(scene.dataset.scenes), quotes=JSON.parse(scene.dataset.quotes)
+    const scene=$('.scene'), frames=JSON.parse(scene.dataset.scenes)
+    let quotes=JSON.parse(scene.dataset.quotes)
     const ctrl=new AbortController(), signal=ctrl.signal
     const listen=(node,event,fn)=>node.addEventListener(event,fn,{signal})
     let index=0, serial=0, quoteIndex=-1, clicks=0, combo=''
@@ -388,11 +397,35 @@
       $('small',quote).textContent=q.who?'—— '+q.who:''
       quote.setAttribute('aria-label',quote.textContent+'，点击换一句')
     }
-    const compact=quotes.map((q,i)=>q.who&&q.line.length+q.who.length<=20?i:-1).filter(i=>i!==-1)
+    function firstQuote(){
+      const compact=quotes.map((q,i)=>q.who&&q.line.length+q.who.length<=20?i:-1).filter(i=>i!==-1)
+      say(compact.length?compact[Math.floor(Math.random()*compact.length)]:0)
+    }
     if(state?.quote!=null&&quotes[state.quote])say(Number(state.quote))
-    else if(compact.length)say(compact[Math.floor(Math.random()*compact.length)])
+    else firstQuote()
     quote.onclick=()=>say((quoteIndex+1+Math.floor(Math.random()*(quotes.length-1)))%quotes.length)
-    initFilters(state?.category,signal)
+    if(location.origin==='https://mas-qx.github.io'){
+      import('/js/content-remote.js?v=1').then(async ({readContent})=>{
+        if(signal.aborted)return
+        const {items}=await readContent('quotes',signal)
+        if(signal.aborted||!scene.isConnected||!items.length)return
+        const current=quotes[quoteIndex]
+        quotes=items
+        scene.dataset.quotes=JSON.stringify(items)
+        const kept=items.findIndex(q=>q.line===current.line&&q.who===current.who)
+        if(kept>=0)say(kept)
+        else if(items[quoteIndex])say(quoteIndex)
+        else firstQuote()
+      }).catch(()=>{})
+    }
+    let filterCtrl=new AbortController()
+    signal.addEventListener('abort',()=>filterCtrl.abort(),{once:true})
+    initFilters(state?.category,filterCtrl.signal)
+    listen(document,'glow:filters',e=>{
+      filterCtrl.abort()
+      filterCtrl=new AbortController()
+      initFilters(e.detail??state?.category,filterCtrl.signal)
+    })
     $('.portrait').onclick=()=>{
       clicks++
       const lines=['四次元跳躍機関，收到信号。','今天也没有填坑。','再戳一下，送你一张隐藏壁纸。']
