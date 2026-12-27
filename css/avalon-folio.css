@@ -142,11 +142,6 @@ html[data-theme=dark] #ff-abbey26 .ab-volume {color-scheme:dark}
   z-index:-1;
   pointer-events:none;
 }
-#ff-abbey26 .ab-page.ab-note:not([hidden]) {
-  padding-block:clamp(42px,4.25cqw,58px);
-  align-content:center;
-}
-#ff-abbey26 .ab-sheet .ab-plate {top:calc(var(--nav) + 24px)}
 #ff-abbey26 .ab-note .ab-copy {padding-inline:11% 4%}
 #ff-abbey26 .ab-copy p {color:var(--folio-copy)}
 #ff-abbey26 .ab-copy h2 {margin:.25em 0 .18em}
@@ -161,7 +156,7 @@ html[data-theme=dark] #ff-abbey26 .ab-volume {color-scheme:dark}
 #ff-abbey26 .ab-copyfoot button {color:var(--folio-muted)}
 #ff-abbey26 .ab-copyfoot .ab-detail,
 #ff-abbey26 .ab-sheet button:is(.ab-read,.ab-detail,.ab-back):hover {color:var(--folio-foil)}
-#ff-abbey26 .ab-previews {color:var(--folio-muted);margin-top:8px}
+#ff-abbey26 .ab-previews {color:var(--folio-muted)}
 #ff-abbey26 .ab-previews button,
 #ff-abbey26 .ab-tabs button,
 #ff-abbey26 .ab-zoom-actions button {border-radius:50%;outline-offset:-4px}
@@ -169,7 +164,7 @@ html[data-theme=dark] #ff-abbey26 .ab-volume {color-scheme:dark}
   color:var(--folio-foil);
   background:var(--folio-line);
 }
-#ff-abbey26 .ab-previews span {min-width:50px;font-variant-numeric:tabular-nums}
+#ff-abbey26 .ab-previews span {min-width:0;font-variant-numeric:tabular-nums}
 #ff-abbey26 .ab-previews small {font-size:13px;letter-spacing:.08em}
 #ff-abbey26 .ab-note .ab-picbox {
   border-color:var(--folio-foil);
@@ -206,7 +201,7 @@ html[data-theme=dark] #ff-abbey26 .ab-volume {color-scheme:dark}
 html[data-theme=dark] #ff-abbey26 .ab-furniture .ab-surface {mix-blend-mode:soft-light;opacity:.44}
 html[data-theme=dark] #ff-abbey26 .ab-furniture .ab-rail {filter:brightness(1.95) saturate(.65)}
 html[data-theme=dark] #ff-abbey26 .ab-curve {filter:brightness(1.44)}
-html[data-theme=dark] #ff-abbey26 .ab-caption {text-shadow:0 0 24px #ffcf8526}
+html[data-theme=dark] #ff-abbey26 :is(.ab-caption,.ab-copy h2,.ab-heading h2) {text-shadow:0 0 24px #ffcf8526}
 html[data-theme=dark] #ff-abbey26 .ab-note .ab-picbox {background:var(--folio-edge)}
 html[data-theme=dark] #ff-abbey26 .ab-zoom {background:#0e1220b8}
 
@@ -216,12 +211,9 @@ html[data-theme=dark] #ff-abbey26 .ab-zoom {background:#0e1220b8}
   #ff-abbey26 .ab-nav {gap:2.5cqw}
   #ff-abbey26 .ab-sign:has(.ab-return[hidden]) .ab-work,
   .cm-work-preview #ff-abbey26 .ab-sign .ab-work {display:block}
-  #ff-abbey26 .ab-page.ab-note:not([hidden]) {padding-block:40px}
   #ff-abbey26 .ab-picbox .ab-halo {width:143%}
   #ff-abbey26 .ab-furniture .ab-c {opacity:.21;width:24%}
   #ff-abbey26 .ab-note .ab-copy {padding-inline:0}
-  #ff-abbey26 .ab-note .ab-plate {position:relative;top:auto;isolation:isolate}
-  #ff-abbey26 .ab-plate .ab-previews {margin-top:5px}
   #ff-abbey26 .ab-previews small {letter-spacing:.04em}
   #ff-abbey26 .ab-list {margin-block-start:1em}
 }

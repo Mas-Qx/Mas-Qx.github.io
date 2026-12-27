@@ -1,29 +1,65 @@
-
-/* A page grows with the author's writing. Keep the opening title centered
-   for short entries and all controls in the document flow on narrow screens. */
-#ff-abbey26 {scroll-margin-top:90px;min-width:0}
-#ff-abbey26 .ab-volume {--book-height:clamp(442px,49cqw,650px);overflow-wrap:anywhere}
+/* One binding for all leaves. Only the content between the two engraved
+   rules scrolls. Keeping the furniture outside the scrollport lets it
+   extend to the public viewport without affecting the editor preview. */
+#ff-abbey26 {min-width:0;overflow-anchor:none}
+#ff-abbey26 .ab-volume {
+  --book-height:clamp(505px,51.5cqw,660px);
+  --ab-title-size:clamp(28px,4.35cqw,54px);
+  --ab-inset:clamp(24px,2.3cqw,30px);
+  --ab-pad:clamp(16px,2cqw,26px);
+  --ab-room:calc(var(--book-height) - 2 * (var(--ab-inset) + var(--ab-pad)));
+  overflow-wrap:anywhere;
+}
 #ff-abbey26 .ab-volume button {cursor:pointer}
 #ff-abbey26 .ab-volume button:disabled {opacity:.4;cursor:default}
-#ff-abbey26 .ab-volume[data-view] .ab-sheet {height:auto;min-height:var(--book-height)}
-#ff-abbey26 .ab-page:not([hidden]) {position:relative;inset:auto;min-height:var(--book-height);padding-block:clamp(36px,4.6cqw,66px)}
-/* Keep the frame and bookmarks still through two lines of title. The
-   surrounding page can still grow for unusually long, edited headings. */
-#ff-abbey26 .ab-center {padding:1% 0 5%;min-width:0}
+#ff-abbey26 .ab-page:not([hidden]) {
+  position:absolute;
+  inset:var(--ab-inset) 0;
+  min-height:0;
+  padding-block:var(--ab-pad);
+  overflow-x:hidden;
+  overflow-y:auto;
+  scrollbar-width:thin;
+  scrollbar-color:var(--folio-line) transparent;
+  scroll-padding-block:var(--ab-pad);
+  outline-offset:-3px;
+}
+#ff-abbey26 :is(.ab-title,.ab-cast,.ab-index) > * {flex-shrink:0;min-width:0;max-width:100%}
+#ff-abbey26 :is(.ab-title,.ab-cast,.ab-index)::before,
+#ff-abbey26 :is(.ab-title,.ab-cast,.ab-index)::after {content:"";flex:1 0 0}
+#ff-abbey26 .ab-title::after {flex-grow:.32}
+#ff-abbey26 .ab-center {padding:1% 0 4%;min-width:0;outline-offset:-4px}
 #ff-abbey26 .ab-caption {width:84%;text-align:center;white-space:pre-wrap;text-wrap:balance;overflow-wrap:anywhere}
 #ff-abbey26 .ab-order {margin-top:2.5%}
 #ff-abbey26 .ab-sign,#ff-abbey26 .ab-sign span {min-width:0}
 #ff-abbey26 .ab-sign span {overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #ff-abbey26 .ab-nav {flex:none;margin-left:10px}
-#ff-abbey26 .ab-title .ab-read {bottom:clamp(32px,5.2cqw,74px)}
+#ff-abbey26 .ab-title .ab-read {margin-block:clamp(10px,1.5cqw,20px) 0}
 #ff-abbey26 .ab-nav button {white-space:nowrap}
 #ff-abbey26 .ab-ribbon>span {flex:none;white-space:nowrap}
 #ff-abbey26 .ab-ribbon button {padding-inline:clamp(6px,1.9cqw,27px);min-width:44px;max-width:26%}
 #ff-abbey26 .ab-ribbon button b {min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #ff-abbey26 .ab-volume .ab-ribbon button:not(:has(b)) {padding:0 6px;font-size:24px}
-#ff-abbey26 .ab-title:not([hidden]) {min-height:clamp(455px,51.5cqw,660px);padding-bottom:clamp(69px,7.7cqw,94px)}
-#ff-abbey26 .ab-sheet .ab-plate {width:100%;min-width:0;align-self:start;position:sticky;top:100px}
-#ff-abbey26 .ab-plate .ab-picbox {margin:auto;width:min(84%,28cqw);height:auto;max-width:442px}
+/* The portrait and its controls reserve the same space for one or many
+   illustrations. A long caption can flow below the portrait. */
+#ff-abbey26 .ab-note {grid-auto-rows:max-content;align-content:start;align-content:safe center}
+#ff-abbey26 .ab-plate {
+  position:sticky;
+  top:var(--ab-pad);
+  align-self:start;
+  width:100%;
+  min-width:0;
+  min-height:var(--ab-room);
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  isolation:isolate;
+}
+#ff-abbey26 .ab-plate .ab-picbox {
+  flex:none;
+  width:min(84%,28cqw,calc((var(--ab-room) - 54px) * .745));
+}
 #ff-abbey26 .ab-volume .ab-pic img,#ff-abbey26 .ab-volume .ab-pair img {display:block;margin:0;width:100%;height:100%;object-fit:cover;object-position:center 16%;border-radius:inherit}
 #ff-abbey26 .ab-pair button {width:min(25cqw,320px)}
 #ff-abbey26 .ab-pair button span {overflow:hidden}
@@ -31,20 +67,36 @@
 #ff-abbey26 .ab-list button span {overflow-wrap:anywhere}
 #ff-abbey26 .ab-tabs {align-items:center}
 #ff-abbey26 .ab-tabs button,#ff-abbey26 .ab-previews button,#ff-abbey26 .ab-zoom-actions button {width:44px;flex:none;padding:0;font-size:24px;text-align:center}
-#ff-abbey26 .ab-previews,#ff-abbey26 .ab-zoom-actions {display:flex;align-items:center;justify-content:center;text-align:center;flex-wrap:wrap;color:#724420;position:relative}
-#ff-abbey26 .ab-previews {font-size:14px;margin:6px auto 0;max-width:94%}
-#ff-abbey26 .ab-previews:empty {display:none}
-#ff-abbey26 .ab-previews small {width:100%;font-size:14px;line-height:1.7;white-space:pre-wrap}
-#ff-abbey26 .ab-previews span {min-width:56px;font-family:var(--ab-roman)}
-#ff-abbey26 .ab-zoom:not([hidden]) {height:auto;padding:0}
-#ff-abbey26 .ab-full {position:relative;inset:auto;width:100%;height:auto;min-height:calc(var(--book-height) - 50px);padding:12px 8px}
-#ff-abbey26 .ab-full img {width:auto;height:auto;max-width:100%;max-height:78svh;object-fit:contain;color:#fff5db}
-#ff-abbey26 .ab-zoom {display:flex;flex-direction:column-reverse}
-#ff-abbey26 .ab-zoom-actions {width:100%;padding:5px 10px 10px;color:#fff1da}
-#ff-abbey26 .ab-zoom-actions span {max-width:calc(100% - 92px);font-size:15px}
+#ff-abbey26 .ab-previews,#ff-abbey26 .ab-zoom-actions {
+  display:grid;
+  grid-template-columns:44px minmax(0,1fr) 44px;
+  grid-template-rows:auto auto;
+  align-items:center;
+  align-content:center;
+  text-align:center;
+  min-height:44px;
+  width:100%;
+}
+#ff-abbey26 .ab-previews {margin-top:10px;max-width:94%;font-size:13px}
+#ff-abbey26 :is(.ab-previews,.ab-zoom-actions) button {grid-row:1/-1}
+#ff-abbey26 :is(.ab-previews,.ab-zoom-actions) button[data-step="-1"] {grid-column:1}
+#ff-abbey26 :is(.ab-previews,.ab-zoom-actions) button[data-step="1"] {grid-column:3}
+#ff-abbey26 :is(.ab-previews,.ab-zoom-actions) span {grid-area:1/2;font-family:var(--ab-roman)}
+#ff-abbey26 .ab-previews small {grid-area:2/2;line-height:1.5;white-space:pre-wrap}
+#ff-abbey26 .ab-previews small:only-child {grid-column:1/-1}
+#ff-abbey26 .ab-page.ab-zoom:not([hidden]) {
+  padding:0;
+  display:grid;
+  grid-template-columns:minmax(0,1fr);
+  grid-template-rows:minmax(0,1fr) auto;
+}
+#ff-abbey26 .ab-full {grid-row:1;min-height:0;min-width:0;padding:8px;grid-template:100% / 100%}
+#ff-abbey26 .ab-full img {width:100%;height:100%;object-fit:contain;color:#fff5db}
+#ff-abbey26 .ab-zoom-actions {grid-row:2;padding:5px 10px 10px;color:#fff1da}
+#ff-abbey26 .ab-zoom-actions span {font-size:15px;max-height:6em;overflow-y:auto}
 #ff-abbey26 .ab-zoom .ab-x {top:12px;right:12px}
 #ff-abbey26 .ab-copy :is(p,h2,h3) {overflow-wrap:anywhere;white-space:pre-wrap}
-#ff-abbey26 .ab-note.ab-no-art {display:block;padding-inline:14%;align-content:center}
+#ff-abbey26 .ab-note.ab-no-art {grid-template-columns:minmax(0,1fr);padding-inline:14%}
 #ff-abbey26 .ab-note.ab-no-art:after {display:none}
 #ff-abbey26 .ab-note.ab-no-art .ab-copy {padding:0;margin:auto;max-width:640px}
 #ff-abbey26 .ab-spoiler {border-block-start:1px dotted #ae875c87;margin:.8em 0}
@@ -58,18 +110,22 @@
 #ff-abbey26 .ab-furniture .ab-surface {max-height:1300px}
 .ff-avalon button.avalon-return {display:block;margin:8px 0;min-height:44px;padding:6px 18px;background:#191824;border:1px solid #967a55;color:#fce3b7;border-radius:20px;cursor:pointer}
 @container (max-width:680px){
- #ff-abbey26 .ab-volume {--book-height:455px}
+ #ff-abbey26 .ab-volume {
+   --book-height:clamp(570px,calc(100svh - var(--nav) - 112px),710px);
+   --ab-title-size:clamp(20px,8cqw,33px);
+   --ab-inset:22px;
+   --ab-pad:16px;
+ }
  #ff-abbey26 .ab-head {padding-inline:4%}
  #ff-abbey26 .ab-sign i,#ff-abbey26 .ab-sign span {display:none}
  #ff-abbey26 .ab-nav {gap:2.4cqw}
  #ff-abbey26 .ab-ribbon button {max-width:30%;padding-inline:1.55cqw;gap:.3em}
  #ff-abbey26 .ab-ribbon:has(button:nth-of-type(5)) button:has(b) {max-width:calc((100% - 92px) / 3)}
- #ff-abbey26 .ab-note {grid-template-rows:auto;grid-auto-rows:auto;align-content:center;gap:12px}
- #ff-abbey26 .ab-note .ab-plate {position:relative;top:auto}
- #ff-abbey26 .ab-note .ab-picbox {width:clamp(180px,55cqw,245px);height:auto}
- #ff-abbey26 .ab-plate .ab-previews {margin-top:4px}
+ #ff-abbey26 .ab-note .ab-plate {position:relative;top:auto;min-height:0}
+ #ff-abbey26 .ab-note .ab-picbox {width:clamp(160px,min(52cqw,calc((var(--ab-room) - 384px) * .87)),225px)}
+ #ff-abbey26 .ab-plate .ab-previews {margin-top:6px}
  #ff-abbey26 .ab-pair button {width:42cqw}
  #ff-abbey26 .ab-note.ab-no-art {padding-inline:9%}
  #ff-abbey26 .ab-copyfoot {gap:3px}
- #ff-abbey26 .ab-title:not([hidden]) {padding-block:72px}
+ #ff-abbey26 .ab-title::after {flex-grow:.7}
 }

@@ -25,6 +25,9 @@ export function mountBook(host,row,{preview,chapter,classic}){
   const q=s=>root.querySelector(s)
   const put=(s,t)=>{const x=q(s);x.textContent=t||'';x.hidden=!t}
   const volume=q('.ab-volume')
+  const leaf=()=>q('.ab-page:not([hidden])')
+  // The frame stays put. Its visible leaf owns both keyboard and touch scrolling.
+  for(const section of root.querySelectorAll('.ab-page'))section.tabIndex=0
   const sign=row.detail.headline||row.title
   put('.ab-work',sign)
   const back=q('.ab-return')
@@ -34,6 +37,7 @@ export function mountBook(host,row,{preview,chapter,classic}){
   q('.ab-ribbon').hidden=list.length<2
   let current=clamp(chapter,list.length),view=preview?'note':'title',person=1,slide=0,zoom=false
   let group=Math.floor((current-1)/9),spread=0,previous='title'
+  let indexReturn=null,readingTop=0
   const active=()=>list[current-1]
   const cast=()=>people[person-1]
   const announce=t=>put('.ab-announce',t)
@@ -85,6 +89,7 @@ export function mountBook(host,row,{preview,chapter,classic}){
     strip.replaceChildren(a,el('span',(part+1)+' / '+count),b)
   }
   function drawIndex(){
+    q('.ab-index').scrollTop=0
     pagination('.ab-index .ab-tabs',group,Math.ceil(list.length/9),'group')
     const section=pages(list,group,9),ul=q('.ab-list')
     ul.style.setProperty('--ab-rows',Math.ceil(section.length/3))
@@ -99,6 +104,7 @@ export function mountBook(host,row,{preview,chapter,classic}){
     }
   }
   function drawCast(){
+    q('.ab-cast').scrollTop=0
     const pair=q('.ab-pair')
     pair.replaceChildren()
     pages(people,spread,2).forEach((p,i)=>{
@@ -131,14 +137,15 @@ export function mountBook(host,row,{preview,chapter,classic}){
     if(!zoom)return
     q('.ab-full').append(image(pic.image,alt))
     if(pics.length>1)toggle.append(button('step',-1,'‹','上一幅插画'))
-    toggle.append(el('span',alt))
+    const label=el('span',alt)
+    label.tabIndex=0
+    toggle.append(label)
     if(pics.length>1)toggle.append(button('step',1,'›','下一幅插画'))
   }
   function drawText(){
     const who=view==='person',page=who?cast():active()
     put('.ab-kicker',(who&&page.alias)||'Avalon le Fae')
     put('.ab-copy h2',who?page.name:page.title)
-    q('.ab-copy h2').dataset.long=q('.ab-copy h2').textContent.length>=8
     put('.ab-byline',who?page.role:['第 '+current+' 页',page.location].filter(Boolean).join('　·　'))
     put('.ab-copy h3',who?page.tagline:page.heading)
     put('.ab-copy > p',who?page.note:page.body)
@@ -155,7 +162,7 @@ export function mountBook(host,row,{preview,chapter,classic}){
     gallery()
   }
   const heading=()=>view==='person'?cast().name:view==='index'?'章节目录':view==='cast'?'人物插页':active().title
-  function render(){
+  function render(saved){
     const mode=zoom?'zoom':view
     volume.dataset.view=mode
     for(const section of root.querySelectorAll('.ab-page'))section.hidden=!section.classList.contains('ab-'+(mode==='person'?'note':mode))
@@ -168,6 +175,8 @@ export function mountBook(host,row,{preview,chapter,classic}){
     if(view==='index')drawIndex()
     if(view==='cast')drawCast()
     setRibbon()
+    if(saved?.spoiler)q('.ab-spoiler').open=true
+    leaf().scrollTop=saved?.top||0
     announce(heading())
     if(!preview)document.title=heading()+' · '+sign+' · Firefly'
   }
@@ -178,20 +187,20 @@ export function mountBook(host,row,{preview,chapter,classic}){
     return current>1?'#page/'+current:''
   }
   function visit(next,n,replace=false){
+    const saved=view==='index'&&next===previous&&!n?indexReturn:null
+    if(next==='index'){
+      indexReturn={top:zoom?readingTop:leaf().scrollTop,slide,spoiler:q('.ab-spoiler').open}
+    }else indexReturn=null
     if(n)current=clamp(n,list.length)
     previous=view
     view=next
-    zoom=false;slide=0
+    zoom=false;slide=saved?.slide||0
     if(view==='index')group=Math.floor((current-1)/9)
     if(view==='cast')spread=Math.floor((person-1)/2)
     if(!preview&&hash()!==location.hash){
       history[replace?'replaceState':'pushState']({...history.state},'',location.pathname+location.search+hash())
     }
-    render()
-    if(root.isConnected&&!(previous==='title'&&view==='title')){
-      const top=root.getBoundingClientRect().top
-      if(top<0)root.scrollIntoView({block:'start'})
-    }
+    render(saved)
   }
   function route(){
     const [,key,num,at]=/^#(page|chapter|character|portraits|contents)\/(\d+)(?:\/(\d+))?$/.exec(location.hash)||[]
@@ -199,17 +208,20 @@ export function mountBook(host,row,{preview,chapter,classic}){
     person=clamp(key==='character'?num:1,people.length)
     view=key==='chapter'?'note':key==='character'&&person?'person':key==='portraits'&&person?'cast':key==='contents'?'index':'title'
     previous='title'
+    indexReturn=null
     zoom=false;slide=0
     group=Math.floor((current-1)/9)
     spread=0
     render()
   }
   function full(on){
+    if(on)readingTop=q('.ab-note').scrollTop
     zoom=on
     volume.dataset.view=on?'zoom':view
     q('.ab-zoom').hidden=!on
     q('.ab-note').hidden=on
     gallery()
+    leaf().scrollTop=on?0:readingTop
     q(on?'.ab-x':'.ab-pic').focus({preventScroll:true})
   }
   root.addEventListener('keydown',e=>{
@@ -226,7 +238,9 @@ export function mountBook(host,row,{preview,chapter,classic}){
     else if('step'in d){
       const size=pictures().length
       slide=(slide+Number(d.step)+size)%size
+      const top=leaf().scrollTop
       gallery()
+      leaf().scrollTop=top
       announce('插画 '+(slide+1)+' / '+size)
       q((zoom?'.ab-zoom-actions':'.ab-previews')+' [data-step="'+d.step+'"]')?.focus({preventScroll:true})
       return
@@ -247,7 +261,7 @@ export function mountBook(host,row,{preview,chapter,classic}){
       default:return
     }
     if(!b.isConnected||b.closest('[hidden]')){
-      q(({title:'.ab-center',note:'.ab-back',person:'.ab-back',index:'[data-section]',cast:'[data-whoab]'})[view])?.focus({preventScroll:true})
+      leaf().focus({preventScroll:true})
     }
   })
   if(preview)render()
