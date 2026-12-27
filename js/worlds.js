@@ -17,7 +17,7 @@
       case 'work': {
         let closed = false, stop;
         dispose = () => { closed=true; stop?.(); };
-        import('./collection.js?v=1').then(module => {
+        import('./collection.js?v=2').then(module => {
           if (!closed && root.isConnected) stop = module.mountReader(root);
         }).catch(() => {
           const hint=root.querySelector('[role=status]');
@@ -37,7 +37,7 @@
     const controller = new AbortController();
     const { signal } = controller;
     if (location.origin === 'https://mas-qx.github.io') {
-      import('/js/content-remote.js?v=5').then(async ({readContent}) => {
+      import('/js/content-remote.js?v=6').then(async ({readContent}) => {
         if (signal.aborted) return;
         const {items} = await readContent(kind, signal);
         if (!signal.aborted && root.isConnected) update(items);
@@ -349,7 +349,7 @@
     // Hexo's last published snapshot remains usable offline and on local previews.
     if (location.origin !== 'https://mas-qx.github.io') return;
     const controller = new AbortController();
-    import('/js/profile-remote.js?v=5').then(async api => {
+    import('/js/profile-remote.js?v=6').then(async api => {
       if (controller.signal.aborted) return;
       const {profile} = await api.readProfile(controller.signal, false);
       if (root.isConnected && !controller.signal.aborted) api.renderProfile(root,profile);

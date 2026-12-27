@@ -106,6 +106,15 @@
 .cm-image-field[aria-busy=true] .cm-art {opacity:.55}
 .cm-field .cm-note {font-weight:400}
 .cm-detail-tabs {display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;background:var(--cm-inner);border:1px solid var(--line);border-radius:16px;padding:5px}
+.cm-detail-tabs.cm-book-tabs {grid-template-columns:repeat(7,minmax(0,1fr))}
+.cm-chapter-nav,.cm-chapter-entry {display:grid;min-width:0}
+.cm-chapter-nav {grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:stretch}
+.cm-chapter-nav button {font-size:14px;font-weight:600;min-height:44px;padding:7px 12px;background:var(--cm-inner);border:1px solid var(--line);border-radius:12px}
+.cm-chapter-nav button:enabled:hover {background:var(--cm-wash);color:var(--accent)}
+.cm-chapter-nav select {text-overflow:ellipsis;line-height:1.4}
+.cm-chapter-entry {grid-template-columns:minmax(0,1fr);gap:14px}
+.cm-chapter-entry>.cm-collection {padding-top:16px;border-top:1px solid var(--line)}
+.cm-chapter-nav[hidden],.cm-chapter-entry[hidden] {display:none!important}
 .cm-detail-tabs button,.cm-child-actions button,.cm-detail-add {border-radius:11px;min-height:40px;padding:6px 10px;line-height:1.35;font-weight:600;font-size:14px}
 .cm-detail-tabs button {padding-inline:3px;color:var(--muted)}
 .cm-detail-tabs button:hover,.cm-child-actions button:enabled:hover,.cm-child:hover {background:var(--cm-wash)}
@@ -142,9 +151,13 @@
 .cm-work-preview {min-width:0;overflow-wrap:anywhere}
 .cm-picker input[hidden],.pf-other [hidden],#pf-auth details.with-images .no-images-only,#pf-auth details:not(.with-images) .images-only {display:none!important}
 @media(max-width:1060px){
- .cm-detail-tabs {grid-template-columns:repeat(3,minmax(0,1fr))}
+ .cm-detail-tabs,.cm-detail-tabs.cm-book-tabs {grid-template-columns:repeat(3,minmax(0,1fr))}
+ .cm-book-tabs [data-detail-tab=chapters] {grid-column:1/-1}
 }
 @media(max-width:520px){
+ .cm-chapter-nav {gap:5px}
+ .cm-chapter-nav button {padding-inline:7px;font-size:13px}
+ .cm-page .cm-chapter-nav select {padding-inline:6px}
  .cm-image-tools .cm-picker,.cm-image-tools .cm-upload {width:100%}
  .cm-image-tools select {flex-basis:100%}
  .cm-children {grid-template-columns:repeat(2,minmax(0,1fr))}

@@ -1,4 +1,5 @@
 import {renderPanel} from './collection-panels.js?v=1'
+import {isAvalon,mountBook} from './avalon-book.js?v=1'
 
 const raw='https://raw.githubusercontent.com/Mas-Qx/Mas-Qx.github.io/profile/uploads/'
 const views={work:'作品详情',cast:'角色墙',time:'时间轴',note:'手记',person:'角色手记',gallery:'相册'}
@@ -26,7 +27,7 @@ function link(text,url,external){
 
 // The same view is used by the public site and the editor. In preview
 // the only image substitution is the editor's own staged blob URL.
-function collection(host,row,{preview,others=[],review}={}){
+function collection(host,row,{preview,others=[],review,openBook}={}){
   const template=document.getElementById('collection-template')
   const assets=new Set(template.dataset.assets.split(','))
   const state={slide:0,skin:0,reverse:false}
@@ -56,7 +57,7 @@ function collection(host,row,{preview,others=[],review}={}){
     if(!Object.hasOwn(views,view))return
     const same=current===view
     if(!preview){
-      const href=location.pathname+location.search+(view==='work'?'':'#'+view+(index?'/'+(index+1):''))
+      const href=location.pathname+location.search+(view==='work'?(openBook?'#classic':''):'#'+view+(index?'/'+(index+1):''))
       if(href!==location.pathname+location.search+location.hash)
         history[same?'replaceState':'pushState']({...history.state},'',href)
     }
@@ -196,6 +197,12 @@ function collection(host,row,{preview,others=[],review}={}){
     }
     if(view==='time'&&/fgo/i.test(row.title))one(root,'.ff-head h1').textContent='巡礼时间轴'
     host.replaceChildren(root)
+    if(openBook){
+      const back=node('button','← 返回章节绘本','avalon-return')
+      back.type='button'
+      back.onclick=openBook
+      host.prepend(back)
+    }
     if(!preview)document.title=(view==='work'?'':views[view]+' · ')+row.title+' · Firefly'
     if(same&&view==='time'&&host.isConnected){
       const photo=one(root,'.ff-snapshot')
@@ -275,8 +282,39 @@ function visitor(root,row,icon){
   draw()
 }
 
-export function mountPreview(panel,row,preview){
+const hasBook=row=>isAvalon(row)&&row.detail?.chapters?.length
+export function mountPreview(panel,row,preview,options={}){
+  if(options.chapter&&hasBook(row)){
+    panel.classList.remove('ff-avalon','ff-preview','ff-island')
+    mountBook(panel,row,{preview,chapter:options.chapter})
+    return
+  }
   collection(panel,row,{preview})
+}
+
+// Book pages and the original detail share the same work URL. Keep all
+// old anchors addressable and let browser back restore the previous view.
+function reader(host,row,options){
+  if(!hasBook(row))return collection(host,row,options)
+  let mode,update
+  function move(hash){
+    history.pushState({...history.state},'',location.pathname+location.search+hash)
+    route()
+    if(host.isConnected)window.scrollTo(0,0)
+  }
+  function route(){
+    const classic=/^#(classic|cast|time|person|gallery|note)(?:\/|$)/.test(location.hash)
+    if(mode===classic)return update()
+    mode=classic
+    if(classic){
+      update=collection(host,row,{...options,openBook:()=>move('')})
+    }else{
+      host.classList.remove('ff-avalon','ff-preview','ff-island')
+      update=mountBook(host,row,{classic:()=>move('#classic')})
+    }
+  }
+  route()
+  return route
 }
 export function mountReader(root){
   const host=one(root,'[data-work-host]')
@@ -294,12 +332,12 @@ export function mountReader(root){
     if(remote)latest=true
     const json=JSON.stringify(row)
     if(seen===json)return
-    update=collection(host,row,{others:items,review:root.dataset.flowers})
+    update=reader(host,row,{others:items,review:root.dataset.flowers})
     displayed=true
     seen=json
   }
   async function load(){
-    const api=await import('./content-remote.js?v=5')
+    const api=await import('./content-remote.js?v=6')
     const requests=[api.readSnapshot('anime',controller.signal).then(a=>show(a.items,false))]
     if(location.origin==='https://mas-qx.github.io')
       requests.push(api.readContent('anime',controller.signal).then(a=>show(a.items,true)))

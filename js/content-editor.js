@@ -1,5 +1,5 @@
-import {serialize,publishContent} from './content-remote.js?v=5'
-import {base,createStaging,prepareImage,accept} from './editor-images.js?v=2'
+import {serialize,publishContent} from './content-remote.js?v=6'
+import {base,createStaging,prepareImage,accept} from './editor-images.js?v=3'
 export function mount(){
 const $=s=>document.querySelector(s)
 const kind=document.body.dataset.kind
@@ -9,6 +9,8 @@ const search=$('#cm-search'),state=$('#cm-status'),group=$('#cm-group'),save=$('
 const modal=$('#pf-auth'),warning=$('#pf-auth [role=alert]')
 let saved,items,selected=0,folder=0,dirty=false,renderId=0
 let processing=false
+const avalonId='anime-ada7a91f-14c'
+let chapterIndex=0
 const media=createStaging(kind)
 const attachments=()=>media.files(items)
 const make=(tag,name,value)=>{
@@ -129,7 +131,7 @@ function localPicker(zone,input,multiple,apply,opts={}){
   async function add(list){
     if(!list.length||processing||modal.open)return
     if(list.length>(multiple?16:1))return message(multiple?'一次最多选择 16 张图片。':'此处只能选择一张图片。',true)
-    if(opts.room&&list.length>opts.room())return message('相册空间不足，还可以添加 '+opts.room()+' 张图片。',true)
+    if(opts.room&&list.length>opts.room())return message('还可以添加 '+opts.room()+' 张图片。',true)
     const previous=input?.value
     const start=input?.selectionStart,end=input?.selectionEnd
     processing=pick.disabled=save.disabled=true
@@ -143,7 +145,7 @@ function localPicker(zone,input,multiple,apply,opts={}){
       }
       if(!zone.isConnected||input?.value!==previous||modal.open||$('#admin').hidden)
         throw Error('编辑位置已改变，请重新选择图片。')
-      if(opts.room&&list.length>opts.room())throw Error('相册空间不足，请减少图片数量。')
+      if(opts.room&&list.length>opts.room())throw Error('图片数量已达上限，请减少图片数量。')
       const keep=media.refs(items)
       if(!multiple&&previous.startsWith(base)&&JSON.stringify(items).split(previous).length===2)keep.delete(previous.slice(base.length))
       const urls=media.stage(prepared,keep)
@@ -213,6 +215,11 @@ function imageField(obj,keyName,label,changed){
           add(item.alternate,title+'（第二张）')
         }
       }
+      for(const [i,chapter] of (show.detail?.chapters||[]).entries()){
+        for(const [j,art] of (chapter.illustrations||[]).entries()){
+          add(art.image,'第 '+(i+1)+' 页 · 插画 '+(j+1)+' · '+(art.caption||chapter.title||'').slice(0,24))
+        }
+      }
     }
     for(const name of media.names())add(base+name,'本页选图 · '+name.slice(0,10))
     for(const name of media.refs(saved))add(base+name)
@@ -249,6 +256,7 @@ const detailLists={
   timeline:{name:'记录',max:300,hint:'访客按日期查看。当天有多条记录时，可以调整它们的先后顺序。'}
 }
 const detailTabs={base:'基础信息',detail:'作品详情',characters:'角色墙',notes:'手记',album:'相册',timeline:'时间轴'}
+const illustrations={name:'插画',max:20,hint:'每页最多 20 张，第一张最先显示。可直接批量选图，也可以添加后复用已有图片。'}
 function animeFields(x){
   optionList(items.map(s=>s.genre))
   // Do not write optional fields into a legacy work just by opening its tabs.
@@ -258,6 +266,9 @@ function animeFields(x){
   tabs.setAttribute('aria-label','编辑作品')
   const pane=make('div','cm-detail-pane')
   const positions={}
+  const artPositions=new WeakMap()
+  const book=x.id===avalonId
+  if(book)tabs.classList.add('cm-book-tabs')
   function attach(){
     if(Object.keys(d).length||original)x.detail=d
     else delete x.detail
@@ -293,9 +304,10 @@ function animeFields(x){
       detailField('article','相关文章（选填）',{max:2048,hint:'站内路径或 HTTPS 链接'}),
       collection('heroes'))
   }
-  function collection(key){
-    const {name,hint,max}=detailLists[key]
-    const entries=d[key]||[]
+  function collection(key,chapter){
+    const {name,hint,max}=chapter?illustrations:detailLists[key]
+    const owner=chapter||d
+    const entries=owner[key]||[]
     const section=make('section','cm-collection')
     section.dataset.collection=key
     const bar=make('div','cm-detail-heading')
@@ -306,10 +318,22 @@ function animeFields(x){
       if(processing)message('图片处理中，请稍候。')
       return processing
     }
+    // If a blank illustration was opened before batch selection, fill it
+    // first. A second, incomplete image field would otherwise block saving.
+    const freeSlots=()=>max-entries.length+(chapter?entries.filter(e=>!e.image).length:0)
     function append(rows){
-      const start=entries.length
+      let start=entries.length
+      if(chapter&&rows[0]?.image){
+        for(const [i,item] of entries.entries()){
+          if(!rows.length)break
+          if(!item.image){
+            start=Math.min(start,i)
+            item.image=rows.shift().image
+          }
+        }
+      }
       entries.push(...rows)
-      d[key]=entries
+      owner[key]=entries
       attach()
       render(start)
       update()
@@ -322,18 +346,18 @@ function animeFields(x){
     add.dataset.addItem=key
     bar.append(count,add)
     section.append(bar,make('p','cm-note',hint))
-    if(key==='album'){
+    if(key==='album'||chapter){
       const drop=make('div','cm-album-drop')
       drop.append(localPicker(drop,null,true,urls=>append(urls.map(image=>({image}))),
-        {label:'批量选图',room:()=>max-entries.length}),
+        {label:'批量选图',room:freeSlots}),
         make('span','cm-note','可多选、拖放或粘贴，单次最多 16 张。'))
       section.append(drop)
     }
     section.append(index,edit)
+    const itemHeading=(item,i)=>(i+1)+' · '+(item.name||item.title||item.caption||(chapter&&item.image?'本页插画':'未填写'+name))
     function chip(item,i,b){
       const text=make('span','cm-label')
-      const heading=item.name||item.title||item.caption||'未填写'+name
-      text.append(make('strong','',i+1+' · '+heading))
+      text.append(make('strong','',itemHeading(item,i)))
       const sub=item.date||item.role||item.alias
       if(sub)text.append(make('small','',sub))
       b.replaceChildren()
@@ -341,8 +365,9 @@ function animeFields(x){
       b.append(text)
     }
     function render(i){
-      positions[key]=i
-      count.textContent=(key==='heroes'?'轮播主图':detailTabs[key])+' · '+entries.length
+      if(chapter)artPositions.set(chapter,i)
+      else positions[key]=i
+      count.textContent=(chapter?'本页插画':key==='heroes'?'轮播主图':detailTabs[key])+' · '+entries.length
       add.disabled=entries.length>=max
       index.replaceChildren()
       edit.replaceChildren()
@@ -384,7 +409,9 @@ function animeFields(x){
       const remove=action('删除',()=>{
         if(busy()||!confirm('删除第 '+(i+1)+' 个'+name+'？发布后生效。'))return
         entries.splice(i,1)
-        change(key)
+        if(chapter){
+          if(!entries.length)delete chapter.illustrations
+        }else change(key)
         render(Math.max(0,Math.min(i,entries.length-1)))
         update()
       },'cm-danger')
@@ -396,11 +423,11 @@ function animeFields(x){
       const text=(prop,label,opts={})=>field(item,prop,label,{...opts,onedit:()=>{
         if(['title','caption','name','alias','role','date'].includes(prop)){
           const copy=active.querySelector('.cm-label')
-          copy.firstChild.textContent=(i+1)+' · '+(item.name||item.title||item.caption||'未填写'+name)
+          copy.firstChild.textContent=itemHeading(item,i)
         }
       },change:refresh})
       const image=(label,prop='image')=>imageField(item,prop,label,refresh)
-      if(key==='heroes'||key==='album'){
+      if(key==='heroes'||key==='album'||chapter){
         edit.append(image(name+'（必填）'),text('caption','图片说明',{max:300,hint:'记录画面中的人或场景'}))
         if(key==='heroes'){
           const toggle=make('label','cm-detail-check'),box=make('input')
@@ -425,7 +452,86 @@ function animeFields(x){
         edit.append(image('配图（选填）'))
       }
     }
-    render(positions[key]||0)
+    render((chapter?artPositions.get(chapter):positions[key])||0)
+    return section
+  }
+  function chapters(){
+    const entries=d.chapters||[]
+    const section=make('section','cm-collection cm-chapters')
+    section.dataset.collection='chapters'
+    const heading=make('div','cm-detail-heading'),count=make('h3')
+    const nav=make('div','cm-chapter-nav'),select=make('select')
+    select.setAttribute('aria-label','选择章节')
+    const edit=make('div','cm-chapter-entry')
+    const busy=()=>{
+      if(processing)message('图片处理中，请稍候。')
+      return processing
+    }
+    const add=action('＋ 添加章节',()=>{
+      if(busy()||entries.length>=100)return
+      entries.push({title:''})
+      d.chapters=entries
+      attach()
+      render(entries.length-1)
+      update()
+      edit.querySelector('[name=title]').focus()
+    },'cm-detail-add')
+    add.dataset.addItem='chapters'
+    heading.append(count,add)
+    const step=dir=>{
+      if(!busy()&&entries[chapterIndex+dir])render(chapterIndex+dir)
+    }
+    const previous=action('上一页',()=>step(-1)),next=action('下一页',()=>step(1))
+    previous.dataset.step='-1'
+    next.dataset.step='1'
+    select.onchange=()=>{if(busy())select.value=String(chapterIndex);else render(Number(select.value))}
+    nav.append(previous,select,next)
+    const help=make('p','cm-note','一篇手记占一页，调整顺序后自动编号。填好节名，再写正文、剧透或上传插画。')
+    section.append(heading,help,nav,edit)
+    const optionLabel=(c,i)=>'第 '+(i+1)+' 页　'+(c.title||'待填写节名')
+    function render(index){
+      chapterIndex=Math.max(0,Math.min(index,entries.length-1))
+      const i=chapterIndex,entry=entries[i]
+      edit.replaceChildren()
+      count.textContent='章节手记 · '+entries.length
+      add.disabled=entries.length>=100
+      nav.hidden=edit.hidden=!entry
+      if(!entry)return
+      select.replaceChildren(...entries.map((c,n)=>new Option(optionLabel(c,n),String(n))))
+      select.value=String(i)
+      previous.disabled=!i
+      next.disabled=i===entries.length-1
+      function reorder(dir){
+        if(busy()||!entries[i+dir])return
+        entries.splice(i+dir,0,...entries.splice(i,1))
+        render(i+dir)
+        update()
+      }
+      const up=action('上移',()=>reorder(-1)),down=action('下移',()=>reorder(1))
+      up.dataset.reorder='-1'
+      down.dataset.reorder='1'
+      up.disabled=previous.disabled
+      down.disabled=next.disabled
+      const remove=action('删除',()=>{
+        if(busy()||!confirm('删除第 '+(i+1)+' 页「'+entry.title+'」及本页的所有插画？后面的页码会提前，发布后生效。'))return
+        entries.splice(i,1)
+        change('chapters')
+        render(i)
+        update()
+      },'cm-danger')
+      remove.dataset.deleteItem='chapters'
+      remove.setAttribute('aria-label','删除第 '+(i+1)+' 页')
+      const ops=make('div','cm-child-actions')
+      ops.append(make('strong','','第 '+(i+1)+' 页'),up,down,remove)
+      edit.append(ops,
+        row(field(entry,'title','扉页节名（必填）',{max:160,hint:'不用写页码',onedit:()=>{select.options[i].text=optionLabel(entry,i)}}),
+          field(entry,'location','地点（选填）',{max:160,hint:'例如 无名之森'})),
+        field(entry,'heading','手记标题（选填）',{max:160}),
+        field(entry,'body','手记正文',{lines:6,max:50000,hint:'写下这一节最难忘的画面或想法…'}),
+        field(entry,'spoiler','剧透内容（默认折叠）',{lines:3,max:50000,hint:'读者展开即可查看，请勿填写私密信息。'}),
+        collection('illustrations',entry))
+    }
+    render(chapterIndex)
     return section
   }
   function show(key){
@@ -434,15 +540,17 @@ function animeFields(x){
     pane.replaceChildren()
     if(key==='base')baseInfo()
     else if(key==='detail')overview()
+    else if(key==='chapters')pane.append(chapters())
     else pane.append(collection(key))
   }
-  for(const [key,label] of Object.entries(detailTabs)){
+  const sections=book?{chapters:'章节手记',...detailTabs}:detailTabs
+  for(const [key,label] of Object.entries(sections)){
     const b=action(label,()=>show(key))
     b.dataset.detailTab=key
     tabs.append(b)
   }
   form.append(tabs,pane)
-  show('base')
+  show(book?'chapters':'base')
 }
 function linkFields(x){
   const g=items[folder]
@@ -571,10 +679,11 @@ async function peek(){
       body.innerHTML=await renderMarkdown(x.body,media.preview)
       panel.append(body)
     }else if(kind==='anime'){
-      const {mountPreview}=await import('./collection.js?v=1')
+      const {mountPreview}=await import('./collection.js?v=2')
       if(id!==renderId)return
       panel.className='cm-work-preview'
-      mountPreview(panel,x,media.preview)
+      const chapter=x.id===avalonId&&form.querySelector('[data-detail-tab=chapters][aria-pressed=true]')&&x.detail?.chapters?.[chapterIndex]
+      await mountPreview(panel,x,media.preview,chapter?{chapter:chapterIndex+1}:{})
     }else if(kind==='quotes')panel.append(quoteCard(x))
     else{
       const copy=make('div')
@@ -661,6 +770,16 @@ function resetSource(data){
   loadDraft(structuredClone(saved))
 }
 function loadDraft(draft){
+  // Old downloads of the same work predate chapters. An explicit empty
+  // array, unlike a missing property, means the author removed all pages.
+  if(kind==='anime'){
+    const book=draft.find(x=>x.id===avalonId)
+    const source=saved.find(x=>x.id===avalonId)?.detail?.chapters
+    if(book&&source&&!book.detail?.chapters){
+      book.detail??={}
+      book.detail.chapters=structuredClone(source)
+    }
+  }
   items=draft
   selected=folder=0
   if(isLink)folder=Math.max(0,items.findIndex(g=>g.class_name.endsWith('友情链接')))

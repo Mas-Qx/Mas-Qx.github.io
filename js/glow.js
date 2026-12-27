@@ -406,7 +406,7 @@
     else firstQuote()
     quote.onclick=()=>say((quoteIndex+1+Math.floor(Math.random()*(quotes.length-1)))%quotes.length)
     if(location.origin==='https://mas-qx.github.io'){
-      import('/js/content-remote.js?v=5').then(async ({readContent})=>{
+      import('/js/content-remote.js?v=6').then(async ({readContent})=>{
         if(signal.aborted)return
         const {items}=await readContent('quotes',signal)
         if(signal.aborted||!scene.isConnected||!items.length)return

@@ -24,7 +24,7 @@
   }
   // Optional detail keeps all older collection records valid. Never coerce
   // dates, assign defaults or reorder arrays when reading an author's draft.
-  function workDetail(d,n) {
+  function workDetail(d,n,id) {
     const fields=(obj,keys,label)=>{
       assert(obj&&typeof obj==='object'&&!Array.isArray(obj)&&Object.keys(obj).every(k=>keys.includes(k)),
         label+'字段格式有误，请检查导入的草稿。')
@@ -43,7 +43,7 @@
       }
     }
     fields(d,['headline','eyebrow','subtitle','summary','status','rating','date','article',
-      'heroes','characters','notes','album','timeline'],n)
+      'heroes','characters','notes','album','timeline','chapters'],n)
     assert(copy(d.headline,140)&&copy(d.eyebrow,100)&&copy(d.subtitle,160),n+'请检查详情标题、顶标和副标题。')
     assert(copy(d.summary,2000)&&copy(d.status,40),n+'感想最多 2000 字，状态最多 40 字。')
     assert(d.rating===undefined||Number.isInteger(d.rating)&&d.rating>=0&&d.rating<=5,n+'评分应为 0 到 5 的整数。')
@@ -71,6 +71,23 @@
       assert(day(r.date)&&text(r.title,160),l+'请填写有效的日期和标题。')
       assert(address(r.image),l+'配图请填站内路径或 HTTPS 地址。')
       assert(copy(r.body,5000),l+'记录最多 5000 字。')
+    })
+    // Chapter numbers are derived from array order, including after reordering
+    // and deletion. No empty placeholders are necessary for missing chapters.
+    assert(d.chapters===undefined||id==='anime-ada7a91f-14c',n+'章节手记仅供不列颠·勒·菲使用。')
+    list('chapters','章节',100,['title','location','heading','body','spoiler','illustrations'],(c,label)=>{
+      assert(text(c.title,160),label+'请填写节名，最多 160 字。')
+      assert(copy(c.location,160)&&copy(c.heading,160),label+'地点和手记标题最多各 160 字。')
+      assert(copy(c.body,50000)&&copy(c.spoiler,50000),label+'正文和剧透内容最多各 50000 字。')
+      const pics=c.illustrations===undefined?[]:c.illustrations
+      assert(Array.isArray(pics)&&pics.length<=20,label+'每节最多 20 张插画。')
+      assert(c.body?.trim()||c.spoiler?.trim()||pics.length,label+'请填写手记或添加插画。')
+      for(const [j,picture] of pics.entries()){
+        const name=label+'插画 '+(j+1)+' · '
+        fields(picture,['image','caption'],name)
+        assert(address(picture.image,false),name+'请选图或填写有效的图片地址。')
+        assert(copy(picture.caption,300),name+'说明最多 300 字。')
+      }
     })
   }
   function post(row,n,used){
@@ -113,7 +130,7 @@
         assert(text(r.title,140)&&text(r.genre,30)&&r.genre!=='全部'&&text(r.quote,2000,false),n+'请填写番名、题材和摘句，题材不能为「全部」。')
         assert(Number.isInteger(r.year)&&r.year>=1880&&r.year<=2200&&/^#[0-9a-f]{6}$/i.test(r.tone),n+'年份或主题色格式有误。')
         assert(url(r.poster)&&url(r.poster_source,true),n+'请填写海报地址，使用站内路径或 HTTPS 地址。')
-        if(r.detail!==undefined)workDetail(r.detail,n+'作品详情 · ')
+        if(r.detail!==undefined)workDetail(r.detail,n+'作品详情 · ',r.id)
       }else if(kind==='links'){
         assert(text(r.class_name,80)&&text(r.class_desc||'',1000,false)&&Array.isArray(r.link_list),n+'请填写友链分组。')
         assert(!used.has(r.class_name),n+'分组重名。')

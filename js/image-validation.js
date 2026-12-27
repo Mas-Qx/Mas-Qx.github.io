@@ -26,6 +26,16 @@ const verifyImages=(()=>{
           if(key==='characters')add(entry?.alternate)
         }
       }
+      const chapters=row.detail?.chapters
+      if(chapters!==undefined){
+        check(Array.isArray(chapters))
+        for(const chapter of chapters){
+          const pictures=chapter?.illustrations
+          if(pictures===undefined)continue
+          check(Array.isArray(pictures))
+          for(const picture of pictures)add(picture?.image)
+        }
+      }
     }
     if(kind==='links')for(const group of items)for(const link of group.link_list)add(link.avatar)
     if(kind==='posts')for(const row of items){

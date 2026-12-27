@@ -1,4 +1,4 @@
-import {verifyImages} from './image-validation.js?v=2'
+import {verifyImages} from './image-validation.js?v=3'
 export const base='https://raw.githubusercontent.com/Mas-Qx/Mas-Qx.github.io/profile/uploads/'
 const MiB=1024*1024
 const types={jpg:'image/jpeg',png:'image/png',webp:'image/webp',gif:'image/gif'}
