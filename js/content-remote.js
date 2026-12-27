@@ -1,7 +1,7 @@
-import './content-schema.js?v=1'
+import {readRepository} from './repository-read.js?v=1'
+export {readSnapshot} from './repository-read.js?v=1'
 const repo='Mas-Qx/Mas-Qx.github.io'
 const api='https://api.github.com/repos/'+repo+'/contents/'
-const raw='https://raw.githubusercontent.com/'+repo+'/profile/'
 const cache=new Map()
 const {kinds,clean}=window.GlowContent
 export {clean}
@@ -10,7 +10,6 @@ const nameFor=kind=>{
   if(!kinds.includes(kind))throw Error('栏目不存在。')
   return kind+'.json'
 }
-const decode=s=>new TextDecoder('utf-8',{fatal:true}).decode(Uint8Array.from(atob(s),c=>c.charCodeAt(0)))
 const encode=s=>{
   const bytes=new TextEncoder().encode(s)
   let result=''
@@ -30,22 +29,12 @@ const request=async(url,init,timeout)=>{
   }finally{clearTimeout(timer);init.signal?.removeEventListener('abort',abort)}
 }
 // Readers share a short per-tab cache across PJAX visits. Editors always read a fresh blob revision.
-export async function readContent(kind,signal,editor=false){
-  const name=nameFor(kind)
+export async function readContent(kind,signal,editor=false,key){
+  if(signal?.aborted)throw new DOMException('读取已取消。','AbortError')
   const previous=cache.get(kind)
   if(!editor&&previous&&Date.now()-previous.time<45000)return structuredClone(previous.data)
-  let data
-  try{
-    const doc=await request(api+name+'?ref=profile'+(editor?'&t='+Date.now():''),{signal},editor?18000:5500)
-    if(doc.encoding!=='base64'||!doc.content||doc.content.length>1400000||!/^[a-f0-9]{40}$/.test(doc.sha))throw Error('文件类型或大小异常。')
-    data={items:clean(kind,JSON.parse(decode(doc.content))),revision:doc.sha}
-  }catch(e){
-    if(signal?.aborted)throw e
-    // Raw response carries no revision. Never use it to overwrite the remote file.
-    if(editor)throw e
-    data={items:clean(kind,await request(raw+name,{signal},6500)),revision:null}
-  }
-  cache.set(kind,{time:Date.now(),data:structuredClone(data)})
+  const data=await readRepository(kind,signal,editor,key)
+  if(!editor)cache.set(kind,{time:Date.now(),data:structuredClone(data)})
   return data
 }
 export function serialize(kind,items){return JSON.stringify(clean(kind,items),null,2)+'\n'}

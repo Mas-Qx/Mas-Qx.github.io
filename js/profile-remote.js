@@ -1,7 +1,6 @@
-import './profile-schema.js?v=1'
+import {readRepository} from './repository-read.js?v=1'
+export {readSnapshot} from './repository-read.js?v=1'
 const api='https://api.github.com/repos/Mas-Qx/Mas-Qx.github.io/contents/about.json'
-const raw='https://raw.githubusercontent.com/Mas-Qx/Mas-Qx.github.io/profile/about.json'
-const decode=s=>new TextDecoder('utf-8',{fatal:true}).decode(Uint8Array.from(atob(s),c=>c.charCodeAt(0)))
 const encode=s=>{
   let bytes=''
   for(const b of new TextEncoder().encode(s))bytes+=String.fromCharCode(b)
@@ -9,25 +8,9 @@ const encode=s=>{
 }
 const options={credentials:'omit',redirect:'error',referrerPolicy:'no-referrer',cache:'no-store'}
 export const clean=window.GlowProfileSchema.clean
-export async function readProfile(signal,editor) {
-  const controller=new AbortController()
-  const stop=()=>controller.abort()
-  const timeout=setTimeout(stop,editor?14000:5500)
-  signal?.addEventListener('abort',stop,{once:true})
-  try {
-    const url=api+'?ref=profile'+(editor?'&t='+Date.now():'')
-    const r=await fetch(url,{...options,signal:controller.signal})
-    if(!r.ok)throw Error('GitHub '+r.status)
-    const {content,sha,encoding}=await r.json()
-    if(encoding!=='base64'||!content||content.length>380000||!/^[a-f0-9]{40}$/.test(sha))throw Error('资料文件异常')
-    return {profile:clean(JSON.parse(decode(content))),revision:sha}
-  } catch(e) {
-    if(editor||signal?.aborted)throw e
-    // Anonymous GitHub API quotas can be shared across a campus network.
-    const r=await fetch(raw,{...options,signal:signal||undefined})
-    if(!r.ok)throw e
-    return {profile:clean(await r.json())}
-  } finally {clearTimeout(timeout);signal?.removeEventListener('abort',stop)}
+export async function readProfile(signal,editor=false,key) {
+  const {items:profile,revision,source}=await readRepository('about',signal,editor,key)
+  return {profile,revision,source}
 }
 export function serialize(profile) { return JSON.stringify(clean(profile),null,2)+'\n' }
 export async function publish(profile,revision,key) {

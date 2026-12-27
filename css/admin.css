@@ -1,0 +1,52 @@
+#gate {position:relative;display:grid;place-items:center;padding:24px 16px;min-height:100svh;background:linear-gradient(130deg,#1818374a,#35143926)}
+#gate[hidden],#admin[hidden] {display:none!important}
+#gate:not([hidden])~#admin {display:none!important}
+.gate-shell {width:min(440px,100%);min-width:0}
+.gate-home,.gate-caption,.gate-card header,#gate-submit,.gate-mark,.admin-state,.admin-state button {display:flex;align-items:center;gap:8px}
+.gate-home,.gate-caption {color:#fff;font-size:14px;text-shadow:0 1px 5px #132444a8}
+.gate-home {margin:0 0 14px;width:fit-content;font-weight:600}
+.gate-caption {justify-content:center;margin:15px 0 0;font-size:12px}
+.gate-card {background:color-mix(in srgb,var(--card) 91%,transparent);border-radius:24px;box-shadow:var(--shadow);backdrop-filter:blur(34px);padding:clamp(22px,4.5vw,34px);border:1px solid var(--rim)}
+.gate-card header {gap:12px;margin-bottom:20px}
+.gate-card header strong,.gate-card header small {display:block}
+.gate-card header strong {font-size:24px;letter-spacing:-.5px;line-height:1.25}
+.gate-card header small {font-size:12px;letter-spacing:1px;color:var(--muted)}
+.gate-mark {background:var(--chip);color:var(--pink);width:50px;height:50px;border-radius:16px;justify-content:center}
+.gate-mark svg {width:36px}
+.gate-card h1 {font-size:25px;line-height:1.4}
+#gate-info,.gate-note {color:var(--muted);font-size:13px;line-height:1.65;margin-top:7px;overflow-wrap:anywhere}
+#gate-form {display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin-top:19px}
+#gate-form label {display:grid;gap:5px;font-size:14px;font-weight:600;min-width:0}
+#gate-form input {color:var(--ink);width:100%;min-width:0;font-size:16px;font-weight:400;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:10px 13px}
+#gate-form input:focus {outline:2px solid var(--pink);outline-offset:1px}
+#gate-form button {font-size:14px}
+#gate-setup a,#gate-rebind {color:var(--accent);font-weight:650}
+#gate-setup a {text-decoration:underline}
+#gate-forget {color:var(--muted);font-size:12px}
+#gate-error {font-size:14px;color:#b22557}
+[data-theme=dark] #gate-error {color:#ffacc6}
+#gate-error:empty {display:none}
+#gate-submit {background:var(--rose);color:white;border-radius:23px;min-height:46px;justify-content:center;font-size:15px;font-weight:650;box-shadow:0 6px 19px #ac3d7929}
+#gate-submit:disabled {opacity:.6}
+html[data-theme=light] #gate {background:linear-gradient(135deg,#25173663,#31162b4d)}
+.admin-state {margin:0 0 22px;padding:10px 16px;border-radius:15px;background:var(--glass);border:1px solid var(--rim);box-shadow:var(--shadow);backdrop-filter:blur(22px);font-size:13px;flex-wrap:wrap;gap:8px 18px}
+.admin-state button {color:var(--muted);font-size:13px;min-height:30px;font-weight:600;gap:5px}
+.admin-state button:hover,.admin-state #admin-export {color:var(--accent)}
+.admin-state button:disabled {opacity:.5}
+.admin-state #admin-sync {flex:1 1 240px;overflow-wrap:anywhere}
+#admin-sync:before {content:'✦';color:var(--accent);margin-right:8px}
+#admin-sync[data-warn=true] {color:#9b3d50}
+[data-theme=dark] #admin-sync[data-warn=true] {color:#ffb4cb}
+.admin-about {padding-top:30px}
+.admin-about+.world {padding-top:6px}
+#admin .cm-wrap {padding-top:28px}
+@media(max-width:760px){
+  #gate {padding:18px 14px}
+  .gate-card {border-radius:19px}
+  .gate-card header {margin-bottom:12px}
+  #gate-form {gap:12px;margin-top:15px}
+  .admin-state {gap:5px 13px;justify-content:space-between;padding:9px 13px;margin-bottom:16px}
+  .admin-state #admin-sync {flex-basis:100%;font-size:12px}
+  .admin-state button {font-size:12px}
+  #admin .cm-wrap,.admin-about {padding-top:15px}
+}

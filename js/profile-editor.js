@@ -1,5 +1,5 @@
-import {clean,readProfile,renderProfile,publish,serialize} from './profile-remote.js?v=1'
-(() => {
+import {clean,renderProfile,publish,serialize} from './profile-remote.js?v=2'
+export function mount(){
   'use strict'
   const node=(tag,text,cls)=>{
     const el=document.createElement(tag)
@@ -13,7 +13,7 @@ import {clean,readProfile,renderProfile,publish,serialize} from './profile-remot
     el.addEventListener('click',action)
     return el
   }
-  async function start(root) {
+    const root=document.querySelector('.world-about')
     const get=s=>root.querySelector(s)
     const heading=get('.w-heading'), bio=get('.w-bio'), portrait=get('.w-portrait figcaption')
     const controls=node('div',null,'pf-tools')
@@ -21,19 +21,7 @@ import {clean,readProfile,renderProfile,publish,serialize} from './profile-remot
     state.setAttribute('role','status')
     heading.append(controls)
     controls.append(state)
-    let saved,profile,revision,active=0,mode='view',busy=false
-    try {
-      if(window.top!==window)throw Error()
-      const data=await readProfile(undefined,true)
-      revision=data.revision
-      saved=data.profile
-      profile=structuredClone(saved)
-    } catch {
-      state.textContent='GitHub 读取失败，当前为上次构建的内容。'
-      controls.append(button('重试',()=>location.reload(),'w-action'))
-      return
-    }
-    if(!root.isConnected)return
+    let saved,profile,active=0,mode='view'
     const editor=node('section',null,'pf-form')
     const footer=node('div',null,'pf-footer')
     const notice=node('span','','pf-notice')
@@ -69,7 +57,7 @@ import {clean,readProfile,renderProfile,publish,serialize} from './profile-remot
     })
     function changed(){return JSON.stringify(profile)!==JSON.stringify(saved)}
     function dirty(){
-      save.disabled=busy||!changed()
+      save.disabled=!changed()
       notice.textContent=changed()?'有未保存的修改':'修改后可预览，发布需 GitHub 写入权限'
       notice.classList.remove('pf-error')
     }
@@ -77,7 +65,7 @@ import {clean,readProfile,renderProfile,publish,serialize} from './profile-remot
       mode=next
       active=Math.min(profile.topics.length-1,active)
       edit.hidden=mode!=='view'
-      state.textContent=mode==='edit'?'正在编辑':mode==='preview'?'预览 · 尚未发布':'已读取 GitHub'
+      state.textContent=mode==='edit'?'正在编辑':mode==='preview'?'预览 · 尚未发布':''
       footer.hidden=mode==='view'
       root.classList.toggle('pf-editing',!footer.hidden)
       preview.textContent=mode==='edit'?'预览':'继续编辑'
@@ -186,17 +174,9 @@ import {clean,readProfile,renderProfile,publish,serialize} from './profile-remot
     }
     const modal=document.querySelector('#pf-auth')
     const find=s=>modal.querySelector(s)
-    const key=find('#pf-key')
     const alert=find('[role=alert]')
-    const post=find('#pf-publish')
-    const live=location.origin==='https://mas-qx.github.io'
-    if(!live) {
-      post.disabled=true
-      key.disabled=true
-      key.placeholder='仅正式域名可直接提交'
-    }
     function authorize() {
-      if (busy||!changed()||!verify())return
+      if (!changed()||!verify())return
       try { clean(profile) } catch (e) {error(e.message);return}
       const delta=Object.entries({name:'昵称',tagline:'个性签名',signature:'副签名',bio:'自我介绍',topics:'话题'})
         .filter(([field])=>JSON.stringify(saved[field])!==JSON.stringify(profile[field])).map(([,label])=>label)
@@ -204,63 +184,32 @@ import {clean,readProfile,renderProfile,publish,serialize} from './profile-remot
       find('[data-copy]').textContent='复制内容'
       find('textarea').hidden=true
       alert.textContent=''
-      key.value=''
       modal.showModal()
     }
-    find('[data-copy]').onclick=async()=>{
-      const value=serialize(profile)
-      try {
-        await navigator.clipboard.writeText(value)
-        find('[data-copy]').textContent='已复制'
-      } catch {
-        const area=find('textarea')
-        area.value=value
-        area.hidden=false
-        area.select()
-      }
+
+    document.querySelector('#pf-theme').onclick=()=>{
+      const html=document.documentElement
+      html.dataset.theme=html.dataset.theme==='dark'?'light':'dark'
     }
-    modal.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>{if(!busy)modal.close()})
-    modal.addEventListener('cancel',e=>{if(busy)e.preventDefault()})
-    modal.addEventListener('close',()=>{key.value=''})
-    window.addEventListener('pagehide',()=>{key.value=''})
-    post.onclick=async()=>{
-      if(busy||!live||!changed())return
-      if(!key.value.trim()){
-        alert.textContent='请填写细粒度令牌，或选择在 GitHub 网页确认。'
-        key.focus()
-        return
-      }
-      busy=true
-      modal.querySelectorAll('button,input').forEach(el=>el.disabled=true)
-      alert.textContent=''
-      const caption=post.innerHTML
-      post.textContent='正在发布…'
-      try {
-        const request=publish(profile,revision,key.value.trim())
-        key.value=''
-        revision=await request
+    function resetSource(data){
+      saved=data.items
+      profile=structuredClone(saved)
+      active=0
+      setMode('view')
+    }
+    edit.hidden=true
+    footer.hidden=editor.hidden=true
+    return {
+      dirty:changed,active:()=>mode!=='view',original:()=>saved,
+      draft:()=>profile,serialize:()=>serialize(profile),
+      open:resetSource,replace:resetSource,
+      failure(){state.textContent='暂时无法打开资料，请重试。'},
+      publish:(revision,key)=>publish(profile,revision,key),
+      complete(){
         saved=structuredClone(profile)
-        modal.close()
         setMode('view')
         state.textContent='已提交到 GitHub'
         heading.scrollIntoView({block:'start'})
-      } catch (e) { alert.textContent=e.message||'提交失败。草稿仍在本页。' }
-      finally {
-        busy=false
-        post.innerHTML=caption
-        modal.querySelectorAll('button,input').forEach(el=>el.disabled=false)
-        dirty()
       }
     }
-    const leave=e=>{if(changed()){e.preventDefault();e.returnValue=''}}
-    window.addEventListener('beforeunload',leave)
-    setMode('view')
-  }
-  const preferred=()=>{
-    try{return localStorage.getItem('glow-theme')}catch{}
-  }
-  const html=document.documentElement
-  html.dataset.theme=preferred()||(new Date().getHours()>=18||new Date().getHours()<6?'dark':'light')
-  document.querySelector('#pf-theme').onclick=()=>{html.dataset.theme=html.dataset.theme==='dark'?'light':'dark'}
-  if(window.top===window)start(document.querySelector('.world-about'))
-})()
+}

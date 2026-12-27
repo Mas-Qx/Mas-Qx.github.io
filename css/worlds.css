@@ -167,6 +167,9 @@ html:has(.w-dialog[open]) {overflow:hidden}
 .w-log a svg {margin-left:auto;color:var(--w-main)}
 .w-log a:hover {color:var(--w-main)}
 /* About */
+.world-about .w-admin {border-radius:24px;border:1px solid var(--line);background:var(--w-sheet);padding:9px 17px;box-shadow:var(--shadow);font-size:14px}
+.world-about .w-admin:hover {color:var(--ink);background:var(--chip)}
+@media(max-width:480px){.world-about .w-admin{font-size:13px;padding:7px 12px;align-self:center}}
 .w-profile {
   display:grid;grid-template-columns:.81fr 1.19fr;gap:clamp(32px,5vw,78px);align-items:center;
   border-radius:var(--radius);padding:clamp(32px,5vw,76px);

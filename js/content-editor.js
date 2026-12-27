@@ -1,12 +1,12 @@
-import {readContent,serialize,publishContent} from './content-remote.js?v=1'
+import {serialize,publishContent} from './content-remote.js?v=2'
+export function mount(){
 const $=s=>document.querySelector(s)
 const kind=document.body.dataset.kind
 const isPost=kind==='posts',isLink=kind==='links'
 const root=$('#cm-work'),form=$('#cm-form'),preview=$('#cm-preview'),list=$('#cm-list')
 const search=$('#cm-search'),state=$('#cm-status'),group=$('#cm-group'),save=$('#cm-save'),reset=$('#cm-reset')
-const modal=$('#pf-auth'),key=$('#pf-key'),post=$('#pf-publish'),warning=$('#pf-auth [role=alert]')
-const live=location.origin==='https://mas-qx.github.io'&&window.top===window
-let saved,items,revision,selected=0,folder=0,dirty=false,busy=false,renderId=0
+const modal=$('#pf-auth'),warning=$('#pf-auth [role=alert]')
+let saved,items,selected=0,folder=0,dirty=false,renderId=0
 const make=(tag,name,value)=>{
   const node=document.createElement(tag)
   if(name)node.className=name
@@ -34,7 +34,6 @@ const today=()=>new Date(Date.now()+8*3600000).toISOString().slice(0,19).replace
 const tagsOf=s=>s.split(/[,，]/).map(v=>v.trim()).filter(Boolean)
 const equal=(a,b)=>JSON.stringify(a)===JSON.stringify(b)
 const setTheme=theme=>{document.documentElement.dataset.theme=theme}
-try{setTheme(localStorage.getItem('glow-theme')||(new Date().getHours()>=18||new Date().getHours()<6?'dark':'light'))}catch{setTheme('light')}
 $('#cm-theme').onclick=()=>setTheme(document.documentElement.dataset.theme==='dark'?'light':'dark')
 function message(text,error=false){
   state.textContent=text
@@ -43,7 +42,7 @@ function message(text,error=false){
 function update(){
   dirty=!equal(items,saved)
   save.disabled=reset.disabled=!dirty
-  message(dirty?'有未保存的修改':'已读取 GitHub 最新内容')
+  message(dirty?'有未保存的修改':'当前没有未保存的修改')
   $('#cm-title').textContent=chosen()?title(chosen()):'编辑分组'
   const count=isLink?items.reduce((n,g)=>n+g.link_list.length,0):items.length
   $('#cm-count').textContent=count+' '+({anime:'部',links:'个',quotes:'条',posts:'篇'})[kind]
@@ -307,73 +306,48 @@ function initActions(){
     items=structuredClone(saved);folder=selected=0;search.value='';renderList();draw()
   }
   $('#cm-peek').onclick=peek
-  window.addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue=''}})
 }
 function setupPublish(){
   save.onclick=()=>{
-    if(!dirty||busy||!check())return
+    if(!dirty||!check())return
     const count=isLink?items.reduce((n,g)=>n+g.link_list.length,0):items.length
     const removed=isPost?saved.filter(p=>!items.some(a=>p.file===a.file)).length:0
     $('.pf-delta').textContent='将提交本栏目的全部修改，共 '+count+' 项。'+(removed?'含删除 '+removed+' 篇文章。':'')
-    warning.textContent=key.value=''
+    warning.textContent=''
     $('#pf-auth textarea').hidden=true
     $('[data-copy]').textContent='复制内容'
     modal.showModal()
   }
-  if(!live){key.disabled=post.disabled=true;key.placeholder='仅正式域名可直接提交'}
-  $('[data-copy]').onclick=async()=>{
-    const value=serialize(kind,items)
-    try{await navigator.clipboard.writeText(value);$('[data-copy]').textContent='已复制'}
-    catch{const txt=$('#pf-auth textarea');txt.hidden=false;txt.value=value;txt.select()}
-  }
-  modal.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>{if(!busy)modal.close()})
-  modal.addEventListener('cancel',e=>{if(busy)e.preventDefault()})
-  modal.onclose=()=>{key.value=''}
-  window.addEventListener('pagehide',()=>{key.value=''})
-  post.onclick=async()=>{
-    if(busy||!dirty||!live)return
-    if(!key.value.trim()){warning.textContent='请输入令牌，或选择在 GitHub 网页确认。';key.focus();return}
-    busy=true
-    modal.querySelectorAll('input,button').forEach(b=>b.disabled=true)
-    const caption=post.innerHTML
-    post.textContent='正在发布…'
-    warning.textContent=''
-    try{
-      const request=publishContent(kind,items,revision,key.value.trim())
-      key.value=''
-      revision=await request
-      saved=structuredClone(items)
-      modal.close()
-      renderList();draw()
-      message('已保存到 GitHub，访客页刷新后读取。')
-      if(isPost&&chosen()){
-        const link=make('a','','阅读这篇文章 ↗')
-        link.href='/read/?post='+encodeURIComponent(chosen().file)
-        link.target='_blank';link.rel='noopener noreferrer'
-        state.append(' ',link)
-      }
-    }catch(e){warning.textContent=e.message}
-    finally{
-      busy=false;post.innerHTML=caption
-      modal.querySelectorAll('input,button').forEach(b=>b.disabled=false)
-    }
-  }
+
 }
-async function start(){
-  const loading=$('#cm-loading')
-  if(window.top!==window){loading.textContent='请在独立页面打开编辑器。';return}
-  try{
-    const result=await readContent(kind,undefined,true)
-    saved=result.items;items=structuredClone(saved);revision=result.revision
-    if(isLink)folder=Math.max(0,items.findIndex(g=>g.class_name.endsWith('友情链接')))
-    initActions();setupPublish()
-    root.hidden=false
+const loading=$('#cm-loading')
+function resetSource(data){
+  saved=data.items;items=structuredClone(saved)
+  selected=folder=0
+  if(isLink)folder=Math.max(0,items.findIndex(g=>g.class_name.endsWith('友情链接')))
+  search.value=''
+  root.hidden=false
+  renderList();draw()
+  loading.hidden=true;$('.cm-top').hidden=$('.cm-bottom').hidden=false
+}
+return {
+  dirty:()=>dirty,active:()=>form.contains(document.activeElement)||!preview.hidden,
+  original:()=>saved,draft:()=>items,serialize:()=>serialize(kind,items),
+  open(data){initActions();setupPublish();resetSource(data)},
+  replace:resetSource,
+  failure(){loading.textContent='暂时没有可用数据，可在上方重新同步。'},
+  publish:(revision,key)=>publishContent(kind,items,revision,key),
+  complete(){
+    saved=structuredClone(items)
     renderList();draw()
-    loading.hidden=true;$('.cm-top').hidden=$('.cm-bottom').hidden=false
-  }catch(e){
-    console.warn('无法打开编辑器',e.message)
-    root.hidden=true
-    loading.replaceChildren('未能读取 GitHub 的最新内容。请检查网络或稍后再试。',action('重新读取',()=>location.reload()))
-  }
+    message('已保存到 GitHub，访客页刷新后读取。')
+    if(isPost&&chosen()){
+      const link=make('a','','阅读这篇文章 ↗')
+      link.href='/read/?post='+encodeURIComponent(chosen().file)
+      link.target='_blank';link.rel='noopener noreferrer'
+      state.append(' ',link)
+    }
+  },
+  dispose(){++renderId}
 }
-start()
+}

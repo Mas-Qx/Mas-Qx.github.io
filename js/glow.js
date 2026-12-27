@@ -263,6 +263,7 @@
     const a=e.target.closest('a[href]')
     if(!a||e.defaultPrevented||e.button||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||a.hasAttribute('download')||a.target&&a.target!=='_self')return
     if(!(a instanceof HTMLAnchorElement)||a.origin!==location.origin||!/(\/|\.html)$/.test(a.pathname))return
+    if(a.hasAttribute('data-full-page')||/\/edit\/(index\.html)?$/.test(a.pathname))return
     const url=new URL(a.href)
     e.preventDefault()
     if(url.pathname+url.search===loadedPath){
@@ -405,7 +406,7 @@
     else firstQuote()
     quote.onclick=()=>say((quoteIndex+1+Math.floor(Math.random()*(quotes.length-1)))%quotes.length)
     if(location.origin==='https://mas-qx.github.io'){
-      import('/js/content-remote.js?v=1').then(async ({readContent})=>{
+      import('/js/content-remote.js?v=2').then(async ({readContent})=>{
         if(signal.aborted)return
         const {items}=await readContent('quotes',signal)
         if(signal.aborted||!scene.isConnected||!items.length)return
