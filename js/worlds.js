@@ -16,7 +16,7 @@
       case 'anime': dispose = collection(root); break;
       case 'games': sky(root); break;
       case 'study': library(root); break;
-      case 'about': topics(root); break;
+      case 'about': dispose = topics(root); break;
     }
   });
 
@@ -163,13 +163,25 @@
   }
 
   function topics(root) {
-    const tabs = root.querySelectorAll('[aria-controls]');
-    tabs.forEach(btn => btn.addEventListener('click', () => {
-      tabs.forEach(t => {
+    const tabs = root.querySelector('.w-bio .w-talk');
+    tabs.addEventListener('click', event => {
+      const btn = event.target.closest('button[aria-controls]');
+      if (!btn) return;
+      tabs.querySelectorAll('button[aria-controls]').forEach(t => {
         t.setAttribute('aria-pressed', t === btn);
-        root.querySelector('#'+ t.getAttribute('aria-controls')).hidden = t !== btn;
+        const panel = root.querySelector('#' + t.getAttribute('aria-controls'));
+        if (panel) panel.hidden = t !== btn;
       });
-    }));
+    });
+    // Hexo's last published snapshot remains usable offline and on local previews.
+    if (location.origin !== 'https://mas-qx.github.io') return;
+    const controller = new AbortController();
+    import('/js/profile-remote.js?v=1').then(async api => {
+      if (controller.signal.aborted) return;
+      const {profile} = await api.readProfile(controller.signal, false);
+      if (root.isConnected && !controller.signal.aborted) api.renderProfile(root,profile);
+    }).catch(() => {});
+    return () => controller.abort();
   }
 
   function library(root) {
