@@ -27,7 +27,7 @@
             action.hidden=false;
           }
         }
-        import('./collection.js?v=4').then(module => {
+        import('./collection.js?v=5').then(module => {
           if (!closed && root.isConnected) stop = module.mountReader(root, fail);
         }).catch(() => {
           fail('作品阅读器加载失败，请重新加载。');

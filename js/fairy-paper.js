@@ -3,7 +3,7 @@ export function createStory(root,list,image,onTurn,onZoom){
   const one=s=>root.querySelector(s)
   const area=one('.ff-folio'),surface=one('canvas'),ctx=surface.getContext('2d')
   const previous=one('[data-previous]'),next=one('[data-next]'),status=one('.ff-verbal')
-  let chapter,current=0,N=0,chapters=[],activePage=0,activeSlide=0
+  let current=0,leaves=[],activePage=0,activeSlide=0
   const pi=Math.PI,settings={duration:1100}
   const song='"STKaiti","KaiTi","Kaiti SC","Songti SC","Noto Serif CJK SC","Source Han Serif SC",serif'
   const roman='Georgia,"Times New Roman",serif'
@@ -242,12 +242,17 @@ export function createStory(root,list,image,onTurn,onZoom){
     line(c,x,y,x+w,y,'#c8964d',1)
     mark(c,x-4,y,2.4,'#a67933');mark(c,x+w+4,y,2.4,'#a67933')
   }
-  function renderLeaf(ix,art=false){
-    const c=make(P,H),leaf=chapters[Math.max(0,ix-1)],item=leaf.item
+  function forwardLabel(section,ix,count){
+    if(!ix)return '翻开手记'
+    if(ix<count)return '下一页'
+    return section<list.length?'下一节':'合上手记'
+  }
+  function renderLeaf({section,ix,leaf,count},art=false){
+    const c=make(P,H),chapter=list[section-1],item=leaf.item
     const top=narrow?345:0
     c.drawImage(stock,0,0,P,H)
     if(art||narrow){
-      const pic=item.illustrations?.[ix&&leaf.num===activePage?activeSlide:0]||item.illustrations?.[0]
+      const pic=item.illustrations?.[section===current&&ix&&leaf.num===activePage?activeSlide:0]||item.illustrations?.[0]
       drawIllustration(c,getImage(pic),art,pic)
       if(art){
         box(c,15,15,P-31,H-30,1,null,'#ffe1a181',1.1)
@@ -269,24 +274,25 @@ export function createStory(root,list,image,onTurn,onZoom){
       if(ix>0){
         type(c,'Avalon le Fae',262,top+54,19.4,'#875629',roman,600,3)
         leafRule(c,359,top+54,1);leafRule(c,165,top+54,-1)
-        fit(c,titleFor(leaf),top+106,39,412)
-        fit(c,'第 '+current+' 节  ·  '+chapter.title,top+155,19.4,176,'#744c37',400)
+        fit(c,titleFor(leaf,chapter),top+106,39,412)
+        fit(c,'第 '+section+' 节  ·  '+chapter.title,top+155,19.4,176,'#744c37',400)
         rule(c,117,top+155,43);rule(c,365,top+155,43)
         write(c,leaf,top+188,nav-55)
         const y=nav-26
         rule(c,112,y,112);rule(c,296,y,112);butterfly(c,260,y,.71)
         navLabel(c,68,nav+17,1,ix===1?'扉页':'上一页')
-        navLabel(c,453,nav+17,-1,ix===N?'合上手记':'下一页')
-        fit(c,String(ix).padStart(2,'0')+'  /  '+String(N).padStart(2,'0'),nav+17,19.5,88,'#684f38',400)
+        navLabel(c,453,nav+17,-1,forwardLabel(section,ix,count))
+        fit(c,String(ix).padStart(2,'0')+'  /  '+String(count).padStart(2,'0'),nav+17,19.5,88,'#684f38',400)
       }else{
         const y=top+(H-top)*.46
         type(c,'Avalon le Fae',264,y-154,23,'#714827',roman,400,4)
         butterfly(c,262,y-60,1.7)
         fit(c,chapter.title||'手记',y+41,66,400)
-        type(c,'第 '+current+' 节',262,y+119,23,'#894429',song,400,3)
+        type(c,'第 '+section+' 节',262,y+119,23,'#894429',song,400,3)
         if(chapter.location)fit(c,chapter.location,y+178,22,338,'#795737',400)
         leafRule(c,332,y+119,1);leafRule(c,194,y+119,-1)
-        navLabel(c,327,nav-16,-1,'翻开手记')
+        if(section>1)navLabel(c,68,nav-16,1,'上一节')
+        navLabel(c,section>1?453:327,nav-16,-1,'翻开手记')
       }
     }
     const gutter=art?P:0
@@ -329,7 +335,27 @@ export function createStory(root,list,image,onTurn,onZoom){
   }
   let index=0,progress=0,direction=1,corner=1,raf=0,mode='',press=null,ready=false
   let lightA,lightB
-  const destination=d=>index+d>N?0:Math.max(0,index+d)
+  // Only a completed turn changes the route. While dragging, -1 and
+  // length+1 address the adjacent spreads without moving the bookmark.
+  const layouts=new Map()
+  function layout(section){
+    if(!layouts.has(section)){
+      const chapter=list[section-1]
+      layouts.set(section,paginate(chapter.pages||[chapter]))
+    }
+    return layouts.get(section)
+  }
+  function destination(d){
+    if(d<0&&!index&&current===1)return 0
+    if(d>0&&index===leaves.length&&current===list.length)return 0
+    return index+d
+  }
+  function position(offset){
+    const section=offset<0?current-1:offset>leaves.length?current+1:current
+    const pages=layout(section)
+    const ix=offset<0?pages.length:offset>leaves.length?0:offset
+    return {section,ix,leaf:pages[Math.max(0,ix-1)],count:pages.length}
+  }
   function drawRest(){
     ctx.clearRect(0,0,W,V);ctx.drawImage(under,0,0,W,V)
     if(!narrow)place(ctx,spread(index).left,L)
@@ -364,43 +390,47 @@ export function createStory(root,list,image,onTurn,onZoom){
   }
   function spread(ix){
     if(!cache.has(ix)){
-      cache.set(ix,{left:narrow?null:renderLeaf(ix,true),right:renderLeaf(ix)})
+      const target=position(ix)
+      cache.set(ix,{left:narrow?null:renderLeaf(target,true),right:renderLeaf(target)})
       for(const key of cache.keys())if(Math.abs(index-key)>1&&key!==ix&&key!==destination(1))cache.delete(key)
     }
     return cache.get(ix)
   }
   function prepare(){
-    for(const k of [index-1,destination(1)]){
-      const item=chapters[Math.max(0,k-1)]?.item
-      if(item)getImage(item.illustrations?.[0])
+    for(const k of [destination(-1),destination(1)]){
+      if(k===index)continue
+      const {leaf}=position(k)
+      getImage(leaf.item.illustrations?.[0])
     }
   }
   function display(section,num,part,slide){
     stop();press=null;progress=0;area.dataset.drag='0'
     if(!ready||(root.getBoundingClientRect().width<720)!==narrow)compose()
     if(section!==current){
-      current=section;chapter=list[section-1]
-      chapters=paginate(chapter.pages||[chapter])
-      N=chapters.length
+      current=section
+      for(const key of layouts.keys())if(Math.abs(key-current)>1)layouts.delete(key)
+      leaves=layout(section)
       cache.clear()
     }
     if(slide!==activeSlide||slide&&num!==activePage)cache.clear()
     activeSlide=slide;activePage=num
-    index=!num?0:chapters.findIndex(p=>p.num===num&&p.part===part)+1
-    if(num&&!index)index=Math.max(1,chapters.findIndex(p=>p.num===num)+1)
+    index=!num?0:leaves.findIndex(p=>p.num===num&&p.part===part)+1
+    if(num&&!index)index=Math.max(1,leaves.findIndex(p=>p.num===num)+1)
     drawRest();label();prepare()
   }
-  function titleFor(leaf){return leaf.item.heading||chapter.title||'手记'}
+  function titleFor(leaf,chapter){return leaf.item.heading||chapter.title||'手记'}
   function label(){
-    previous.hidden=!index
-    previous.setAttribute('aria-label',index===1?'回到扉页':'上一页')
-    next.setAttribute('aria-label',!index?'翻开手记':index===N?'合上手记':'下一页')
-    locate(previous,W-L-P+124,T+nav+17,163)
-    locate(next,W-L-P+(index?389:260),T+nav+(index?17:-16),183)
-    const page=chapters[index-1]
-    status.textContent=page?[titleFor(page),'第 '+index+' 页，共 '+N+' 页',page.item.illustrations?.[activeSlide]?.caption,page.rows.map(r=>r.row).join('')].filter(Boolean).join('　'):'第 '+current+' 节　'+chapter.title
+    const chapter=list[current-1],page=leaves[index-1]
+    previous.hidden=!index&&current===1
+    previous.setAttribute('aria-label',!index?'上一节':index===1?'回到扉页':'上一页')
+    next.setAttribute('aria-label',forwardLabel(current,index,leaves.length))
+    const y=T+nav+(index?17:-16)
+    locate(previous,W-L-P+124,y,163)
+    locate(next,W-L-P+(previous.hidden?260:389),y,183)
+    status.textContent=page?[titleFor(page,chapter),'第 '+index+' 页，共 '+leaves.length+' 页',page.item.illustrations?.[activeSlide]?.caption,page.rows.map(r=>r.row).join('')].filter(Boolean).join('　'):'第 '+current+' 节　'+chapter.title
+    area.dataset.section=String(current)
     area.dataset.page=String(index)
-    area.dataset.pages=String(N)
+    area.dataset.pages=String(leaves.length)
   }
 
   function stop(){
@@ -419,7 +449,7 @@ export function createStory(root,list,image,onTurn,onZoom){
     nav=H-81
     surface.width=W*scale;surface.height=V*scale;ctx.scale(scale,scale)
     ctx.lineJoin='round';ctx.lineCap='round'
-    current=0;cache.clear()
+    current=0;cache.clear();layouts.clear()
     stock=paper();under=binding();blank=make(P,H)
     blank.drawImage(stock,0,0,P,H)
     butterfly(blank,P/2,H/2,1.6)
@@ -524,18 +554,20 @@ export function createStory(root,list,image,onTurn,onZoom){
     ctx.lineWidth=1.45;ctx.strokeStyle='#f8e5b8';ctx.stroke();ctx.restore()
     if(d>0||narrow)ribbon()
   }
-  function save(){const leaf=chapters[index-1];onTurn(leaf?.num||0,leaf?.part||1)}
   function settle(goal,ms,kind){
     stop()
     const start=progress,d=direction,startTime=performance.now()
     mode=kind
     const last=()=>{
-      const was=index
-      if(goal===1)index=destination(d)
       progress=goal===1?0:goal;mode='';raf=0
+      if(goal===1){
+        const {section,ix,leaf}=position(destination(d))
+        // The reader updates history, ribbon and display in one synchronous render.
+        onTurn(ix?leaf.num:0,ix?leaf.part:1,section)
+        return
+      }
       if(progress)drawTurn(progress,d)
       else drawRest()
-      if(index!==was){label();save()}
     }
     if(reduce()||ms<18){last();return}
     function frame(now){
@@ -561,7 +593,7 @@ export function createStory(root,list,image,onTurn,onZoom){
   function hover(e){
     if(e.pointerType!=='mouse'||mode==='commit'||reduce()||!ready||press)return
     const {x,y}=pos(e)
-    let d=x>W-L-68?1:x<L+68&&index?-1:0
+    let d=x>W-L-68?1:x<L+68&&!previous.hidden?-1:0
     if(y<V-T-107||y>V-T+8)d=0
     if(d){
       if(direction!==d)progress=0
@@ -604,7 +636,7 @@ export function createStory(root,list,image,onTurn,onZoom){
       if(!p.button&&Math.abs(p.x-x)<12&&Math.abs(p.y-y)<18){
         if(index&&narrow&&y<T+343)onZoom()
         else if(x>=W-L-93)turn(1)
-        else if(x<=L+93&&index)turn(-1)
+        else if(x<=L+93&&!previous.hidden)turn(-1)
         else if(index===0)turn(1)
         else if(!narrow&&x<L+P)onZoom()
         else if(progress)settle(0,200,'return')
@@ -645,7 +677,7 @@ export function createStory(root,list,image,onTurn,onZoom){
       window.removeEventListener('resize',resize)
       stop()
     }else if(ready&&!root.hidden&&(root.getBoundingClientRect().width<720)!==narrow){
-      const leaf=chapters[index-1]
+      const leaf=leaves[index-1]
       display(current,leaf?.num||0,leaf?.part||1,activeSlide)
     }
   }

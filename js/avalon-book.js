@@ -161,9 +161,12 @@ export function mountBook(host,row,{preview,chapter,page=1,classic}){
     q('[data-b="chapter"]').hidden=!who
     if(who)put('[data-b="chapter"]','第 '+current+' 节')
     const prev=q('[data-b="prev-leaf"]')
-    if(prev)prev.hidden=who||inner<=1
-    q('.ab-detail').hidden=who?people.length<2:inner===sheets().length&&list.length===1&&!people.length
-    put('.ab-detail span',who?'下一位':inner<sheets().length?'下一页':current<list.length?'下一节':people.length?'人物插页':'回到开端')
+    if(prev){
+      prev.hidden=who||inner===1&&current===1
+      prev.textContent=inner===1?'上一节':'上一页'
+    }
+    q('.ab-detail').hidden=who&&people.length<2
+    put('.ab-detail span',who?'下一位':inner<sheets().length?'下一页':current<list.length?'下一节':'合上手记')
     gallery()
   }
   // Readable HTML remains available even if canvas or a picture is unavailable.
@@ -297,13 +300,15 @@ export function mountBook(host,row,{preview,chapter,page=1,classic}){
       case 'cast':visit(view==='cast'?'title':'cast');break
       case 'title':visit(view==='person'?'cast':'title');break
       case 'chapter':visit('note');break
-      case 'prev-leaf':visit('note',null,false,inner-1);break
+      case 'prev-leaf':
+        if(inner>1)visit('note',null,false,inner-1)
+        else if(current>1)visit('note',current-1,false,list[current-2].pages?.length||1)
+        break
       case 'plain':plain=!plain;showPaper();break
       case 'more':
         if(view==='person'){person=person%people.length+1;visit('person',null,true)}
         else if(inner<sheets().length)visit('note',null,false,inner+1)
-        else if(current===list.length&&people.length)visit('cast')
-        else visit('title',current%list.length+1)
+        else visit('title',Math.min(current+1,list.length))
         break
       case 'picture':full(true);return
       case 'dismiss':full(false);return
@@ -316,11 +321,11 @@ export function mountBook(host,row,{preview,chapter,page=1,classic}){
   else route()
   host.replaceChildren(root)
   if(story&&typeof window.CanvasRenderingContext2D==='function'&&typeof window.Path2D==='function'){
-    import('./fairy-paper.js?v=1').then(({createStory})=>{
+    import('./fairy-paper.js?v=2').then(({createStory})=>{
       if(!host.contains(root))return
-      book=createStory(story,list,image,(n,fragment)=>{
+      book=createStory(story,list,image,(n,fragment,section)=>{
         if(!root.isConnected||!volume.hasAttribute('data-paper'))return
-        visit(n?'note':'title',null,false,n,fragment)
+        visit(n?'note':'title',section===current?null:section,false,n,fragment)
       },()=>{if(view==='note'&&pictures().length)full(true)})
       showPaper()
     }).catch(error=>{

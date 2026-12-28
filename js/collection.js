@@ -1,6 +1,6 @@
 import './content-schema.js?v=4'
 import {renderPanel} from './collection-panels.js?v=1'
-import {isAvalon,mountBook} from './avalon-book.js?v=3'
+import {isAvalon,mountBook} from './avalon-book.js?v=4'
 
 const raw='https://raw.githubusercontent.com/Mas-Qx/Mas-Qx.github.io/profile/uploads/'
 const views={work:'作品详情',cast:'角色墙',time:'时间轴',note:'手记',person:'角色手记',gallery:'相册'}
