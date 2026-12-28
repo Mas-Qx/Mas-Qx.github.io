@@ -40,46 +40,6 @@
     "tone": "#13508e"
   },
   {
-    "id": "train",
-    "title": "秒速五厘米",
-    "genre": "青春",
-    "quote": "樱花飘落的速度是秒速五厘米。",
-    "year": 2007,
-    "poster": "/anime/covers/train.webp",
-    "poster_source": "https://anilist.co/anime/1689",
-    "tone": "#9f607d"
-  },
-  {
-    "id": "stage",
-    "title": "少女歌剧",
-    "genre": "音乐",
-    "quote": "无法触及，因而闪耀。",
-    "year": 2018,
-    "poster": "/anime/covers/stage.webp",
-    "poster_source": "https://anilist.co/anime/98658",
-    "tone": "#260e34"
-  },
-  {
-    "id": "clock",
-    "title": "命运石之门",
-    "genre": "科幻",
-    "quote": "这一切都是命运石之门的选择。",
-    "year": 2011,
-    "poster": "/anime/covers/clock.webp",
-    "poster_source": "https://anilist.co/anime/9253",
-    "tone": "#251839"
-  },
-  {
-    "id": "shrine",
-    "title": "夏目友人帐",
-    "genre": "奇幻",
-    "quote": "如果结果不如你所愿，就在尘埃落定前奋力一搏。",
-    "year": 2008,
-    "poster": "/anime/covers/shrine.webp",
-    "poster_source": "https://anilist.co/anime/4081",
-    "tone": "#27423a"
-  },
-  {
     "id": "stars",
     "title": "轻音少女",
     "genre": "音乐",
@@ -128,16 +88,6 @@
     "poster": "/anime/covers/letter.webp",
     "poster_source": "https://anilist.co/anime/21827",
     "tone": "#504184"
-  },
-  {
-    "id": "sun",
-    "title": "LoveLive！",
-    "genre": "音乐",
-    "quote": "如果奇迹有颜色，那么一定是橙色。",
-    "year": 2013,
-    "poster": "/anime/covers/sun.webp",
-    "poster_source": "https://myanimelist.net/anime/15051",
-    "tone": "#b8543b"
   },
   {
     "id": "forest",
@@ -333,15 +283,5 @@
         }
       ]
     }
-  },
-  {
-    "id": "crown",
-    "title": "反叛的鲁路修",
-    "genre": "科幻",
-    "quote": "错的不是我，是这个世界。",
-    "year": 2006,
-    "poster": "/anime/covers/crown.webp",
-    "poster_source": "https://anilist.co/anime/1575",
-    "tone": "#220f48"
   }
 ]
