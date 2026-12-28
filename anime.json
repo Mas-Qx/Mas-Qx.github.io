@@ -129,14 +129,27 @@
           ]
         },
         {
-          "title": "开端",
-          "location": "无名之森",
-          "heading": "还没想起自己的名字",
-          "body": "刚到这片林子，连自己叫什么都记不清了。再看这张画才发现，她已经往前走了一步，又回过头来，把手伸给了你。",
-          "illustrations": [
+          "title": "星之巡礼",
+          "location": "",
+          "pages": [
             {
-              "image": "/collection/avalon/meadow.webp",
-              "caption": "麦田里的阿尔托莉雅"
+              "heading": "未曾拥有之物",
+              "body": "我犹豫了很久，不知道正文要怎么写，也不知道要从何开始写起。\n在我反反复复的纠结中，阿尔托莉雅卡斯特的名字无数次在我脑内徘徊\n我知道或许这不是一个好的开头，但是我还是想写\n\n说句实话，当我过完剧情之后，我并不希望开局遇到的人是你啊\n",
+              "illustrations": [
+                {
+                  "image": "https://raw.githubusercontent.com/Mas-Qx/Mas-Qx.github.io/profile/uploads/a47d99abefb501209897e8fa08e5bd2a34e2f5d9aeb2593c57395d8716e1f3b1.webp",
+                  "caption": "麦田里的阿尔托莉雅"
+                }
+              ]
+            },
+            {
+              "heading": "未曾拥有之物",
+              "body": "当你出现在无名之森的时候，我无疑是兴奋的，毕竟，阿尔托莉雅这个名字承载了太多太多关于我的故事\n随着故事的推进，在剧情里，当你露出一些难堪的表情的时候，我承认我怀疑过你是不是有事瞒着我们，有着自己的秘密，可能在密谋背刺。",
+              "illustrations": [
+                {
+                  "image": "https://raw.githubusercontent.com/Mas-Qx/Mas-Qx.github.io/profile/uploads/d68f2d83fb45824b1d48d53108ad8c265f3912026042cd91e4af74a421876ef1.webp"
+                }
+              ]
             }
           ]
         },
