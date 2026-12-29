@@ -227,25 +227,32 @@ async function articleBody(post) {
   }
   return body
 }
-function chapters(post,body,chevron){
+function studyBook(p){
+  return /计算机网络原理|琪露诺|Markdown\s*语法|关于butterfly/i.test(p.title)||p.categories.some(c=>c.includes('学习笔记'))
+}
+function studySections(post,body){
   const sections=[]
   for(const h of all('h2,h3',body)){
     const text=h.textContent.trim().replace(/^Part \d+：/,'')
     if(!text||text==='写在最后'||(/Markdown/i.test(post.title)&&/^([一二三]级标题|效果：)$/.test(text)))continue
-    const entry={url:post.url+'#'+encodeURIComponent(h.id),text,children:[]}
+    const entry={id:h.id,label:text,sections:[]}
     if(h.tagName==='H2'||!sections.length)sections.push(entry)
-    else sections.at(-1).children.push(entry)
+    else sections.at(-1).sections.push(entry)
   }
+  return sections
+}
+function chapters(post,body,chevron){
+  const href=id=>post.url+'#'+encodeURIComponent(id)
   const list=node('ol')
-  sections.forEach(({url,text,children},i)=>{
-    const row=node('li',null,'w-chapter'),a=link(url,text)
+  studySections(post,body).forEach(({id,label:text,sections:children},i)=>{
+    const row=node('li',null,'w-chapter'),a=link(href(id),text)
     a.prepend(node('span',pad(i+1)))
     row.append(a)
     if(children.length){
       const details=node('details'),summary=node('summary',children.length+' 小节'),items=node('div')
       summary.setAttribute('aria-label',text+'，'+summary.textContent)
       if(chevron)summary.append(chevron.cloneNode(true))
-      items.append(...children.map(s=>link(s.url,s.text)))
+      items.append(...children.map(s=>link(href(s.id),s.label)))
       details.append(summary,items)
       row.append(details)
     }
@@ -255,7 +262,7 @@ function chapters(post,body,chevron){
 }
 async function library(view,posts) {
   const group=one('.w-library',view)
-  const books=posts.filter(p=>/计算机网络原理|琪露诺|Markdown\s*语法|关于butterfly/i.test(p.title)||p.categories.some(c=>c.includes('学习笔记')))
+  const books=posts.filter(studyBook)
   const rank=p=>p.title.includes('计算机网络原理')?0:p.title.includes('琪露诺')?1:p.meta.progress==='待续'?3:2
   books.sort((a,b)=>rank(a)-rank(b))
   const old=new Map(all('[data-book]',group).map(el=>[pathOf(one('.w-binding',el).href),el]))
@@ -413,6 +420,21 @@ async function article(view,catalog,query) {
   }
 }
 
+// Avoid loading the Markdown renderer on unrelated pages. Only updated
+// study articles need new heading anchors, and only when search is opened.
+function searchEntry(p){
+  const book=studyBook(p)
+  return {
+    title:p.title,url:p.url,date:p.day,tags:p.tags,content:p.plain,
+    image:p.changed?p.meta.cover:undefined,categories:p.categories,
+    study:book?undefined:null,
+    loadStudy:book&&p.changed?async()=>{
+      if(p.snapshot?.bodyHash===await digest(p.body))return
+      if(!p.searchSections)p.searchSections=studySections(p,await articleBody(p))
+      return p.searchSections
+    }:undefined
+  }
+}
 let pending, loadedAt=0, searchChanged=false
 function catalog(){
   if(!pending||Date.now()-loadedAt>60000){
@@ -427,9 +449,7 @@ async function update(view) {
     const data=await catalog()
     if(!view.isConnected)return
     if(data.changed||searchChanged){
-      event('glow:search-index',data.posts.map(p=>({
-        title:p.title,url:p.url,date:p.day,tags:p.tags,content:p.plain
-      })))
+      event('glow:search-index',data.posts.map(searchEntry))
       searchChanged=data.changed
     }
     if(one('[data-read-online]',view)||data.changed&&one('.glow-post',view)){

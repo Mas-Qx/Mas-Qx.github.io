@@ -263,6 +263,22 @@
       save(positionKey, mark)
     }
 
+    const canResume = mark => Number.isFinite(mark?.fraction) && mark.fraction > 0 && mark.fraction < .99
+    function resumeAt(mark) {
+      if (!root.isConnected || !canResume(mark)) return
+      resume.hidden = true
+      measure()
+      // A changed or deleted heading falls back to progress through the article.
+      let y = start + (finish - start) * mark.fraction
+      if (typeof mark.heading === 'string' && Number.isFinite(mark.within) && mark.within >= 0 && mark.within <= 1) {
+        const i = targets.findIndex(target => target?.id === mark.heading)
+        const from = positions[i]
+        const to = positions[i + 1] ?? topOf(body) + body.offsetHeight
+        if (Number.isFinite(from) && Number.isFinite(to) && to > from) y = from + (to - from) * mark.within - offset
+      }
+      if (Number.isFinite(y)) window.scrollTo({ top: Math.max(0, y), behavior: 'instant' })
+    }
+
     function setPrefs(state) {
       const updated = {}
       for (const [key, pref] of Object.entries(prefs)) {
@@ -307,18 +323,11 @@
     lightbox(root, body, on)
     setPrefs(load(prefKey))
     root.classList.add('is-ready')
-    if (previous?.fraction > 0 && previous.fraction < .99 && !location.hash) {
+    on(document, 'glow:resume-reader', event => resumeAt(event.detail))
+    if (canResume(previous) && !location.hash) {
       resume.hidden = false
       resume.querySelector('span').textContent = Math.max(1, Math.round(previous.fraction * 100)) + '%'
-      on(resume, 'click', () => {
-        resume.hidden = true
-        measure()
-        const i = targets.findIndex(target => target?.id === previous.heading)
-        const end = positions[i + 1] || topOf(body) + body.offsetHeight
-        const y = i < 0 ? start + (finish - start) * previous.fraction :
-          positions[i] + (end - positions[i]) * previous.within - offset
-        window.scrollTo({ top: y, behavior: 'instant' })
-      })
+      on(resume, 'click', () => resumeAt(previous))
     }
     measure()
     const observer = new ResizeObserver(measure)

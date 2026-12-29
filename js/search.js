@@ -2,20 +2,19 @@
   'use strict'
   const pane = document.querySelector('.search-pane')
   if (!pane) return
-  const input = pane.querySelector('input')
-  const form = pane.querySelector('form')
-  const results = pane.querySelector('.results')
-  const element = (tag, text) => {
+  const find = selector => pane.querySelector(selector)
+  const input = find('input'), form = find('form'), results = find('.results')
+  const status = find('.search-status'), recent = find('.search-recent'), more = find('.search-more')
+  const clearVisits = find('[data-clear-visits]'), discover = find('[data-discover]')
+  const tabs = [...pane.querySelectorAll('[data-kind]')]
+  const tabFor = new Map(tabs.map(tab => [tab.dataset.kind, tab]))
+  const element = (tag, text, cls) => {
     const node = document.createElement(tag)
     if (text != null) node.textContent = text
+    if (cls) node.className = cls
     return node
   }
-  const status = element('p')
-  status.className = 'search-status'
-  status.setAttribute('role', 'status')
-  results.before(status)
   results.id = 'search-results'
-  results.removeAttribute('aria-live')
   results.setAttribute('role', 'listbox')
   results.setAttribute('aria-label', '搜索结果')
   input.setAttribute('role', 'combobox')
@@ -23,8 +22,66 @@
   input.setAttribute('aria-autocomplete', 'list')
   input.setAttribute('aria-expanded', 'false')
 
-  // Only the current document holds search text, including back/forward state.
-  let index, fetching, selected, reading
+  // Only keep selected queries and public permalinks. Never store drafts, excerpts or keystrokes.
+  const memory = new Map()
+  function read(key) {
+    if (memory.has(key)) return memory.get(key)
+    try { return JSON.parse(localStorage.getItem(key)) } catch { return null }
+  }
+  function historyList(key, add, max = 6) {
+    const name = 'glow:search:' + key
+    const raw = read(name)
+    const list = Array.isArray(raw) ? raw.filter(s => typeof s === 'string').slice(0, max) : []
+    if (add === undefined) return list
+    const next = add ? [add, ...list.filter(v => v !== add)].slice(0, max) : []
+    try {
+      if (next.length) localStorage.setItem(name, JSON.stringify(next))
+      else localStorage.removeItem(name)
+      memory.delete(name)
+    } catch { memory.set(name, next) }
+    return next
+  }
+  function localPath(value) {
+    if (typeof value !== 'string' || !value.startsWith('/')) return ''
+    try {
+      const url = new URL(value, location.origin)
+      return url.origin === location.origin ? url.pathname + url.search + url.hash : ''
+    } catch { return '' }
+  }
+  const rememberArticle = () => {
+    const post = document.querySelector('#view .glow-post')
+    const url = post && localPath(post.dataset.readerPath || location.pathname)
+    if (url && !url.includes('/edit/')) historyList('visits', url, 12)
+  }
+  document.addEventListener('glow:ready', rememberArticle)
+  document.addEventListener('glow:reader-start', rememberArticle)
+  document.addEventListener('glow:work-visit', e => {
+    const url = localPath(e.detail?.url)
+    if (url.startsWith('/anime/work/?id=')) historyList('visits', url, 12)
+  })
+
+  let pendingResume
+  function progress(row) {
+    if (row.kind !== 'post') return null
+    const mark = read('glow:reader:' + row.path)
+    return Number.isFinite(mark?.fraction) && mark.fraction > 0 && mark.fraction < .99 ? mark : null
+  }
+  function resume(key) {
+    const mark = read('glow:reader:' + key)
+    if (!mark) return
+    pendingResume = () => document.dispatchEvent(new CustomEvent('glow:resume-reader', { detail: mark }))
+    pendingResume()
+  }
+  // An online article can replace its static shell after navigation.
+  document.addEventListener('glow:reader-start', () => queueMicrotask(() => pendingResume?.()))
+  const cancelResume = () => { pendingResume = null }
+  for (const type of ['pointerdown', 'keydown', 'wheel', 'touchstart'])
+    window.addEventListener(type, cancelResume, { passive: true, capture: true })
+  document.addEventListener('glow:leave', cancelResume)
+
+  let selected, reading, scope = 'all', limit = 40, initialOrder
+  let posts, live, loadingPosts, loadingWorlds, worlds = [], lastLoad = 0
+  let rows = [], failedWorlds = false, failedPosts = false
   function select(link) {
     selected?.setAttribute('aria-selected', 'false')
     selected = link
@@ -35,88 +92,251 @@
   }
   function panelState() {
     if (!pane.open) return null
-    return { query: input.value, top: pane.scrollTop, href: selected?.href }
+    return { query: input.value, scope, limit, order: initialOrder, top: pane.scrollTop, href: selected?.href }
   }
-  function snippet(node, text, word) {
-    const at = word ? text.toLowerCase().indexOf(word) : -1
-    if (at < 0) node.textContent = text
-    else node.append(text.slice(0, at), element('mark', text.slice(at, at + word.length)), text.slice(at + word.length))
+
+  // Overlay the current public catalog, retaining the static covers and anchors
+  // for unchanged posts. Missing posts in a live catalog have been unpublished.
+  function rebuild(saved = panelState()) {
+    const base = new Map(posts?.map(p => [localPath(p.url), p]))
+    const records = []
+    for (const p of live || posts || []) {
+      const old = base.get(localPath(p.url))
+      const image = p.image || old?.image
+      const study = p.study === undefined ? old?.study : p.study
+      const tags = [...(p.tags || []), ...(p.categories || [])]
+      if (p.title.includes('计算机网络')) tags.push('计网')
+      records.push({ ...p, image, tags, kind: 'post', book: Array.isArray(study),
+        subtitle: [p.date, ...(p.tags || [])].filter(Boolean).join(' · ') })
+      for (const group of study || []) {
+        for (const chapter of [group, ...(group.sections || [])]) {
+          records.push({ kind: 'study', title: chapter.label, url: p.url + '#' + encodeURIComponent(chapter.id),
+            subtitle: [chapter !== group && group.label, p.title].filter(Boolean).join(' · '), tags: [] })
+        }
+      }
+    }
+    rows = [...records, ...worlds].map(row => ({
+      ...row, path: localPath(row.url),
+      text: [row.title, ...(row.tags || []), row.kind !== 'study' && row.subtitle, row.content]
+        .filter(Boolean).join(' ').toLowerCase()
+    })).filter(row => row.path && tabFor.has(row.kind))
+    render(saved)
+  }
+  function updateStudies() {
+    for (const post of live || []) {
+      if (!post.loadStudy || post.loading) continue
+      post.loading = true
+      post.loadStudy().then(sections => {
+        if (sections) { post.study = sections; rebuild() }
+      }).catch(() => { post.study = []; post.loading = false; rebuild() })
+    }
+  }
+  document.addEventListener('glow:search-index', e => {
+    live = e.detail.map(p => ({ ...p }))
+    if (pane.open) { updateStudies(); rebuild() }
+  })
+  function load() {
+    if (!posts && !loadingPosts) {
+      failedPosts = false
+      loadingPosts = fetch('/search.json').then(r => {
+        if (!r.ok) throw Error('Search index unavailable')
+        return r.json()
+      }).then(list => { posts = list; rebuild() })
+        .catch(() => { failedPosts = true })
+        .finally(() => { loadingPosts = null; render(panelState()) })
+    }
+    if (window.GlowSearchWorlds && !loadingWorlds && Date.now() - lastLoad > 60000) {
+      failedWorlds = false
+      loadingWorlds = window.GlowSearchWorlds.load(items => {
+        worlds = items
+        rebuild()
+      }).then(() => { lastLoad = Date.now() })
+        .catch(() => { failedWorlds = true })
+        .finally(() => { loadingWorlds = null; render(panelState()) })
+    }
+    updateStudies()
+  }
+  function snippet(node, text, terms) {
+    if (!terms.length) { node.textContent = text; return }
+    const lower = text.toLowerCase()
+    let start = 0
+    while (start < text.length) {
+      let at = -1, size = 0
+      for (const word of terms) {
+        const i = lower.indexOf(word, start)
+        if (i >= 0 && (at < 0 || i < at)) { at = i; size = word.length }
+      }
+      if (at < 0) break
+      node.append(text.slice(start, at), element('mark', text.slice(at, at + size)))
+      start = at + size
+    }
+    node.append(text.slice(start))
+  }
+  function linkFor(row, query, terms, i) {
+    const link = element('a')
+    link.href = row.path
+    link.id = 'search-option-' + i
+    link.dataset.result = row.kind
+    link.setAttribute('role', 'option')
+    link.setAttribute('aria-selected', 'false')
+    const tab = tabFor.get(row.kind)
+    const icon = element('span', null, 'find-art')
+    icon.append(tab.querySelector('svg').cloneNode(true))
+    if (row.image && (/^https:\/\//.test(row.image) || localPath(row.image))) {
+      const img = element('img')
+      img.alt = ''
+      img.loading = 'lazy'
+      img.decoding = 'async'
+      img.referrerPolicy = 'no-referrer'
+      img.onerror = () => img.remove()
+      img.src = row.image
+      icon.append(img)
+    }
+    const copy = element('div', null, 'find-copy')
+    const name = element('strong')
+    snippet(name, row.title, terms)
+    copy.append(name)
+    const detail = element('p')
+    const body = row.content || '', lower = body.toLowerCase()
+    const hit = terms.find(word => lower.includes(word))
+    const at = hit ? lower.indexOf(hit) : -1
+    const mark = !query && progress(row)
+    if (mark) {
+      link.dataset.searchResume = row.path
+      detail.append(element('b', '继续阅读 · ' + Math.max(1, Math.round(mark.fraction * 100)) + '%'))
+    } else if (row.subtitle) {
+      snippet(detail, row.subtitle, terms)
+    }
+    if (at >= 0) {
+      if (row.kind === 'post') link.dataset.searchQuery = lower.includes(query.toLowerCase()) ? query : hit
+      const excerpt = element('p', null, 'find-match')
+      const end = at + hit.length + 48
+      snippet(excerpt, (at > 18 ? '…' : '') + body.slice(Math.max(0, at - 18), end) + (end < body.length ? '…' : ''), terms)
+      if (row.kind === 'post' || row.kind === 'work') detail.replaceChildren()
+      if (detail.textContent) copy.append(detail)
+      copy.append(excerpt)
+    } else if (detail.textContent) copy.append(detail)
+    link.append(icon, copy, element('span', tab.textContent.trim(), 'find-type'))
+    return link
+  }
+  function score(row, query) {
+    const title = row.title.toLowerCase()
+    if (title === query) return 0
+    if (title.includes(query)) return 1
+    if (row.kind === 'work' && row.tags.some(s => String(s).toLowerCase() === query)) return 2
+    if (row.subtitle?.toLowerCase().includes(query) && row.kind === 'note') return 3
+    return 4
   }
   function render(saved) {
-    if (!index || !pane.open) return
-    const retainFocus = results.contains(document.activeElement)
-    const query = input.value.trim()
-    const word = query.toLowerCase()
-    const matches = index.filter(row => !word || [row.title, row.tags.join(' '), row.content]
-      .some(text => text.toLowerCase().includes(word)))
-    status.textContent = !word ? '最近文章' : matches.length ? '找到 ' + matches.length + ' 篇文章' : '没有匹配的文章，试试「网络」或「琪露诺」。'
+    if (!pane.open) return
+    const focus = results.contains(document.activeElement)
+    const query = input.value.trim(), lower = query.toLowerCase()
+    const terms = lower ? [...new Set(lower.split(/\s+/))] : []
+    const home = !query && scope === 'all'
+    const words = home ? historyList('terms') : []
+    recent.hidden = !words.length
+    if (words.length) find('.search-words').replaceChildren(...words.map(word => {
+      const button = element('button', word)
+      button.type = 'button'
+      button.onclick = () => { input.value = word; input.focus(); refresh() }
+      return button
+    }))
+    for (const tab of tabs) tab.setAttribute('aria-pressed', String(scope === tab.dataset.kind))
+    let matches, label
+    clearVisits.hidden = true
+    discover.hidden = !home || !rows.some(r => r.kind === 'post' || r.kind === 'work')
+    if (home) {
+      const byPath = new Map(rows.map(r => [r.path, r]))
+      const visits = initialOrder.map(url => byPath.get(url)).filter(Boolean).slice(0, 6)
+      clearVisits.hidden = !initialOrder.length
+      const unfinished = rows.filter(row => progress(row))
+      const latest = rows.filter(r => r.kind === 'post').slice(0, 5)
+      matches = [...new Set([...unfinished, ...visits])].slice(0, 8)
+      if (!matches.length) matches = latest
+      if (!matches.length) matches = rows.filter(r => r.kind === 'work').slice(0, 5)
+      label = visits.length ? '最近浏览' : unfinished.length ? '继续阅读' : latest.length ? '最近文章' : '作品'
+    } else {
+      matches = rows.filter(row => (scope === 'all' || row.kind === scope || scope === 'study' && row.book)
+        && terms.every(word => row.text.includes(word)))
+      if (query) matches.sort((a, b) => score(a, lower) - score(b, lower))
+      label = matches.length ? '找到 ' + matches.length + ' 项' : '没有匹配的内容'
+    }
+    const loading = loadingPosts || loadingWorlds
+    if (!matches.length && loading) label = '正在查找…'
+    else if (!matches.length && home) label = '暂时没有可显示的内容'
+    if (failedPosts && !live) label += ' · 文章暂不可用'
+    if (failedWorlds) label += ' · 作品暂不可用'
+    status.textContent = label
+    const links = matches.slice(0, limit).map((row, i) => linkFor(row, query, terms, i))
     select(null)
-    const items = matches.slice(0, 60).map((row, i) => {
-      const link = element('a')
-      link.href = row.url
-      link.id = 'search-option-' + i
-      link.setAttribute('role', 'option')
-      link.setAttribute('aria-selected', 'false')
-      const name = element('strong')
-      const detail = element('p')
-      snippet(name, row.title, word)
-      const at = word ? row.content.toLowerCase().indexOf(word) : -1
-      if (at >= 0) {
-        link.dataset.searchQuery = query
-        const end = at + word.length + 52
-        snippet(detail, (at > 26 ? '…' : '') + row.content.slice(Math.max(0, at - 26), end) +
-          (end < row.content.length ? '…' : ''), word)
-      } else snippet(detail, [row.date, ...row.tags].join('　·　'), word)
-      link.append(name, detail)
-      return link
-    })
-    results.replaceChildren(...items)
-    if (saved?.href) select(items.find(link => link.href === saved.href))
+    results.replaceChildren(...links)
+    more.hidden = matches.length <= limit
+    if (!matches.length && !loading) {
+      const empty = element('p', query ? '试试其他关键词，或切换搜索范围。' : '请稍后再试。', 'find-empty')
+      results.append(empty)
+    }
+    if (saved?.href) select(links.find(link => link.href === saved.href))
     pane.scrollTop = saved?.top || 0
-    if (retainFocus) (selected || form.querySelector('button')).focus({ preventScroll: true })
+    if (focus) (selected || form.querySelector('button')).focus({ preventScroll: true })
   }
-  async function open(saved) {
+  function refresh() {
+    limit = 40
+    render()
+  }
+  function open(saved) {
     document.dispatchEvent(new Event('glow:search-open'))
+    initialOrder = saved?.order || historyList('visits', undefined, 12)
+    scope = saved?.scope || 'all'
+    limit = saved?.limit || 40
     if (saved) input.value = saved.query
-    // Returning to the result list on a phone should not summon the keyboard.
     input.autofocus = !saved
     input.disabled = !!saved
     if (!pane.open) pane.showModal()
     input.disabled = false
     input.setAttribute('aria-expanded', 'true')
     if (!saved) input.select()
-    if (!index) {
-      status.textContent = '正在读取文章…'
-      try {
-        fetching ??= fetch('/search.json').then(r => {
-          if (!r.ok) throw Error('Search index unavailable')
-          return r.json()
-        })
-        const rows = await fetching
-        // An online index may have arrived while the static file was in flight.
-        if (index || !pane.open) return
-        index = rows
-      } catch {
-        fetching = null
-        if (!index) status.textContent = '暂时无法读取文章，关闭后再试。'
-        return
-      }
-    }
-    render(saved)
+    load()
+    rebuild(saved || null)
     if (saved) (selected || form.querySelector('button')).focus({ preventScroll: true })
   }
-  document.addEventListener('glow:search-index', e => {
-    const saved = panelState()
-    index = e.detail
-    render(saved)
-  })
+  function launch() {
+    input.value = ''
+    open()
+  }
   pane.addEventListener('close', () => {
     if (!pane.open) input.setAttribute('aria-expanded', 'false')
   })
-  input.oninput = () => render()
+  input.oninput = refresh
+  for (const tab of tabs) tab.onclick = () => {
+    scope = tab.dataset.kind
+    refresh()
+    tab.scrollIntoView?.({ block: 'nearest', inline: 'nearest' })
+  }
+  find('[data-clear-queries]').onclick = () => { historyList('terms', null); refresh() }
+  clearVisits.onclick = () => { initialOrder = historyList('visits', null); refresh() }
+  more.onclick = () => {
+    const saved = panelState()
+    const next = limit
+    limit += 40
+    render(saved)
+    results.children[next]?.focus()
+  }
+  discover.onclick = () => {
+    const options = rows.filter(r => r.kind === 'post' || r.kind === 'work')
+    const row = options[Math.floor(Math.random() * options.length)]
+    if (!row) return
+    results.querySelector('[data-discovery]')?.remove()
+    const link = linkFor(row, '', [], results.childElementCount)
+    // Let the site router handle discovery and its Back action like any result.
+    link.dataset.discovery = ''
+    link.hidden = true
+    results.append(link)
+    link.click()
+    select(null)
+  }
   function chooseResult(e) {
     e.preventDefault()
-    const link = selected || results.firstElementChild
+    const link = selected || results.querySelector('a')
     link?.click()
   }
   form.onsubmit = chooseResult
@@ -124,7 +344,7 @@
     if (e.isComposing || e.keyCode === 229 || e.ctrlKey || e.altKey || e.metaKey || e.shiftKey) return
     if (e.key === 'Enter' && e.target === input) return chooseResult(e)
     if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return
-    if (!results.childElementCount) return
+    if (!results.querySelector('a')) return
     e.preventDefault()
     const down = e.key === 'ArrowDown'
     const link = down ? selected?.nextElementSibling || results.firstElementChild
@@ -136,20 +356,25 @@
   results.addEventListener('focusin', e => select(e.target.closest('a')))
   results.addEventListener('click', e => {
     const link = e.target.closest('a')
-    // Navigation snapshots the open dialog before replacing the view.
-    if (link) select(link)
+    if (!link) return
+    select(link)
+    if (input.value.trim()) historyList('terms', input.value.trim().slice(0, 100))
   })
   form.querySelector('button').onclick = () => pane.close()
-  pane.onclick = e => { if (e.target === pane) pane.close() }
+  pane.onclick = e => {
+    if (e.target !== pane) return
+    const r = pane.getBoundingClientRect()
+    if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) pane.close()
+  }
   document.addEventListener('click', e => {
-    if (e.target.closest('[data-search-open]')) open()
+    if (e.target.closest('[data-search-open]')) launch()
   })
   document.addEventListener('keydown', e => {
-    if (e.defaultPrevented || e.isComposing || e.metaKey || e.ctrlKey || e.altKey ||
+    if (e.defaultPrevented || e.isComposing || e.altKey ||
       e.target.closest('input,textarea,select,[contenteditable]') || document.querySelector('dialog[open]')) return
-    if (e.key === '/') {
+    if (e.key === '/' && !e.metaKey && !e.ctrlKey || (e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
       e.preventDefault()
-      open()
+      launch()
     } else if (e.key === 'Escape' && reading && !e.target.closest('.mast')) {
       e.preventDefault()
       clearHits()
@@ -269,7 +494,9 @@
       if (state?.panel) open(state.panel)
     },
     locate,
+    resume,
     close() {
+      cancelResume()
       if (pane.open) pane.close()
       clearHits()
     }

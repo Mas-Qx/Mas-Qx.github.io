@@ -1,6 +1,6 @@
 import './content-schema.js?v=4'
 import {renderPanel} from './collection-panels.js?v=1'
-import {isAvalon,mountBook} from './avalon-book.js?v=7'
+import {isAvalon,mountBook} from './avalon-book.js?v=8'
 
 const raw='https://raw.githubusercontent.com/Mas-Qx/Mas-Qx.github.io/profile/uploads/'
 const views={work:'作品详情',cast:'角色墙',time:'时间轴',note:'手记',person:'角色手记',gallery:'相册'}
@@ -28,7 +28,7 @@ function link(text,url,external){
 
 // The same view is used by the public site and the editor. In preview
 // the only image substitution is the editor's own staged blob URL.
-function collection(host,row,{preview,others=[],review,openBook}={}){
+function collection(host,row,{preview,others=[],review,openBook,onVisit}={}){
   const template=document.getElementById('collection-template')
   const assets=new Set(template.dataset.assets.split(','))
   const state={slide:0,skin:0,reverse:false}
@@ -205,6 +205,9 @@ function collection(host,row,{preview,others=[],review,openBook}={}){
       host.prepend(back)
     }
     if(!preview)document.title=(view==='work'?'':views[view]+' · ')+row.title+' · Firefly'
+    if(view==='work')onVisit?.('')
+    if(view==='person'&&char.length)onVisit?.('#person/'+(char[index]?index+1:1))
+    if(view==='note'&&detail.notes?.length)onVisit?.('#note/'+(detail.notes[index]?index+1:1))
     if(same&&view==='time'&&host.isConnected){
       const photo=one(root,'.ff-snapshot')
       const box=photo?.getBoundingClientRect()
@@ -296,6 +299,13 @@ export function mountPreview(panel,row,preview,options={}){
 // Book pages and the original detail share the same work URL. Keep all
 // old anchors addressable and let browser back restore the previous view.
 function reader(host,row,options){
+  // Public visits only. Store a stable URL, never the contents of a hand-written page.
+  options.onVisit=hash=>{
+    if(!host.isConnected)return
+    if(hasBook(row)&&hash.startsWith('#person/'))hash='#character/'+hash.slice(8)+'/1'
+    const url=urlFor(row.id)+hash
+    document.dispatchEvent(new window.CustomEvent('glow:work-visit',{detail:{url}}))
+  }
   if(!hasBook(row))return collection(host,row,options)
   const path=location.pathname+location.search
   let mode,update
@@ -324,7 +334,7 @@ function reader(host,row,options){
       host.classList.remove('ff-avalon','ff-preview','ff-island')
       // A cached page may predate the chapter template. Keep the work accessible.
       try{
-        update=mountBook(host,row,{classic:()=>move('#classic')})
+        update=mountBook(host,row,{classic:()=>move('#classic'),onVisit:options.onVisit})
       }catch(error){
         console.warn('章节绘本未能打开，已切换到作品详情。',error)
         update=collection(host,row,{...options,openBook:()=>location.reload()})
@@ -356,8 +366,25 @@ export function mountReader(root,fail=message=>{
   // mounted and the site router is fetching its replacement.
   const alive=()=>!controller.signal.aborted&&root.isConnected&&location.pathname+location.search===path
   const listen=()=>{if(alive())update?.()}
+  const getCatalog=()=>typeof shelf==='function'?shelf():shelf
+  let known=getCatalog()
+  function searchRoute(){
+    if(!alive())return
+    // Same-work results do not remount this reader. A search opened much
+    // later can have a newer published chapter order than the visible one.
+    const items=getCatalog()
+    if(items&&items!==known){
+      const before=seen
+      known=items
+      latest=false
+      show(items,true)
+      if(before!==seen)return
+    }
+    update?.()
+  }
   window.addEventListener('hashchange',listen)
   window.addEventListener('popstate',listen)
+  document.addEventListener('glow:search-route',searchRoute)
   function show(items,remote=false){
     if(!alive()||latest)return
     checked=true
@@ -381,7 +408,7 @@ export function mountReader(root,fail=message=>{
     // The same public data as the shelf travels with the HTML, even through
     // PJAX (which removes scripts). Sync is optional, including its module.
     const catalog=one(root,'template[data-work-catalog]')
-    if(shelf?.some(row=>row.id===id&&hasBook(row)))show(shelf)
+    if(known?.some(row=>row.id===id))show(known)
     if(!seen&&catalog){
       try{
         const items=JSON.parse(catalog.content.textContent)
@@ -411,5 +438,6 @@ export function mountReader(root,fail=message=>{
     controller.abort()
     window.removeEventListener('hashchange',listen)
     window.removeEventListener('popstate',listen)
+    document.removeEventListener('glow:search-route',searchRoute)
   }
 }
