@@ -211,7 +211,7 @@ function timeline(view,posts,query) {
 }
 
 async function articleBody(post) {
-  const {renderMarkdown}=await import('/js/post-markdown.js?v=1')
+  const {renderMarkdown}=await import('/js/post-markdown.js?v=3')
   const body=node('div',null,'reader-body')
   body.id='article-container'
   // renderMarkdown is the same sanitizer-backed renderer used for editing.

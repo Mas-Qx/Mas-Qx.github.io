@@ -92,7 +92,11 @@
 [data-kind=posts] .cm-field [name=body] {font-family:Consolas,'Microsoft YaHei',monospace;line-height:1.8;tab-size:2}
 .cm-article {overflow-wrap:anywhere}
 .cm-article small {display:block;color:var(--muted);margin:7px 0 20px}
-.cm-article .reader-body {--reader-size:16px;--reader-line:1.85}
+.cm-article .reader-body {
+  --read-size:16px;--read-leading:1.85;--read-gutter:0px;--read-offset:96px;
+  --read-link:var(--accent);--read-paper:var(--card);--read-tint:var(--chip);
+  min-width:0;max-width:100%;
+}
 .cm-image-tools {display:flex;flex-wrap:wrap;align-items:stretch;gap:8px;min-width:0}
 .cm-image-tools select {flex:1 1 120px;min-width:0;max-width:100%;font-size:14px;padding:8px 11px}
 .cm-picker {display:flex;max-width:100%;min-width:0}

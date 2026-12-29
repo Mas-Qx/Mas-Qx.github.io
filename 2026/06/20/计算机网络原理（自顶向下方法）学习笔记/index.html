@@ -22,11 +22,11 @@
 })()
 </script>
 <link rel="preload" href="/media/outfit.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/css/glow.css?v=book-1"><link rel="stylesheet" href="/css/reader.css?v=book-1"><link rel="stylesheet" href="/css/music.css?v=book-1"><link rel="stylesheet" href="/css/worlds.css?v=book-1"><link rel="stylesheet" href="/css/atmosphere.css?v=book-1"><link rel="stylesheet" href="/css/collection-sync.css?v=book-1"><link rel="stylesheet" href="/css/online-posts.css?v=book-1"><link rel="stylesheet" href="/css/collection.css?v=book-1"><link rel="stylesheet" href="/css/collection-panels.css?v=book-1"><link rel="stylesheet" href="/css/collection-live.css?v=book-1"><link rel="stylesheet" href="/css/avalon-book.css?v=book-1"><link rel="stylesheet" href="/css/avalon-live.css?v=book-1">
+<link rel="stylesheet" href="/css/glow.css?v=book-1"><link rel="stylesheet" href="/css/reader.css?v=note-1"><link rel="stylesheet" href="/css/music.css?v=book-1"><link rel="stylesheet" href="/css/worlds.css?v=book-1"><link rel="stylesheet" href="/css/atmosphere.css?v=book-1"><link rel="stylesheet" href="/css/collection-sync.css?v=book-1"><link rel="stylesheet" href="/css/online-posts.css?v=book-1"><link rel="stylesheet" href="/css/collection.css?v=book-1"><link rel="stylesheet" href="/css/collection-panels.css?v=book-1"><link rel="stylesheet" href="/css/collection-live.css?v=book-1"><link rel="stylesheet" href="/css/avalon-book.css?v=book-1"><link rel="stylesheet" href="/css/avalon-live.css?v=book-1">
 <link rel="stylesheet" href="/css/navigation.css?v=1">
 <link rel="stylesheet" href="/css/search.css?v=1">
 <script defer src="/js/glow.js?v=nav-1"></script><script defer src="/js/search.js?v=nav-1"></script><script defer src="/js/reader.js?v=book-1"></script><script defer src="/js/music.js?v=book-1"></script><script defer src="/js/worlds.js?v=nav-1"></script>
-<script type="module" src="/js/online-posts.js?v=7"></script>
+<script type="module" src="/js/online-posts.js?v=8"></script>
 <meta name="generator" content="Hexo 7.3.0"></head>
 <body class="">
 <a href="#view" class="skip">跳到正文</a>
@@ -1652,7 +1652,7 @@ Sender:      只重传 [3]         ← 只补3！
 </tbody></table>
 <p><strong>区分方法：看第一个字节</strong></p>
 <blockquote>
-<p>A类：0<del>127，B类：128</del>191，C类：192<del>223，D类：224</del>239</p>
+<p>A类：0~127，B类：128~191，C类：192~223，D类：224~239</p>
 </blockquote>
 <p><strong>特殊地址：</strong></p>
 <ul>
@@ -1875,7 +1875,7 @@ Sender:      只重传 [3]         ← 只补3！
 </blockquote>
 <p><strong>工作原理：</strong></p>
 <ul>
-<li>每个移动设备有一个**归属地址（Home Address）**固定不变</li>
+<li>每个移动设备有一个 <strong>归属地址（Home Address）</strong> 固定不变</li>
 <li>到外地网络时，获取一个<strong>转交地址（Care-of Address）</strong></li>
 <li><strong>归属代理（Home Agent）</strong> 把发往归属地址的数据<strong>隧道转发</strong>到转交地址</li>
 </ul>
@@ -2074,29 +2074,26 @@ Sender:      只重传 [3]         ← 只补3！
 </ul>
 </blockquote>
 <hr>
-<h3 id="UDP协议（掌握）"><a href="#UDP协议（掌握）" class="headerlink" title="UDP协议（掌握）"></a>UDP协议（掌握）</h3><h4 id="UDP数据包结构"><a href="#UDP数据包结构" class="headerlink" title="UDP数据包结构"></a>UDP数据包结构</h4><div style="max-width: 600px; margin: 1.5rem auto;">
-  <div style="display: flex; justify-content: space-between; font-family: monospace; font-size: 0.9em; color: #888; padding: 0 4px 4px 4px;">
+<h3 id="UDP协议（掌握）"><a href="#UDP协议（掌握）" class="headerlink" title="UDP协议（掌握）"></a>UDP协议（掌握）</h3><h4 id="UDP数据包结构"><a href="#UDP数据包结构" class="headerlink" title="UDP数据包结构"></a>UDP数据包结构</h4><div class="net-packet net-udp"><div class="net-ruler">
     <span>0</span>
-    <span style="margin-left: auto; padding-right: 15px;">15</span>
+    <span>15</span>
     <span>16</span>
-    <span style="margin-left: auto;">31</span>
-  </div>
-  <table style="width: 100%; border-collapse: collapse; text-align: center; margin: 0; background-color: transparent;">
+    <span>31</span>
+  </div><table>
     <tbody>
       <tr>
-        <td style="border: 1px solid #ccc; width: 50%; padding: 12px;">源端口 (16)</td>
-        <td style="border: 1px solid #ccc; width: 50%; padding: 12px;">目的端口 (16)</td>
+        <td>源端口 (16)</td>
+        <td>目的端口 (16)</td>
       </tr>
       <tr>
-        <td style="border: 1px solid #ccc; padding: 12px;">长度 (16)</td>
-        <td style="border: 1px solid #ccc; padding: 12px;">校验和 (16)</td>
+        <td>长度 (16)</td>
+        <td>校验和 (16)</td>
       </tr>
       <tr>
-        <td colspan="2" style="border: 1px solid #ccc; padding: 12px;">数据 (Payload)</td>
+        <td colspan="2">数据 (Payload)</td>
       </tr>
     </tbody>
-  </table>
-</div>
+  </table></div>
 
 <table>
 <thead>
@@ -2136,7 +2133,48 @@ Sender:      只重传 [3]         ← 只补3！
 <li><strong>常见应用</strong>：DNS（53）、DHCP（67&#x2F;68）、视频流、VoIP</li>
 </ul>
 <hr>
-<h3 id="TCP协议（熟练掌握）"><a href="#TCP协议（熟练掌握）" class="headerlink" title="TCP协议（熟练掌握）"></a>TCP协议（熟练掌握）</h3><h4 id="TCP报文段结构"><a href="#TCP报文段结构" class="headerlink" title="TCP报文段结构"></a>TCP报文段结构</h4><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br></pre></td><td class="code"><pre><span class="line"> 0              15 16             31</span><br><span class="line">┌────────────────┬──────────────────┐</span><br><span class="line">│  源端口（16）   │  目的端口（16）   │</span><br><span class="line">├────────────────┴──────────────────┤</span><br><span class="line">│         序列号（32）               │</span><br><span class="line">├───────────────────────────────────┤</span><br><span class="line">│         确认号（32）               │</span><br><span class="line">├────────┬────┬──────┬──────────────┤</span><br><span class="line">│ 数据偏移│保留│ 标志 │  窗口大小     │</span><br><span class="line">├────────┴────┴──────┴──────────────┤</span><br><span class="line">│        校验和（16） |  紧急指针     │</span><br><span class="line">├───────────────────────────────────┤</span><br><span class="line">│          选项（可选）               │</span><br><span class="line">├───────────────────────────────────┤</span><br><span class="line">│          数据（Payload）            │</span><br><span class="line">└───────────────────────────────────┘</span><br></pre></td></tr></table></figure>
+<h3 id="TCP协议（熟练掌握）"><a href="#TCP协议（熟练掌握）" class="headerlink" title="TCP协议（熟练掌握）"></a>TCP协议（熟练掌握）</h3><h4 id="TCP报文段结构"><a href="#TCP报文段结构" class="headerlink" title="TCP报文段结构"></a>TCP报文段结构</h4><div class="net-packet net-tcp"><div class="net-ruler">
+    <span>0</span>
+    <span>4</span>
+    <span>10</span>
+    <span>16</span>
+    <span>31</span>
+  </div><table><colgroup><col><col><col><col span="4"></colgroup>
+    <tbody>
+      <tr>
+        <td colspan="3">源端口 (16)</td>
+        <td colspan="4">目的端口 (16)</td>
+      </tr>
+      <tr>
+        <td colspan="7">序列号 (32)</td>
+      </tr>
+      <tr>
+        <td colspan="7">确认号 (32)</td>
+      </tr>
+      <tr>
+        <td>数据偏移</td>
+        <td>保留</td>
+        <td>标志</td>
+        <td colspan="4">窗口大小 (16)</td>
+      </tr>
+      <tr>
+        <td colspan="3">校验和 (16)</td>
+        <td colspan="4">紧急指针 (16)</td>
+      </tr>
+      <tr>
+        <td colspan="7">选项 (可选)</td>
+      </tr>
+      <tr>
+        <td colspan="7">数据 (Payload)</td>
+      </tr>
+    </tbody>
+  </table></div>
+
+<details><summary>查看纯文本报头</summary>
+
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br></pre></td><td class="code"><pre><span class="line"> 0              15 16             31</span><br><span class="line">┌────────────────┬──────────────────┐</span><br><span class="line">│  源端口（16）   │  目的端口（16）   │</span><br><span class="line">├────────────────┴──────────────────┤</span><br><span class="line">│         序列号（32）               │</span><br><span class="line">├───────────────────────────────────┤</span><br><span class="line">│         确认号（32）               │</span><br><span class="line">├────────┬────┬──────┬──────────────┤</span><br><span class="line">│ 数据偏移│保留│ 标志 │  窗口大小     │</span><br><span class="line">├────────┴────┴──────┴──────────────┤</span><br><span class="line">│        校验和（16） |  紧急指针     │</span><br><span class="line">├───────────────────────────────────┤</span><br><span class="line">│          选项（可选）               │</span><br><span class="line">├───────────────────────────────────┤</span><br><span class="line">│          数据（Payload）            │</span><br><span class="line">└───────────────────────────────────┘</span><br></pre></td></tr></table></figure>
+
+</details>
 
 <p><strong>标志位（Flags）：</strong></p>
 <ul>
@@ -2177,47 +2215,7 @@ Sender:      只重传 [3]         ← 只补3！
 </tr>
 </tbody></table>
 <hr>
-<h4 id="TCP三次握手（连接建立）"><a href="#TCP三次握手（连接建立）" class="headerlink" title="TCP三次握手（连接建立）"></a>TCP三次握手（连接建立）</h4><div style="max-width: 700px; margin: 1.5rem auto;">
-  <div style="display: flex; justify-content: space-between; font-family: monospace; font-size: 0.85em; color: #888; padding: 0 4px 4px 4px;">
-    <span>0</span>
-    <span style="margin-left: 10%;">4</span>
-    <span style="margin-left: 15%;">10</span>
-    <span style="margin-left: 18%;">16</span>
-    <span style="margin-left: auto;">31</span>
-  </div>
-  <table style="width: 100%; border-collapse: collapse; text-align: center; margin: 0; background-color: transparent;">
-    <tbody>
-      <tr>
-        <td colspan="3" style="border: 1px solid #ccc; width: 50%; padding: 12px;">源端口 (16)</td>
-        <td colspan="4" style="border: 1px solid #ccc; width: 50%; padding: 12px;">目的端口 (16)</td>
-      </tr>
-      <tr>
-        <td colspan="7" style="border: 1px solid #ccc; padding: 12px;">序列号 (32)</td>
-      </tr>
-      <tr>
-        <td colspan="7" style="border: 1px solid #ccc; padding: 12px;">确认号 (32)</td>
-      </tr>
-      <tr>
-        <td style="border: 1px solid #ccc; width: 12.5%; padding: 12px; font-size: 0.9em;">数据偏移</td>
-        <td style="border: 1px solid #ccc; width: 18.75%; padding: 12px; font-size: 0.9em;">保留</td>
-        <td style="border: 1px solid #ccc; width: 18.75%; padding: 12px; font-size: 0.9em;">标志</td>
-        <td colspan="4" style="border: 1px solid #ccc; width: 50%; padding: 12px;">窗口大小 (16)</td>
-      </tr>
-      <tr>
-        <td colspan="3" style="border: 1px solid #ccc; padding: 12px;">校验和 (16)</td>
-        <td colspan="4" style="border: 1px solid #ccc; padding: 12px;">紧急指针 (16)</td>
-      </tr>
-      <tr>
-        <td colspan="7" style="border: 1px solid #ccc; padding: 12px;">选项 (可选)</td>
-      </tr>
-      <tr>
-        <td colspan="7" style="border: 1px solid #ccc; padding: 12px;">数据 (Payload)</td>
-      </tr>
-    </tbody>
-  </table>
-</div>
-
-<blockquote>
+<h4 id="TCP三次握手（连接建立）"><a href="#TCP三次握手（连接建立）" class="headerlink" title="TCP三次握手（连接建立）"></a>TCP三次握手（连接建立）</h4><blockquote>
 <p><strong>为什么要三次握手？</strong></p>
 <ul>
 <li>防止已失效的连接请求突然又传到服务器，导致错误建立连接</li>
@@ -2484,7 +2482,7 @@ Sender:      只重传 [3]         ← 只补3！
 <li><strong>被动模式（Passive）</strong>：服务器等待客户端连接数据端口（解决防火墙问题）</li>
 </ul>
 <hr>
-<h3 id="电子邮件（了解）"><a href="#电子邮件（了解）" class="headerlink" title="电子邮件（了解）"></a>电子邮件（了解）</h3><h4 id="电子邮件系统的组成结构"><a href="#电子邮件系统的组成结构" class="headerlink" title="电子邮件系统的组成结构"></a>电子邮件系统的组成结构</h4><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">发送方 ───→ SMTP ───→ 发送方邮件服务器 ───→ SMTP ───→ 接收方邮件服务器</span><br><span class="line">                                                                                                                                                                         ↓</span><br><span class="line">                                                                                                                                                               POP3/IMAP</span><br><span class="line">                                                                                                                                                                           ↓</span><br><span class="line">                                                                                                                                                                      接收方</span><br></pre></td></tr></table></figure>
+<h3 id="电子邮件（了解）"><a href="#电子邮件（了解）" class="headerlink" title="电子邮件（了解）"></a>电子邮件（了解）</h3><h4 id="电子邮件系统的组成结构"><a href="#电子邮件系统的组成结构" class="headerlink" title="电子邮件系统的组成结构"></a>电子邮件系统的组成结构</h4><div class="net-mail"><span>发送方</span><span>SMTP</span><span>发送方邮件服务器</span><span>SMTP</span><span>接收方邮件服务器</span><span>POP3/IMAP</span><span>接收方</span></div>
 
 <table>
 <thead>

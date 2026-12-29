@@ -775,7 +775,7 @@ async function peek(){
       if(x.meta.cover)panel.append(picture(x,selected,'cm-art cm-preview-cover'))
       panel.append(make('h2','',x.meta.title),make('small','',label(x)))
       const body=make('div','reader-body')
-      const {renderMarkdown}=await import('./post-markdown.js?v=2')
+      const {renderMarkdown}=await import('./post-markdown.js?v=3')
       body.innerHTML=await renderMarkdown(x.body,media.preview)
       panel.append(body)
     }else if(kind==='anime'){
