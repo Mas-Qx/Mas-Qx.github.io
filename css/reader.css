@@ -198,6 +198,83 @@ html[data-theme="dark"] .glow-post {
 .reader-body table:not(.highlight table) th { color: var(--read-link); font-weight: 650; background: var(--read-tint); }
 .reader-body table:not(.highlight table) tr:nth-child(even) { background: color-mix(in srgb, var(--read-tint) 46%, transparent); }
 .reader-body table[style] :is(td,th) { border-color: color-mix(in srgb, var(--muted) 42%, transparent) !important; }
+/* A 32-bit header uses a fixed grid. The bit labels travel with the table. */
+.reader-body .net-packet {
+  --net-min:22em;
+  max-width:39em;
+  margin:1.65em auto;
+  overflow-x:auto;
+  overscroll-behavior-inline:contain;
+  scrollbar-width:thin;
+  padding-block-end:.35em;
+}
+.reader-body .net-tcp { --net-min:34em; }
+.reader-body .net-ruler {
+  display:grid;
+  grid-template-columns:repeat(32,minmax(0,1fr));
+  grid-template-rows:1.5em;
+  min-width:var(--net-min);
+  font-variant-numeric:tabular-nums;
+  color:var(--read-link);
+}
+.reader-body .net-ruler span { grid-row:1; font-size:.79em; white-space:nowrap; }
+.reader-body .net-ruler span:first-child { grid-column:1; }
+.reader-body .net-ruler span:last-child { grid-column:32; justify-self:end; }
+.reader-body .net-udp .net-ruler span:nth-child(2) { grid-column:16; justify-self:end; padding-right:.25em; }
+.reader-body .net-udp .net-ruler span:nth-child(3) { grid-column:17; padding-left:.25em; }
+.reader-body .net-tcp .net-ruler span:nth-child(2) { grid-column:5; }
+.reader-body .net-tcp .net-ruler span:nth-child(3) { grid-column:11; }
+.reader-body .net-tcp .net-ruler span:nth-child(4) { grid-column:17; }
+.reader-body .net-packet table:not(.highlight table) {
+  display:table;
+  table-layout:fixed;
+  width:100%;
+  min-width:var(--net-min);
+  margin:0;
+  font-size:1em;
+  text-align:center;
+}
+.reader-body .net-tcp col { width:12.5%; }
+.reader-body .net-tcp col:is(:nth-child(2),:nth-child(3)) { width:18.75%; }
+.reader-body .net-packet table:not(.highlight table) td {
+  min-width:0;
+  padding:.72em .22em;
+  font-size:.88em;
+  line-height:1.55;
+  border-color:color-mix(in srgb,var(--read-link) 36%,var(--read-paper));
+}
+.reader-body .net-packet tr:first-child { color:var(--read-link); background:var(--read-tint); font-weight:600; }
+.reader-body .net-packet tr:last-child { color:var(--muted); }
+.reader-body .net-mail {
+  display:flex;
+  flex-flow:column;
+  align-items:center;
+  margin:1.4em auto;
+  text-align:center;
+  font-size:.92em;
+}
+.reader-body .net-mail span:nth-child(odd) {
+  padding:.42em 1.2em;
+  background:var(--read-tint);
+  border:1px solid var(--line);
+  border-radius:.6em;
+  min-width:min(14em,100%);
+}
+.reader-body .net-mail span:nth-child(even) { padding:.5em; color:var(--read-link); font-weight:600; }
+.reader-body .net-mail span:nth-child(even)::before { content:"↓"; margin-right:.55em; }
+.reader-body:has(.net-packet) :is(pre,.highlight,.reader-code) {
+  max-width:100%;
+  text-align:left;
+  direction:ltr;
+  letter-spacing:normal;
+  font-variant-ligatures:none;
+}
+.reader-body:has(.net-packet) table:not(.highlight table,.net-packet table) :is(td,th) {
+  min-width:7em;
+  overflow-wrap:break-word;
+  line-height:1.65;
+}
+.reader-body:has(.net-packet) table:not(.highlight table,.net-packet table) td:has(math) { min-width:11em; }
 .reader-body math { font-size: 1.08em; }
 .reader-body .katex:has(math[display="block"]) { display: block; padding: .66em 0; overflow: auto hidden; }
 .reader-body .katex math[display="block"] { margin-inline: auto; width: max-content; }

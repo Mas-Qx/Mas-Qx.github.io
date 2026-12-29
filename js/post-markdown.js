@@ -1,5 +1,6 @@
 import {Marked} from './vendor/marked.js'
 import sanitize from './vendor/purify.js'
+import {isNetworkNote,formatNetworkNote} from './network-note.js?v=1'
 const engine=new Marked({gfm:true})
 let math
 engine.use({extensions:[{
@@ -22,15 +23,17 @@ engine.use({extensions:[{
 }]})
 export async function renderMarkdown(body,previewImage) {
   if(body.includes('$')&&!math)math=(await import('./vendor/katex.js')).default
-  const out=sanitize.sanitize(engine.parse(body),{
+  const out=sanitize.sanitize(engine.parse(formatNetworkNote(body),{breaks:isNetworkNote(body)}),{
     USE_PROFILES:{html:true,mathMl:true},RETURN_DOM_FRAGMENT:true,
-    FORBID_TAGS:['style','form','input','select','option','textarea','audio','video','source','template','dialog','iframe','object','embed','annotation-xml','base','link','meta'],
+    // Dropping only the MathML annotation tag leaks its TeX into the visible formula.
+    ADD_FORBID_CONTENTS:['annotation','annotation-xml'],
+    FORBID_TAGS:['style','form','input','select','option','textarea','audio','video','source','template','dialog','iframe','object','embed','annotation','annotation-xml','base','link','meta'],
     FORBID_ATTR:['style','id','name','form','formaction','srcset','autofocus','contenteditable','tabindex','popover','accesskey'],
     ALLOW_DATA_ATTR:false,ADD_ATTR:['data-play-track']
   })
   for(const el of out.querySelectorAll('*')){
     if(el.hasAttribute('class')){
-      const safe=Array.from(el.classList).filter(c=>/^(?:note|primary|info|success|danger|warning|language-[\w-]+|katex(?:-mathml|-display)?)$/.test(c))
+      const safe=Array.from(el.classList).filter(c=>/^(?:note|primary|info|success|danger|warning|language-[\w-]+|net-(?:packet|udp|tcp|ruler|mail)|katex(?:-mathml|-display)?)$/.test(c))
       if(safe.length)el.className=safe.join(' ')
       else el.removeAttribute('class')
     }
