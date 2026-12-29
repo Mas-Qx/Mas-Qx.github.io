@@ -1,6 +1,6 @@
 import './content-schema.js?v=4'
 import {renderPanel} from './collection-panels.js?v=1'
-import {isAvalon,mountBook} from './avalon-book.js?v=5'
+import {isAvalon,mountBook} from './avalon-book.js?v=6'
 
 const raw='https://raw.githubusercontent.com/Mas-Qx/Mas-Qx.github.io/profile/uploads/'
 const views={work:'作品详情',cast:'角色墙',time:'时间轴',note:'手记',person:'角色手记',gallery:'相册'}
@@ -297,18 +297,29 @@ export function mountPreview(panel,row,preview,options={}){
 // old anchors addressable and let browser back restore the previous view.
 function reader(host,row,options){
   if(!hasBook(row))return collection(host,row,options)
+  const path=location.pathname+location.search
   let mode,update
   function move(hash){
-    history.pushState({...history.state},'',location.pathname+location.search+hash)
+    if(path!==location.pathname+location.search)return
+    history.pushState({...history.state},'',path+hash)
     route()
-    if(host.isConnected)window.scrollTo(0,0)
+    if(host.isConnected){
+      one(host,mode?'.avalon-return':'[data-b="classic"]')?.focus({preventScroll:true})
+    }
+  }
+  function openBook(){
+    // Classic detail tabs inherit this entry's original book anchor.
+    // External links directly into a tab have no prior page to restore.
+    const mark=history.state?.glowBook
+    move(mark?.id===row.id&&mark.hash?.startsWith('#')?mark.hash:'')
   }
   function route(){
     const classic=/^#(classic|cast|time|person|gallery|note)(?:\/|$)/.test(location.hash)
     if(mode===classic)return update()
+    const switching=mode!==undefined
     mode=classic
     if(classic){
-      update=collection(host,row,{...options,openBook:()=>move('')})
+      update=collection(host,row,{...options,openBook})
     }else{
       host.classList.remove('ff-avalon','ff-preview','ff-island')
       // A cached page may predate the chapter template. Keep the work accessible.
@@ -318,6 +329,11 @@ function reader(host,row,options){
         console.warn('章节绘本未能打开，已切换到作品详情。',error)
         update=collection(host,row,{...options,openBook:()=>location.reload()})
       }
+    }
+    if(switching&&host.isConnected){
+      const mark=history.state?.glowBook
+      const returning=!classic&&mark?.id===row.id&&mark.hash===location.hash
+      window.scrollTo(0,returning?mark.spot?.y||0:0)
     }
   }
   route()
@@ -334,11 +350,14 @@ export function mountReader(root,fail=message=>{
     return ()=>{}
   }
   const controller=new AbortController()
+  const path=location.pathname+location.search
   let update,latest,seen,found=false,checked=false
-  const listen=()=>update?.()
+  // popstate can point at a different work while this view is still
+  // mounted and the site router is fetching its replacement.
+  const alive=()=>!controller.signal.aborted&&root.isConnected&&location.pathname+location.search===path
+  const listen=()=>{if(alive())update?.()}
   window.addEventListener('hashchange',listen)
   window.addEventListener('popstate',listen)
-  const alive=()=>!controller.signal.aborted&&root.isConnected
   function show(items,remote=false){
     if(!alive()||latest)return
     checked=true
@@ -350,6 +369,7 @@ export function mountReader(root,fail=message=>{
       try{
         update=reader(host,row,{others:items,review:root.dataset.flowers})
         seen=json
+        document.dispatchEvent(new window.Event('glow:content'))
       }catch(error){
         console.warn('作品详情显示失败。',error)
         return

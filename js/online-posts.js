@@ -463,7 +463,9 @@ if(location.origin==='https://mas-qx.github.io'){
     const view=one('#view')
     if(!view||view===current)return
     current=view
-    update(view)
+    update(view).then(()=>{
+      if(view.isConnected)event('glow:content')
+    })
   }
   document.addEventListener('glow:ready',mount)
   // Module loading can finish after the first site-wide ready event.

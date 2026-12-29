@@ -42,6 +42,8 @@ async function loadPaper(){
   }
 }
 export function mountBook(host,row,{preview,chapter,page=1,classic}){
+  const path=location.pathname+location.search
+  const here=()=>preview||location.pathname+location.search===path
   const list=row.detail.chapters, people=row.detail.characters||[]
   const template=document.getElementById('avalon-book-template')
   const root=document.importNode(template.content.firstElementChild,true)
@@ -60,8 +62,8 @@ export function mountBook(host,row,{preview,chapter,page=1,classic}){
   q('[data-b="cast"]').hidden=!people.length
   q('.ab-ribbon').hidden=list.length<2
   let current=clamp(chapter,list.length),view=preview?'note':'title',person=1,slide=0,zoom=false
-  let group=Math.floor((current-1)/9),spread=0,previous='title'
-  let indexReturn=null,readingTop=0
+  let group=Math.floor((current-1)/9),spread=0
+  let indexReturn=null,reading=null,readingTop=0
   const active=()=>list[current-1]
   const sheets=()=>active().pages||[active()]
   let inner=clamp(page,sheets().length),part=1,book,plain=false
@@ -183,7 +185,7 @@ export function mountBook(host,row,{preview,chapter,page=1,classic}){
     q('.ab-smallrule').hidden=!q('.ab-copy h3').textContent&&!q('.ab-copy > p').textContent&&spoiler.hidden
     put('.ab-back',who?'人物目录':'回到扉页')
     q('[data-b="chapter"]').hidden=!who
-    if(who)put('[data-b="chapter"]','第 '+current+' 节')
+    if(who)put('[data-b="chapter"]',reading?'回到手记':'第 '+current+' 节')
     const prev=q('[data-b="prev-leaf"]')
     if(prev){
       prev.hidden=who||inner===1&&current===1
@@ -240,15 +242,20 @@ export function mountBook(host,row,{preview,chapter,page=1,classic}){
     q('[data-b="index"]').setAttribute('aria-pressed',String(view==='index'))
     put('[data-b="index"] span',view==='index'?'收起目录':'章节目录')
     q('[data-b="cast"]').setAttribute('aria-pressed',String(['cast','person'].includes(view)))
-    if(people.length)put('[data-b="cast"]',view==='cast'?'扉页':'人物')
+    if(people.length)put('[data-b="cast"]',view==='cast'?(reading?'回到手记':'扉页'):'人物')
     if(view==='title')drawTitle()
     if(view==='note'||view==='person')drawText()
     if(view==='index')drawIndex()
     if(view==='cast')drawCast()
     setRibbon()
     if(saved?.spoiler)q('.ab-spoiler').open=true
-    leaf().scrollTop=saved?.top||0
     showPaper()
+    const spoiler=q('.ab-paper-spoiler')
+    if(saved?.paperSpoiler&&view==='note'&&spoiler){
+      spoiler.dataset.page=current+'/'+inner
+      spoiler.open=true
+    }
+    leaf().scrollTop=saved?.top||0
     announce(heading())
     if(!preview)document.title=heading()+' · '+sign+' · Firefly'
   }
@@ -258,39 +265,66 @@ export function mountBook(host,row,{preview,chapter,page=1,classic}){
     if(view==='cast'||view==='index')return '#'+(view==='cast'?'portraits':'contents')+'/'+current
     return current>1?'#page/'+current:''
   }
+  // Keep a single reading position while browsing people, and one more
+  // for the directory overlay. Neither contains page text or artwork.
+  function remember(){
+    const spot={view,inner,part,slide,person,spread,group,y:window.scrollY,top:zoom?readingTop:leaf().scrollTop,
+      spoiler:q('.ab-spoiler').open,paperSpoiler:q('.ab-paper-spoiler')?.open}
+    if(!preview)history.replaceState(state(spot),'')
+    return spot
+  }
+  function state(spot){
+    return {...history.state,glowBook:{id:row.id,hash:hash(),spot,plain,reading,indexReturn}}
+  }
   function visit(next,n,replace=false,toPage,toPart=1){
-    const saved=view==='index'&&next===previous&&!n?indexReturn:null
-    if(next==='index'){
-      indexReturn={top:zoom?readingTop:leaf().scrollTop,slide,spoiler:q('.ab-spoiler').open}
-    }else indexReturn=null
+    if(!here())return
+    if(!people.length&&(next==='cast'||next==='person'))next=reading?'note':'title'
+    const saved=!n&&view==='index'&&next===indexReturn?.view?indexReturn:
+      !n&&!toPage&&next==='note'?reading:null
+    if(next==='index'||next==='cast'){
+      const spot=remember()
+      if(next==='index')indexReturn=spot
+      if(view==='note')reading=spot
+    }
+    if(next!=='index')indexReturn=null
+    if(next==='note'||next==='title')reading=null
     const samePage=!n&&view==='note'&&next==='note'&&inner===toPage
     if(n)current=clamp(n,list.length)
     if(n||next==='title'||toPage){
       inner=clamp(toPage||1,sheets().length);part=toPart
     }
-    previous=view
+    if(saved){
+      inner=clamp(saved.inner,sheets().length);part=clamp(saved.part,50000)
+      person=clamp(saved.person,people.length)
+    }
     view=next
     zoom=false;slide=samePage?slide:saved?.slide||0
     if(view==='index')group=Math.floor((current-1)/9)
-    if(view==='cast')spread=Math.floor((person-1)/2)
+    if(view==='cast')spread=saved?.spread??Math.floor((person-1)/2)
     if(!preview&&hash()!==location.hash){
-      history[replace?'replaceState':'pushState']({...history.state},'',location.pathname+location.search+hash())
+      history[replace?'replaceState':'pushState'](state(saved),'',path+hash())
     }
     render(saved)
   }
   function route(){
+    if(!here())return
+    const stored=!preview&&history.state?.glowBook
+    const match=stored?.id===row.id&&stored.hash===location.hash?stored:null
+    const saved=match?.spot
     const [,key,num,at,fragment]=/^#(page|chapter|character|portraits|contents)\/(\d+)(?:\/(\d+))?(?:\/(\d+))?$/.exec(location.hash)||[]
     current=clamp(key==='character'?at:num,list.length)
     inner=clamp(key==='chapter'?at:1,sheets().length)
     part=key==='chapter'?clamp(fragment,50000):1
     person=clamp(key==='character'?num:1,people.length)
     view=key==='chapter'?'note':key==='character'&&person?'person':key==='portraits'&&person?'cast':key==='contents'?'index':'title'
-    previous='title'
-    indexReturn=null
-    zoom=false;slide=0
-    group=Math.floor((current-1)/9)
-    spread=0
-    render()
+    indexReturn=match?.indexReturn||null
+    reading=match?.reading||null
+    plain=!!match?.plain
+    zoom=false;slide=saved?.slide||0
+    group=Math.min(saved?.group??Math.floor((current-1)/9),Math.ceil(list.length/9)-1)
+    spread=Math.min(saved?.spread||0,Math.max(0,Math.ceil(people.length/2)-1))
+    render(saved)
+    return saved
   }
   function full(on){
     if(on)readingTop=q('.ab-note').scrollTop
@@ -308,7 +342,7 @@ export function mountBook(host,row,{preview,chapter,page=1,classic}){
   })
   root.addEventListener('click',event=>{
     const b=event.target.closest('button')
-    if(!b||!root.contains(b))return
+    if(!b||!root.contains(b)||!here())return
     const d=b.dataset
     if('book'in d||'section'in d)visit('title',d.book||d.section)
     else if('group'in d){group=+d.group;drawIndex()}
@@ -325,10 +359,10 @@ export function mountBook(host,row,{preview,chapter,page=1,classic}){
       q((zoom?'.ab-zoom-actions':volume.hasAttribute('data-paper')?'.ab-paper-images':'.ab-previews')+' [data-step="'+d.step+'"]')?.focus({preventScroll:true})
       return
     }else switch(d.b){
-      case 'classic':classic?.();return
+      case 'classic':remember();classic?.();return
       case 'open':visit('note');break
-      case 'index':visit(view==='index'?previous:'index');break
-      case 'cast':visit(view==='cast'?'title':'cast');break
+      case 'index':visit(view==='index'?(indexReturn?.view||'title'):'index');break
+      case 'cast':visit(view==='cast'?(reading?'note':'title'):'cast');break
       case 'title':visit(view==='person'?'cast':'title');break
       case 'chapter':visit('note');break
       case 'prev-leaf':
@@ -348,9 +382,9 @@ export function mountBook(host,row,{preview,chapter,page=1,classic}){
     if(!b.isConnected||b.closest('[hidden]'))
       (volume.hasAttribute('data-paper')?q('[data-next]'):leaf()).focus({preventScroll:true})
   })
-  if(preview)render()
-  else route()
+  const initial=preview?render():route()
   host.replaceChildren(root)
+  if(initial?.top)leaf().scrollTop=initial.top
   if(pending){
     const attached=()=>host.contains(root)&&(preview||root.isConnected)
     loadPaper().then(({createStory})=>{
@@ -367,6 +401,8 @@ export function mountBook(host,row,{preview,chapter,page=1,classic}){
       book=null
       showPaper()
       console.warn('绘本未能载入，已切换文字版。',error)
+    }).finally(()=>{
+      if(!preview&&attached()&&here())document.dispatchEvent(new window.Event('glow:content'))
     })
   }
   return route
