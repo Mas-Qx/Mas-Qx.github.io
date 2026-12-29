@@ -1,0 +1,179 @@
+/* Use the existing cover and article markup, including the live music buttons. */
+.glow-post[data-edition="essay"] .reader-paper {
+  --essay-serif: Georgia, "Songti SC", "Noto Serif CJK SC", "STSong", SimSun, serif;
+  container: essay / inline-size;
+}
+.glow-post[data-edition="essay"] #reader-heading,
+.glow-post[data-edition="essay"] .reader-body {
+  font-family: var(--essay-serif);
+}
+.glow-post[data-edition="essay"] #reader-heading span {
+  display: block;
+}
+.glow-post[data-edition="essay"] .reader-body {
+  letter-spacing: .025em;
+  line-break: strict;
+}
+.glow-post[data-edition="essay"] .reader-body p {
+  orphans: 2;
+  widows: 2;
+}
+/* The static post hardcodes grey captions. Online Markdown strips inline styles. */
+.glow-post[data-edition="essay"] .reader-body > h2[align="center"] + p[align="center"],
+.glow-post[data-edition="essay"] .reader-body > h3:first-of-type + p {
+  color: var(--muted) !important;
+  font-size: .9em;
+  text-wrap: balance;
+}
+.glow-post[data-edition="essay"] .reader-body > p:has(> img) ~ p:not([align]) {
+  text-indent: 2em;
+}
+.glow-post[data-edition="essay"] #article-container [data-play-track] {
+  font: 550 .88em/1.55 var(--sans);
+  letter-spacing: normal;
+  text-indent: 0;
+  min-height: 44px;
+  max-width: 100%;
+  padding: .55em 1.15em;
+  margin-block: .85em;
+  overflow-wrap: anywhere;
+}
+.glow-post[data-edition="essay"] #article-container [data-play-track]::after {
+  flex-shrink: 0;
+}
+
+@media screen {
+  html:not(.glow-focus) .glow-post[data-edition="essay"] .reader-paper {
+    background: color-mix(in srgb, var(--read-paper) 96%, transparent);
+  }
+  .glow-post[data-edition="essay"] .reader-body > h2[align="center"]:first-child {
+    font: italic 500 1.95em/1.28 var(--essay-serif);
+    margin-bottom: .2em;
+    letter-spacing: .01em;
+  }
+  .glow-post[data-edition="essay"] .reader-body > h2[align="center"]:first-child + p {
+    margin: 0 auto 1.2em !important;
+    padding-bottom: 1.15em !important;
+    border-bottom: 1px solid var(--line) !important;
+  }
+  .glow-post[data-edition="essay"] .reader-body > blockquote:first-of-type {
+    margin: 1em auto;
+    padding: 0;
+    border: 0;
+    background: none;
+    text-align: center;
+    text-wrap: balance;
+    font-size: 1.05em;
+  }
+  .glow-post[data-edition="essay"] .reader-body > h3 {
+    margin: 1.6em 0 .35em;
+    padding-top: 1.5em;
+    border-top: 1px solid var(--line);
+    text-align: center;
+    text-wrap: balance;
+    font-variant-numeric: lining-nums;
+  }
+  .glow-post[data-edition="essay"] .reader-body > h3:first-of-type + p {
+    text-align: center;
+    font-weight: 600;
+    margin-top: 0;
+    letter-spacing: .1em;
+  }
+  .glow-post[data-edition="essay"] .reader-body > p[align="center"] > img:only-child {
+    width: 100% !important;
+    border-radius: 4px;
+    margin-block: 1.8em;
+  }
+
+  /* Let the reader's column width determine the sleeve size. */
+  @supports (container-type: inline-size) and selector(:has(img)) {
+    html:not(.glow-focus) .glow-post[data-edition="essay"] .reader-heading:has(.reader-art) {
+      --sleeve: 35cqi;
+      --sleeve-edge: 13.5cqi;
+      --sleeve-centre: 50%;
+      min-height: 36cqi;
+      display: grid;
+      align-items: center;
+      padding: 4cqi 51.5% 4cqi var(--read-gutter);
+      background: linear-gradient(120deg, var(--read-paper), var(--read-tint) 54%,
+        color-mix(in srgb, var(--pink) 14%, var(--read-paper)));
+    }
+    html:not(.glow-focus) .glow-post[data-edition="essay"] .reader-heading:has(.reader-art)::before {
+      content: "";
+      position: absolute;
+      z-index: -2;
+      top: var(--sleeve-centre);
+      right: calc(var(--sleeve-edge) - var(--sleeve) * .29);
+      transform: translateY(-50%);
+      width: calc(var(--sleeve) * .78);
+      aspect-ratio: 1;
+      border: 1px solid #faf1ff40;
+      border-radius: 50%;
+      background:
+        repeating-radial-gradient(closest-side, #fffbff12 0 1px, transparent 1px 4px),
+        conic-gradient(from 25deg, #151425, #4c465e 10%, #171723 18%, #242030 27%,
+          #534359 34%, #151425 42%);
+      box-shadow: inset 0 0 0 4px #161425, 0 5px 12px #130c2433;
+      pointer-events: none;
+    }
+    html:not(.glow-focus) .glow-post[data-edition="essay"] .reader-art {
+      inset: var(--sleeve-centre) var(--sleeve-edge) auto auto;
+      transform: translateY(-50%);
+      width: var(--sleeve);
+      height: calc(var(--sleeve) * .8);
+      object-position: center;
+      mask-image: none;
+      opacity: 1;
+      border-radius: 3px;
+      box-shadow: 0 8px 18px #22103838, 0 0 0 1px #ffffff40;
+    }
+    .glow-post[data-edition="essay"] .reader-head-inner {
+      min-width: 0;
+      max-width: none;
+    }
+    .glow-post[data-edition="essay"] #reader-heading {
+      font-size: clamp(1.125rem, 3.12cqi, 2rem);
+      line-height: 1.55;
+      margin-block: .65em .85em;
+      letter-spacing: .035em;
+    }
+    .glow-post[data-edition="essay"] #reader-heading span:first-child:not(:only-child) {
+      font-size: 1.5em;
+      color: color-mix(in srgb, var(--pink) 68%, var(--ink));
+    }
+    @container essay (min-width: 560px) {
+      .glow-post[data-edition="essay"] .reader-body {
+        padding-inline: calc(var(--read-gutter) + 3cqi);
+      }
+    }
+    @container essay (max-width: 559.99px) {
+      html:not(.glow-focus) .glow-post[data-edition="essay"] .reader-heading:has(.reader-art) {
+        --sleeve: min(51cqi, 210px);
+        --sleeve-edge: calc(50% - var(--sleeve) * .355);
+        --sleeve-centre: calc(6cqi + var(--sleeve) * .4);
+        padding: calc(12cqi + var(--sleeve) * .8) var(--read-gutter) 6cqi;
+        text-align: center;
+      }
+      html:not(.glow-focus) .glow-post[data-edition="essay"] .reader-heading:has(.reader-art) :is(.reader-category, .reader-meta) {
+        justify-content: center;
+      }
+      .glow-post[data-edition="essay"] #reader-heading {
+        font-size: clamp(1.125rem, 5.9cqi, 1.6rem);
+        margin-block: .4em .6em;
+      }
+    }
+  }
+}
+
+@media print {
+  .glow-post[data-edition="essay"] .reader-paper {
+    --muted: #333;
+    --read-link: #111;
+    --read-paper: white;
+    --read-tint: white;
+    container-type: normal;
+    overflow: visible;
+  }
+  .glow-post[data-edition="essay"] .reader-body :is(h2, h3) { break-after: avoid; }
+  .glow-post[data-edition="essay"] .reader-body :is(blockquote, img) { break-inside: avoid; }
+}
