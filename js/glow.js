@@ -16,12 +16,26 @@
   window.Glow={toast}
   const reduced=matchMedia('(prefers-reduced-motion: reduce)')
   const smooth=()=>reduced.matches?'instant':'smooth'
-  const toggle=$('.nav-trigger')
+  const toggle=$('.nav-trigger'), menu=$('#menu'), sheet=$('.phone-menu')
+  const small=matchMedia('(max-width:1000px)')
+  const menuParent=menu.parentElement, menuNext=menu.nextElementSibling
   function setMenu(open){
     body.classList.toggle('menu-open',open)
     toggle.setAttribute('aria-expanded',open)
-    if(!open) dropdown(null)
+    if(!open)dropdown(null)
+    if(!sheet?.showModal)return
+    if(open&&small.matches&&!sheet.open){
+      sheet.append(menu)
+      sheet.showModal()
+    }else if(!open&&sheet.contains(menu)){
+      menuParent.insertBefore(menu,menuNext)
+      if(sheet.open)sheet.close()
+    }
   }
+  sheet?.addEventListener('close',()=>{if(!sheet.open)setMenu(false)})
+  sheet?.addEventListener('click',e=>{
+    if(e.target===sheet||e.target.closest('.route-head button'))setMenu(false)
+  })
   const folders=$$('.nav-group>button')
   function dropdown(next){
     for(const btn of folders)btn.setAttribute('aria-expanded',btn===next)
@@ -36,13 +50,14 @@
   }
   document.addEventListener('click',e=>{
     if(!e.target.closest('.nav-group'))dropdown(null)
-    if(!e.target.closest('nav.primary,.nav-trigger') || e.target.closest('a'))setMenu(false)
+    if(!e.target.closest('nav.primary,.nav-trigger,.phone-menu') || e.target.closest('a'))setMenu(false)
   })
   document.addEventListener('focusin',e=>{
-    if(!e.target.closest('.mast'))setMenu(false)
+    if(!e.target.closest('.mast,.phone-menu'))setMenu(false)
     if(!e.target.closest('.nav-group'))dropdown(null)
   })
-  matchMedia('(max-width:1000px)').addEventListener('change',()=>setMenu(false))
+  small.addEventListener('change',()=>setMenu(false))
+  document.addEventListener('glow:search-open',()=>setMenu(false))
   const themeButton=$('[data-theme-toggle]')
   function themeTitle(){
     themeButton.setAttribute('aria-label',themeButton.title=html.dataset.theme==='dark'?'切换到白天':'切换到夜晚')
@@ -105,7 +120,7 @@
       ['music','link','about'].includes(section)?section:'read'
     for(const el of $$('[data-match]'))el.classList.toggle('current',el.dataset.match===group)
     for(const el of $$('nav.primary a,.pick a')){
-      if(el.pathname===location.pathname) el.setAttribute('aria-current','page')
+      if(el.pathname===location.pathname||el.pathname==='/anime/'&&section==='anime') el.setAttribute('aria-current','page')
       else el.removeAttribute('aria-current')
     }
     body.classList.toggle('is-home',$('#view').dataset.home==='yes')
@@ -114,122 +129,178 @@
   }
   document.addEventListener('glow:refresh-nav',navState)
 
-  // Local text index. Neither search queries nor reading positions leave the browser.
-  const pane=$('.search-pane'), input=$('input',pane), results=$('.results',pane)
-  let index, fetching
-  function el(tag,text){
-    const n=document.createElement(tag)
-    n.textContent=text
-    return n
-  }
-  function highlight(node,str,word){
-    const pos=str.toLowerCase().indexOf(word)
-    if(!word||pos<0){node.textContent=str;return}
-    node.append(str.slice(0,pos),el('mark',str.slice(pos,pos+word.length)),str.slice(pos+word.length))
-  }
-  function renderSearch(){
-    if(!index)return
-    const q=input.value.trim().toLowerCase()
-    const matches=index.filter(r=>!q||(r.title+' '+r.tags.join(' ')+' '+r.content).toLowerCase().includes(q))
-    results.replaceChildren(el('p',q?(matches.length?'找到 '+matches.length+' 篇文章':'没有匹配的文章，试试「网络」或「琪露诺」。'):'最近文章'))
-    for(const row of matches.slice(0,60)){
-      const link=el('a',''),name=el('strong',''),snippet=el('p','')
-      link.href=row.url
-      highlight(name,row.title,q)
-      const pos=q?row.content.toLowerCase().indexOf(q):-1
-      if(pos<0)highlight(snippet,[row.date,...row.tags].join('　·　'),q)
-      else highlight(snippet,(pos>26?'…':'')+row.content.slice(Math.max(0,pos-26),pos+q.length+52)+'…',q)
-      link.append(name,snippet)
-      results.append(link)
-    }
-  }
-  async function openSearch(){
-    setMenu(false)
-    pane.showModal()
-    input.select()
-    if(!index){
-      results.replaceChildren(el('p','正在读取文章…'))
-      try{
-        fetching??=fetch('/search.json').then(r=>r.json())
-        const snapshot=await fetching
-        index??=snapshot
-      }catch{
-        fetching=null
-        if(!index){
-          results.replaceChildren(el('p','暂时无法读取文章，关闭后再试。'))
-          return
-        }
-      }
-    }
-    renderSearch()
-    pane.scrollTop=0
-  }
-  document.addEventListener('glow:search-index',e=>{
-    index=e.detail
-    if(pane.open)renderSearch()
-  })
-  input.oninput=renderSearch
-  $('form',pane).onsubmit=e=>{e.preventDefault();$('a',results)?.click()}
-  $('button',pane).onclick=()=>pane.close()
-  pane.onclick=e=>{if(e.target===pane||e.target.closest('a'))pane.close()}
   document.addEventListener('keydown',e=>{
-    if(e.key==='Escape'){
-      const focus=body.classList.contains('menu-open')?toggle:folders.find(b=>b.getAttribute('aria-expanded')==='true')
-      setMenu(false)
-      focus?.focus()
-    }
-    if(e.metaKey||e.ctrlKey||e.altKey||e.target.closest('input,textarea,select,[contenteditable]')||$('dialog[open]'))return
-    if(e.key==='/'){e.preventDefault();openSearch()}
+    if(e.key!=='Escape'||e.defaultPrevented)return
+    const focus=body.classList.contains('menu-open')?toggle:folders.find(b=>b.getAttribute('aria-expanded')==='true')
+    if(focus){e.preventDefault();setMenu(false);focus.focus({preventScroll:true})}
   })
-  document.addEventListener('click',e=>{if(e.target.closest('[data-search-open]'))openSearch()})
 
-  // Only the centre of the page is replaced. The audio, navigation and search stay mounted.
-  let pending, loadedPath=location.pathname+location.search
+  // Keep the reading history inside this tab. A visit identifies a list, even
+  // when several history entries in a book share one document and visit ID.
   const key=()=>crypto.randomUUID?.()||String(Math.random())
+  const pathOf=url=>url.pathname+url.search
   const positions=new Map()
-  // Preserve the exact list the reader came from, not just its scroll offset.
-  function rememberView(){
-    positions.set(visit,{
-      y:scrollY, scene:Number($('.scene')?.dataset.frame||0), quote:$('.quote')?.dataset.n,
+  let current={...history.state,visit:history.state?.visit||key(),level:history.state?.level||0}
+  let loaded=new URL(location.href), pending, restoring
+  history.replaceState(current,'')
+  history.scrollRestoration='manual'
+
+  const sources=[
+    ['.stories','文章列表'],['.w-library','学习资料库'],['.dated','文章归档'],
+    ['.world-games','游戏开发室'],['.world-anime','番剧收藏馆'],['.collection-reader','作品详情']
+  ]
+  const containerFor=a=>a?.closest('.story,.archive-entry,.w-print,.w-chapter')||a
+  function rememberView(link){
+    const search=window.GlowSearch?.snapshot()
+    const source=sources.find(([selector])=>$(selector))
+    const label=search?.open?'搜索结果':source?.[1]
+    let anchor=link?.closest('#view a')
+    if(anchor?.matches('[data-work-link]'))anchor=$$('.w-print').find(card=>card.href===anchor.href&&!card.hidden)
+    const box=containerFor(anchor)?.getBoundingClientRect()
+    const point=box&&box.top<innerHeight&&box.bottom>=0
+      ? {url:anchor.href,top:box.top,height:innerHeight}:null
+    const state={
+      y:scrollY, point, label, search, from:current.from, url:loaded.href,
+      scene:Number($('.scene')?.dataset.frame||0),quote:$('.quote')?.dataset.n,
       category:$('.filters [data-filter][aria-pressed=true]')?.dataset.filter,
-      query:$('.w-find input')?.value, open:$$('#view details').map(d=>d.open),
+      query:$('.w-find input')?.value,open:$$('#view details').map(d=>d.open),
       genre:$('[data-genre][aria-pressed=true]')?.dataset.genre,
       mark:$('.world-anime select')?.value,
-      talk:$('.w-talk [aria-pressed=true]')?.getAttribute('aria-controls')
-    })
+      talk:$('.w-talk [aria-pressed=true]')?.getAttribute('aria-controls'),
+      stars:$$('.w-star').map(b=>b.getAttribute('aria-pressed')==='true')
+    }
+    positions.set(current.visit,state)
     if(positions.size>80)positions.delete(positions.keys().next().value)
+    return state
   }
   function restoreView(state){
     if(!state)return
-    const input=$('.w-find input')
-    if(input&&state.query){input.value=state.query;input.dispatchEvent(new Event('input'))}
-    $$('#view details').forEach((d,i)=>{ if(state.open[i]!=null)d.open=state.open[i] })
-    if(state.genre)$$('[data-genre]').find(b=>b.dataset.genre===state.genre)?.click()
+    const field=$('.w-find input')
+    if(field&&state.query!=null&&field.value!==state.query){
+      field.value=state.query
+      field.dispatchEvent(new Event('input'))
+    }
+    $$('#view details').forEach((d,i)=>{if(state.open[i]!=null)d.open=state.open[i]})
+    if(state.category!=null&&$('.filters [aria-pressed=true]')?.dataset.filter!==state.category)
+      $$('.filters [data-filter]').find(b=>b.dataset.filter===state.category)?.click()
+    if(state.genre&&$('[data-genre][aria-pressed=true]')?.dataset.genre!==state.genre)
+      $$('[data-genre]').find(b=>b.dataset.genre===state.genre)?.click()
     const mark=$('.world-anime select')
-    if(mark&&state.mark){mark.value=state.mark;mark.dispatchEvent(new Event('change'))}
+    if(mark&&state.mark!=null&&mark.value!==state.mark){
+      mark.value=state.mark
+      mark.dispatchEvent(new Event('change'))
+    }
     if(state.talk)$$('.w-talk button').find(b=>b.getAttribute('aria-controls')===state.talk)?.click()
+    $$('.w-star').forEach((b,i)=>{if(state.stars[i]!==undefined&&state.stars[i]!==b.matches('[aria-pressed=true]'))b.click()})
   }
-  let visit=history.state?.visit||key()
-  history.replaceState({visit},'')
-  history.scrollRestoration='manual'
-  function position(hash,restore){
-    if(restore!=null){scrollTo(0,restore);return}
-    let node
-    try{if(hash)node=document.getElementById(decodeURIComponent(hash.slice(1)))}catch{}
-    if(node)node.scrollIntoView({block:'start'})
-    else scrollTo(0,0)
+  function sourceLink(){
+    const from=positions.get(current.from)
+    for(const row of $$('.reader-category,.reader-signature')){
+      const old=$('[data-return]',row)
+      if(!from?.label){old?.remove();continue}
+      const a=old||document.createElement('a')
+      a.href=from.url
+      a.dataset.return=''
+      a.textContent='← 返回'+from.label
+      if(old)continue
+      if(row.matches('.reader-category'))row.prepend(a)
+      else row.append(a)
+    }
   }
+  function fragment(hash){
+    try{return hash&&document.getElementById(decodeURIComponent(hash.slice(1)))}catch{return null}
+  }
+  function position(hash,state){
+    if(!state){
+      const node=fragment(hash)
+      if(node)node.scrollIntoView({block:'start'})
+      else scrollTo(0,0)
+      return
+    }
+    const point=state.point
+    const anchor=point&&$$('#view a[href]').find(a=>a.href===point.url&&!a.closest('dialog,[hidden],details:not([open])'))
+    let y=state.y
+    if(anchor){
+      const card=containerFor(anchor)
+      const target=$('h3 a',card)||anchor
+      if(!document.querySelector('dialog[open]'))target.focus({preventScroll:true})
+      const rect=card.getBoundingClientRect()
+      const top=point.height===innerHeight?point.top:Math.max(78-rect.height/2,Math.min(point.top,innerHeight-100))
+      y=scrollY+rect.top-top
+      if(!reduced.matches&&!card.classList.contains('route-found')){
+        card.classList.add('route-found')
+        card.addEventListener('animationend',()=>card.classList.remove('route-found'),{once:true})
+      }
+    }
+    scrollTo(0,Math.max(0,y))
+  }
+  // Online data can replace a list after its static copy was mounted. Reapply
+  // the original offset only until the reader actually starts interacting.
+  function settle(state,query){
+    restoring?.abort()
+    const ctrl=restoring=new AbortController(), signal=ctrl.signal
+    const cancel=()=>ctrl.abort()
+    for(const name of ['wheel','touchstart','pointerdown','keydown'])
+      addEventListener(name,cancel,{signal,capture:true,passive:true})
+    if(state&&!query){
+      document.addEventListener('glow:content',()=>{
+        restoreView(state)
+        position(loaded.hash,state)
+      },{signal})
+    }
+    position(loaded.hash,state)
+    if(query)window.GlowSearch?.locate(query)
+    else if(state?.search)window.GlowSearch?.restore(state.search)
+    scrollState()
+  }
+  document.addEventListener('glow:content',sourceLink)
   function mount(state){
     navState()
     enableDesk(read('desk')==='on')
     if($('.scene'))initHome(state)
+    sourceLink()
     document.dispatchEvent(new Event('glow:ready'))
     restoreView(state)
   }
-  async function navigate(url,back=false,state=null){
+  function enterView(view,backward){
+    if(reduced.matches||!view.animate)return
+    // Animate content, leaving the fixed header, wallpaper and audio in place.
+    const layer=$('.reader-paper',view)||$('.journal',view)||view.firstElementChild
+    const dx=(backward?-1:1)*(small.matches?14:21)
+    if(!layer||layer.matches('template,script,link'))return
+    layer.animate([{opacity:.62,transform:'translateX('+dx+'px)'},{opacity:1,transform:'none'}],
+      {duration:245,easing:'cubic-bezier(.2,.7,.2,1)'})
+  }
+  function stopNavigation(){
     pending?.abort()
+    pending=null
+    delete body.dataset.navigating
+    restoring?.abort()
+  }
+  function returnState(link,url){
+    if(!link)return
+    const prev=positions.get(current.from)
+    if(!prev||pathOf(new URL(prev.url))!==pathOf(url))return
+    if(link.hasAttribute('data-return')||link.closest('.collection-reader')&&url.pathname==='/anime/')return prev
+  }
+  function advance(url,link,from){
+    const source=positions.get(current.visit)
+    const inherit=link?.closest('.reader-next')||$('.collection-reader')&&url.pathname==='/anime/work/'
+    let origin=null
+    if(from)origin=from.from
+    else if(link?.closest('.results'))origin=current.visit
+    else if(inherit)origin=current.from
+    else if(source?.label&&link?.closest('#view'))origin=current.visit
+    current={visit:key(),level:current.level+1,from:origin}
+    history.pushState(current,'',url)
+  }
+  async function navigate(url,link,pop){
+    stopNavigation()
     const request=pending=new AbortController()
-    const path=url.pathname+url.search
+    const path=pathOf(url), from=returnState(link,url)
+    const backwards=!!from||pop&&pop.level<current.level
+    const query=link?.dataset.searchQuery
+    body.dataset.navigating=backwards?'back':'next'
     try{
       const r=await fetch(path,{signal:request.signal})
       if(!r.ok||!r.headers.get('content-type')?.includes('text/html'))throw Error('Not a page')
@@ -237,26 +308,27 @@
       const next=$('#view',doc)
       if(!next)throw Error('Missing main')
       if(request.signal.aborted)return
-      rememberView()
+      rememberView(link)
+      window.GlowSearch?.close()
       document.dispatchEvent(new Event('glow:leave'))
-      if(pane.open)pane.close()
-      visit=state?.visit||key()
-      if(!back)history.pushState({visit},'',url)
-      loadedPath=path
+      if(pop)current=pop
+      else advance(url,link,from)
+      loaded=url
       next.querySelectorAll('script').forEach(n=>n.remove())
       $('#view').replaceWith(next)
       document.title=doc.title
       for(const sel of ['link[rel="canonical"]','meta[name="description"]','meta[property="og:type"]','meta[property="og:title"]','meta[property="og:image"]','meta[property="og:description"]']){
-        if($(sel,doc))$(sel).replaceWith($(sel,doc))
+        if($(sel,doc))$(sel)?.replaceWith($(sel,doc))
       }
       next.focus({preventScroll:true})
-      const restored=back?positions.get(visit):null
+      const restored=pop?positions.get(current.visit):from
       mount(restored)
-      position(url.hash,restored?.y)
-      scrollState()
-      if(!reduced.matches)next.animate([{opacity:.45},{opacity:1}],{duration:220})
+      settle(restored,query)
+      enterView(next,backwards)
     }catch(err){
       if(!request.signal.aborted)location.assign(url.href)
+    }finally{
+      if(pending===request){pending=null;delete body.dataset.navigating}
     }
   }
   document.addEventListener('click',e=>{
@@ -266,25 +338,52 @@
     if(a.hasAttribute('data-full-page')||/\/edit\/(index\.html)?$/.test(a.pathname))return
     const url=new URL(a.href)
     e.preventDefault()
-    if(url.pathname+url.search===loadedPath){
-      pending?.abort()
-      rememberView()
-      if(url.href!==location.href){visit=key();history.pushState({visit},'',url)}
-      let target
-      try{target=document.getElementById(decodeURIComponent(url.hash.slice(1)))}catch{}
+    const from=returnState(a,url)
+    if(pathOf(url)===pathOf(loaded)){
+      stopNavigation()
+      const search=a.closest('.results')
+      if(search||from||url.href!==location.href){
+        rememberView(search?a:null)
+        if(search||from)advance(url,a,from)
+        else{
+          current={...current,visit:key(),level:current.level+1}
+          history.pushState(current,'',url)
+        }
+      }
+      loaded=url
+      if(search||from){
+        window.GlowSearch?.close()
+        if(from)restoreView(from)
+        sourceLink()
+        settle(from,a.dataset.searchQuery)
+        return
+      }
+      const target=fragment(url.hash)
       if(target){
         target.scrollIntoView({behavior:smooth(),block:'start'})
         if(target.id==='view')target.focus({preventScroll:true})
       }else window.scrollTo({top:0,behavior:smooth()})
-    }else navigate(url)
+    }else{
+      if(pathOf(new URL(location.href))===pathOf(loaded))loaded=new URL(location.href)
+      navigate(url,a)
+    }
   })
   addEventListener('popstate',e=>{
-    if(loadedPath===location.pathname+location.search){
-      pending?.abort()
-      rememberView()
-      visit=e.state?.visit||key()
-      position(location.hash,positions.get(visit)?.y)
-    }else navigate(new URL(location.href),true,e.state)
+    const url=new URL(location.href)
+    const pop={...e.state,visit:e.state?.visit||key(),level:e.state?.level??current.level}
+    if(pathOf(loaded)!==pathOf(url)){navigate(url,null,pop);return}
+    stopNavigation()
+    // The work reader owns its own hash history (including canvas page turns).
+    if(pop.visit===current.visit&&$('.collection-reader')){loaded=url;return}
+    rememberView()
+    loaded=url
+    window.GlowSearch?.close()
+    current=pop
+    const state=positions.get(current.visit)
+    restoreView(state)
+    $$('.glow-post [data-return]').forEach(a=>a.remove())
+    sourceLink()
+    settle(state)
   })
   document.addEventListener('DOMContentLoaded',()=>{
     mount()
@@ -303,17 +402,21 @@
     function markMore(){
       const active=$('[aria-pressed=true]',panel)
       more.classList.toggle('has-selection',!!active)
-      more.setAttribute('aria-label',active?'更多分类，已选'+active.textContent:'更多分类')
+      const label=active?active.textContent+' · '+active.dataset.count:'更多'
+      const text=$('span',more)
+      if(text)text.textContent=label
+      more.title=active?label+' 篇':'更多分类'
+      more.setAttribute('aria-label',active?'更多分类，已选'+active.textContent+'，'+active.dataset.count+' 篇':'更多分类')
     }
     function applyFilter(key){
       for(const b of filters)b.setAttribute('aria-pressed',String(b.dataset.filter===key))
       for(const [item,categories] of stories)item.hidden=!!key&&!categories.includes(key)
-      markMore()
+      fit()
     }
     for(const button of filters)button.onclick=()=>{
       const fromPanel=panel.contains(button)
-      applyFilter(button.dataset.filter)
       expanded(false)
+      applyFilter(button.dataset.filter)
       if(fromPanel)more.focus({preventScroll:true})
     }
     more.onclick=()=>expanded(panel.hidden)
@@ -332,10 +435,11 @@
     function fit(){
       const focused=document.activeElement
       for(const b of popular)bar.insertBefore(b,more)
+      markMore()
       for(let i=popular.length-1;i>=0 && bar.scrollWidth>bar.clientWidth+1;i--){
         panel.prepend(popular[i])
+        if(popular[i].matches('[aria-pressed=true]'))markMore()
       }
-      markMore()
       if(popular.includes(focused) && document.activeElement!==focused){
         const target=panel.hidden && panel.contains(focused)?more:focused
         target.focus({preventScroll:true})
@@ -354,6 +458,18 @@
     let quotes=JSON.parse(scene.dataset.quotes)
     const ctrl=new AbortController(), signal=ctrl.signal
     const listen=(node,event,fn)=>node.addEventListener(event,fn,{signal})
+    const gate=$('#world-gate')
+    if(gate?.showModal){
+      listen($('[data-gate]'),'click',e=>{
+        if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||e.button)return
+        e.preventDefault()
+        gate.showModal()
+        $('nav a',gate).focus({preventScroll:true})
+      })
+      listen(gate,'click',e=>{
+        if(e.target===gate||e.target.closest('button,a'))gate.close()
+      })
+    }
     let index=0, serial=0, quoteIndex=-1, clicks=0, combo=''
     const img=$('#key-art')
     const pad=n=>String(n).padStart(2,'0')

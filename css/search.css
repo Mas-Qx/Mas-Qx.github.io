@@ -1,0 +1,105 @@
+.search-pane {
+  scroll-padding-top: 78px;
+  overscroll-behavior: contain;
+}
+.search-pane form { z-index: 1; }
+.search-status {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px 28px 8px;
+  color: var(--muted);
+  font-size: 14px;
+}
+@media (min-width: 560px) and (pointer: fine) {
+  .search-status:has(+ .results a)::after {
+    content: "↑ ↓ 选择　↵ 打开";
+    font-size: 12px;
+  }
+}
+.search-pane .results { padding-top: 0; }
+.results > a { overflow-wrap: anywhere; }
+.results > a[aria-selected="true"] {
+  background: var(--chip);
+  box-shadow: inset 3px 0 var(--pink);
+}
+.results > a[aria-selected="true"] mark { color: var(--pink); }
+.reader-body mark.search-hit {
+  color: inherit;
+  background: color-mix(in srgb, var(--pink) 24%, transparent);
+  border-radius: .16em;
+}
+.reader-body mark.search-hit.current {
+  color: #351423;
+  background: #ffca90;
+  box-shadow: 0 2px #bc457b;
+}
+.search-jump {
+  position: fixed;
+  bottom: calc(20px + env(safe-area-inset-bottom));
+  left: 50%;
+  z-index: 61;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 4px 6px;
+  max-width: calc(100% - 20px);
+  border: 1px solid var(--line);
+  border-radius: 30px;
+  background: var(--card);
+  box-shadow: var(--shadow), 0 6px 24px #13132b14;
+  font-size: 14px;
+  white-space: nowrap;
+}
+.search-jump > span {
+  margin-inline: 6px 8px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.search-jump button {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  font-size: 20px;
+  line-height: 1.3;
+}
+.search-jump button:first-child {
+  flex: 0 1 auto;
+  gap: 7px;
+  width: auto;
+  max-width: 142px;
+  min-width: 0;
+  color: var(--accent);
+  border-radius: 24px;
+  font-size: 14px;
+  padding-inline: 10px;
+}
+.search-jump button:first-child svg { width: 17px; height: 17px; }
+.search-jump button:first-child span { overflow: hidden; text-overflow: ellipsis; }
+.search-jump button:hover, .search-jump button:focus-visible {
+  color: var(--accent);
+  background: var(--chip);
+}
+@media (max-width: 1140px) {
+  .fm-mini:not([hidden]) ~ .search-jump { bottom: calc(94px + env(safe-area-inset-bottom)); }
+}
+@media (max-width: 560px) {
+  .search-pane { margin-top: 5dvh; max-height: 86dvh; }
+  .search-jump { bottom: calc(10px + env(safe-area-inset-bottom)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .search-pane[open] { animation: none; }
+}
+@media print {
+  .search-jump { display: none; }
+  .reader-body mark.search-hit, .reader-body mark.search-hit.current {
+    color: inherit;
+    background: none;
+    box-shadow: none;
+  }
+}

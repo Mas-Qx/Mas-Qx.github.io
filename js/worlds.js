@@ -36,7 +36,7 @@
           link.dataset.paperModule='';
           document.head.append(link);
         }
-        import('./collection.js?v=6').then(module => {
+        import('./collection.js?v=7').then(module => {
           if (!closed && root.isConnected) stop = module.mountReader(root, fail, latestCatalog?.until>Date.now()?latestCatalog.items:null);
         }).catch(() => {
           fail('作品阅读器加载失败，请重新加载。');
@@ -321,6 +321,7 @@
         const replacement = shows.find(show => !show.hidden && show.dataset.show === focused.show);
         (replacement || selected).focus({preventScroll:true});
       }
+      document.dispatchEvent(new Event('glow:content'));
     }
     renderList();
     const stop = refresh(root, 'anime', replaceShows);
