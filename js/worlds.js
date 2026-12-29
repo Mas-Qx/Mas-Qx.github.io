@@ -3,6 +3,11 @@
 
   // Navigation replaces #view, including all event targets used by these pages.
   let dispose, latestCatalog;
+  // A result may point to a newly published page absent from the built HTML.
+  document.addEventListener('glow:search-catalog', event => {
+    const items = window.GlowContent.clean('anime',event.detail);
+    latestCatalog = {items, until:Date.now()+45000};
+  });
   document.addEventListener('glow:leave', () => {
     dispose?.();
     dispose = null;
@@ -36,8 +41,9 @@
           link.dataset.paperModule='';
           document.head.append(link);
         }
-        import('./collection.js?v=8').then(module => {
-          if (!closed && root.isConnected) stop = module.mountReader(root, fail, latestCatalog?.until>Date.now()?latestCatalog.items:null);
+        import('./collection.js?v=9').then(module => {
+          const shelf=()=>latestCatalog?.until>Date.now()?latestCatalog.items:null;
+          if (!closed && root.isConnected) stop = module.mountReader(root, fail, shelf);
         }).catch(() => {
           fail('作品阅读器加载失败，请重新加载。');
         });

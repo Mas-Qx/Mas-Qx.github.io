@@ -41,7 +41,7 @@ async function loadPaper(){
     waiting.abort()
   }
 }
-export function mountBook(host,row,{preview,chapter,page=1,classic}){
+export function mountBook(host,row,{preview,chapter,page=1,classic,onVisit}){
   const path=location.pathname+location.search
   const here=()=>preview||location.pathname+location.search===path
   const list=row.detail.chapters, people=row.detail.characters||[]
@@ -294,6 +294,10 @@ export function mountBook(host,row,{preview,chapter,page=1,classic}){
     leaf().scrollTop=saved?.top||0
     announce(heading())
     if(!preview)document.title=heading()+' · '+sign+' · Firefly'
+    // Every screen-width continuation belongs to a single authored page.
+    if(view==='note')onVisit?.('#chapter/'+current+(inner>1?'/'+inner:''))
+    if(view==='person')onVisit?.('#character/'+person+'/1')
+    if(view==='title')onVisit?.(current>1||location.hash==='#page/1'?'#page/'+current:'')
   }
   function hash(){
     if(view==='note')return '#chapter/'+current+(inner>1||part>1?'/'+inner:'')+(part>1?'/'+part:'')

@@ -236,7 +236,7 @@
   }
   // Online data can replace a list after its static copy was mounted. Reapply
   // the original offset only until the reader actually starts interacting.
-  function settle(state,query){
+  function settle(state,query,resume){
     restoring?.abort()
     const ctrl=restoring=new AbortController(), signal=ctrl.signal
     const cancel=()=>ctrl.abort()
@@ -249,7 +249,8 @@
       },{signal})
     }
     position(loaded.hash,state)
-    if(query)window.GlowSearch?.locate(query)
+    if(resume)window.GlowSearch?.resume(resume)
+    else if(query)window.GlowSearch?.locate(query)
     else if(state?.search)window.GlowSearch?.restore(state.search)
     scrollState()
   }
@@ -323,7 +324,7 @@
       next.focus({preventScroll:true})
       const restored=pop?positions.get(current.visit):from
       mount(restored)
-      settle(restored,query)
+      settle(restored,query,link?.dataset.searchResume)
       enterView(next,backwards)
     }catch(err){
       if(!request.signal.aborted)location.assign(url.href)
@@ -353,9 +354,10 @@
       loaded=url
       if(search||from){
         window.GlowSearch?.close()
+        if(search)document.dispatchEvent(new Event('glow:search-route'))
         if(from)restoreView(from)
         sourceLink()
-        settle(from,a.dataset.searchQuery)
+        settle(from,a.dataset.searchQuery,a.dataset.searchResume)
         return
       }
       const target=fragment(url.hash)
