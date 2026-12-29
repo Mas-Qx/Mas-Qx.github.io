@@ -1,0 +1,160 @@
+/* Keep the article list visible while the writing and preview panes share the remaining space. */
+@media (min-width:1120px) {
+  .cm-page[data-kind=posts] .cm-wrap { width:min(1640px,95%) }
+  .cm-page[data-kind=posts] #cm-work { grid-template-columns:clamp(240px,20vw,310px) minmax(0,1fr); gap:18px }
+  .cm-page[data-kind=posts] .cm-panel { padding:clamp(18px,1.55vw,28px) }
+  .cm-page[data-kind=posts] .cm-item { gap:9px; padding:9px }
+  .cm-page[data-kind=posts] .cm-thumb { width:54px }
+}
+.cm-post-desk {
+  --pd-height:clamp(320px,53dvh,850px);
+  --pd-paper:color-mix(in srgb,var(--card) 86%,transparent);
+  display:grid;
+  grid-template-columns:minmax(0,1fr);
+  gap:10px;
+  min-width:0;
+  scroll-margin-top:calc(var(--nav) + 12px);
+}
+.pd-head,.pd-modes,.pd-preview-head { display:flex; align-items:center; gap:10px }
+.pd-head { flex-wrap:wrap; min-width:0; font-size:14px }
+.pd-label { font-weight:650; cursor:text }
+.pd-stats { flex:1; min-width:max-content; color:var(--muted); font-size:13px; font-variant-numeric:tabular-nums }
+.cm-wrap .pd-head select { width:98px; max-width:100%; padding:6px 9px; text-overflow:ellipsis; min-height:36px }
+.pd-modes { gap:2px; border-radius:12px; padding:3px; background:var(--cm-inner); border:1px solid var(--line) }
+.pd-head button,.pd-preview-head button,.pd-retry { padding:5px 12px; border-radius:9px; color:var(--muted); font-weight:550; line-height:1.45 }
+.pd-modes button[aria-pressed=true] { background:var(--rose); color:#fff; box-shadow:0 2px 8px #78145216 }
+.pd-head button[aria-pressed=false]:hover,.pd-preview-head button:hover { background:var(--cm-wash) }
+.pd-head .pd-focus { min-height:36px; border:1px solid var(--line); color:var(--accent); background:var(--cm-inner) }
+.pd-focus[aria-pressed=true],.pd-retry { background:var(--chip); color:var(--accent) }
+.pd-surface {
+  display:grid;
+  min-width:0;
+  grid-template-columns:minmax(0,1fr);
+  background:var(--pd-paper);
+  border:1px solid var(--line);
+  border-radius:15px;
+  overflow:hidden;
+}
+.cm-post-desk[data-mode=split] .pd-surface { grid-template-columns:repeat(2,minmax(0,1fr)) }
+.cm-post-desk[data-mode=split] .pd-preview { border-inline-start:1px solid var(--line) }
+.pd-surface .pd-source,.pd-preview {
+  display:grid;
+  grid-template-columns:minmax(0,1fr);
+  grid-template-rows:50px var(--pd-height);
+  min-width:0;
+  gap:0;
+}
+.cm-post-desk .cm-md-tools,.pd-preview-head {
+  display:flex;
+  flex-wrap:nowrap;
+  gap:4px;
+  align-items:center;
+  overflow:auto hidden;
+  overscroll-behavior-inline:contain;
+  padding:5px 8px;
+  border-bottom:1px solid var(--line);
+  background:var(--cm-inner);
+  scrollbar-width:thin;
+  scrollbar-color:var(--line) transparent;
+}
+.cm-post-desk .cm-md-tools > * { flex-shrink:0 }
+.cm-post-desk .cm-md-tools button,.cm-post-desk .cm-md-tools select {
+  font-size:13px;
+  line-height:1.4;
+  font-weight:600;
+  padding:5px 7px;
+  min-width:30px;
+  min-height:33px;
+  width:auto;
+  border-radius:8px;
+  border-color:transparent;
+  background:transparent;
+  white-space:nowrap;
+  outline-offset:-2px;
+}
+.cm-post-desk .cm-md-tools select { width:65px; color:var(--ink) }
+.cm-post-desk .cm-md-tools .cm-upload { background:var(--cm-wash); gap:4px }
+.cm-post-desk .cm-md-tools button:hover,.cm-post-desk .cm-md-tools select:hover { background:var(--chip); color:var(--accent) }
+.cm-post-desk .cm-md-tools [data-format=bold] { font-weight:800; font-size:16px }
+.cm-post-desk .cm-md-tools [data-format=italic] { font:bold italic 17px/1.35 Georgia,serif }
+.pd-pad { position:relative; min-width:0; min-height:0 }
+[data-kind=posts] .pd-pad :is(.pd-measure,textarea[name=body]) {
+  width:100%;
+  min-width:0;
+  padding:16px 18px;
+  font:400 15px/1.85 Consolas,'Microsoft YaHei',monospace;
+  border:0;
+  border-radius:0;
+  background:transparent;
+  tab-size:2;
+  white-space:pre-wrap;
+  word-break:normal;
+  overflow-wrap:anywhere;
+  overflow-y:auto;
+  scrollbar-width:thin;
+  scrollbar-gutter:stable;
+}
+[data-kind=posts] .pd-pad textarea[name=body] {
+  display:block;
+  resize:none;
+  height:100%;
+  caret-color:var(--pink);
+}
+[data-kind=posts] .pd-pad textarea[name=body]:focus-visible,.cm-post-desk .reader-body:focus-visible { outline:2px solid var(--pink); outline-offset:-2px }
+.pd-measure { position:absolute; inset:0 0 auto; height:1px; visibility:hidden; pointer-events:none }
+.pd-preview-head { justify-content:space-between; padding-inline:18px 10px; font-size:13px; color:var(--muted); font-weight:550 }
+.pd-preview-head span::before { content:"✦"; color:var(--pink); margin-right:7px }
+.pd-preview-head button { padding:5px 8px; font-size:13px; outline-offset:-2px }
+.pd-preview-head button[aria-pressed=true] { color:var(--accent); background:var(--chip) }
+.cm-post-desk .pd-preview .reader-body {
+  min-height:0;
+  width:min(100%,810px);
+  margin:auto;
+  height:100%;
+  overflow:auto;
+  scrollbar-width:thin;
+  padding:17px clamp(14px,1.45vw,26px) 44px;
+  overflow-anchor:none;
+}
+.pd-empty { color:var(--muted); font-size:15px }
+.pd-retry { font-size:14px }
+.cm-post-desk > .cm-note { line-height:1.65 }
+/* The bottom draft and publish controls stay reachable. Hiding the form for
+   full preview or locking the admin page restores its usual layout. */
+.cm-page[data-kind=posts]:has(#admin:not([hidden]) #cm-form:not([hidden]) .cm-post-desk[data-focus]) {
+  --nav:0px;
+}
+#admin:has(#cm-form:not([hidden]) .cm-post-desk[data-focus]) :is(.mast,.admin-state,.cm-heading,.cm-side,.cm-bar,#cm-form > :not(.cm-post-desk)) { display:none }
+#admin:has(#cm-form:not([hidden]) .cm-post-desk[data-focus]) .cm-wrap { width:min(1520px,96%); padding-block:12px }
+#admin:has(#cm-form:not([hidden]) .cm-post-desk[data-focus]) #cm-work { grid-template-columns:minmax(0,1fr) }
+#admin:has(#cm-form:not([hidden]) .cm-post-desk[data-focus]) .cm-panel { padding:14px }
+#admin:has(#cm-form:not([hidden]) .cm-post-desk[data-focus]) .cm-bottom { margin-top:10px }
+.cm-post-desk[data-focus] { --pd-height:max(280px,calc(100dvh - 252px)) }
+.cm-post-desk[data-focus]:not([data-mode=split]) { width:min(100%,960px); margin-inline:auto }
+.cm-post-desk[data-focus] > .cm-note { display:none }
+@media (max-width:900px) {
+  .pd-head { gap:7px }
+  .pd-head button { padding-inline:11px }
+  .pd-head .pd-outline { width:90px }
+}
+@media (max-width:760px) {
+  .cm-post-desk { --pd-height:clamp(255px,45dvh,600px) }
+  .cm-post-desk[data-focus] { --pd-height:max(220px,calc(100dvh - 328px)) }
+  .cm-post-desk .pd-head { display:grid; grid-template-columns:auto minmax(0,1fr) auto; gap:8px }
+  .pd-head .pd-outline { width:min(96px,28vw); font-size:14px; min-height:40px }
+  .pd-stats { font-size:12px; min-width:0 }
+  .pd-modes { grid-column:1 / 3; justify-self:start }
+  .pd-head button { min-height:36px; padding-inline:10px }
+  .pd-head .pd-focus { min-height:42px; justify-self:end }
+  .cm-post-desk .cm-md-tools { gap:3px; padding-inline:5px }
+  .cm-post-desk .cm-md-tools button,.cm-post-desk .cm-md-tools select { min-height:39px; min-width:34px }
+  .cm-post-desk .cm-md-tools .cm-picker { order:-1 }
+  [data-kind=posts] .pd-pad :is(.pd-measure,textarea[name=body]) { font-size:16px; padding:12px }
+  .cm-post-desk .pd-preview .reader-body { padding:12px 13px 30px }
+  .pd-preview-head { padding-inline:14px }
+}
+@media (max-width:380px) {
+  .pd-label { display:none }
+  .pd-stats { grid-column:1/3 }
+  .pd-head .pd-outline { grid-column:3 }
+}

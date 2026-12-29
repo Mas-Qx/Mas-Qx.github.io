@@ -1,6 +1,7 @@
 import {serialize,publishContent} from './content-remote.js?v=7'
 import {base,createStaging,prepareImage,accept} from './editor-images.js?v=4'
-export function mount(){
+import {mountPostDesk} from './post-desk.js?v=1'
+export function mount(onEdit=()=>{}){
 const $=s=>document.querySelector(s)
 const kind=document.body.dataset.kind
 const isPost=kind==='posts',isLink=kind==='links'
@@ -44,22 +45,34 @@ const label=x=>isPost?[x.meta.date.split(/[T ]/)[0],[x.meta.categories].flat(2).
 const today=()=>new Date(Date.now()+8*3600000).toISOString().slice(0,19).replace('T',' ')
 const tagsOf=s=>s.split(/[,，]/).map(v=>v.trim()).filter(Boolean)
 const equal=(a,b)=>JSON.stringify(a)===JSON.stringify(b)
+function showChange(button,item,index){
+  const source=isLink?saved[folder]?.link_list:saved
+  const before=isPost?source.find(p=>p.file===item.file):source?.[index]
+  const pending=!equal(before,item)
+  button.toggleAttribute('data-unpublished',pending)
+  if(pending)button.title='有待发布的改动'
+  else button.removeAttribute('title')
+}
 const setTheme=theme=>{document.documentElement.dataset.theme=theme}
 $('#cm-theme').onclick=()=>setTheme(document.documentElement.dataset.theme==='dark'?'light':'dark')
 function message(text,error=false){
   state.textContent=text
+  state.toggleAttribute('data-ed-summary',text==='修改尚未发布')
   state.classList.toggle('pf-error',error)
 }
 function update(){
+  const wasDirty=dirty
   dirty=!equal(items,saved)
+  if(dirty||wasDirty)onEdit()
   reset.disabled=!dirty
   save.disabled=!dirty||processing
-  message(dirty?'有未保存的修改':'当前没有未保存的修改')
+  message(dirty?'修改尚未发布':'暂无待发布的修改')
   $('#cm-title').textContent=chosen()?title(chosen()):'编辑分组'
   const count=isLink?items.reduce((n,g)=>n+g.link_list.length,0):items.length
   $('#cm-count').textContent=count+' '+({anime:'部',links:'个',quotes:'条',posts:'篇'})[kind]
   const entry=$('.cm-item[aria-current=true]')
   if(entry&&chosen()){
+    showChange(entry,chosen(),selected)
     entry.querySelector('strong').textContent=title(chosen())
     entry.querySelector('small').textContent=label(chosen())
   }
@@ -88,6 +101,7 @@ function renderList(){
   for(const [i,x] of current().entries()){
     if(q&&![title(x),label(x),x.link,x.quote,x.meta?.tags,x.body].join(' ').toLowerCase().includes(q))continue
     const b=action('',()=>{selected=i;openEntry()},'cm-item')
+    showChange(b,x,i)
     b.setAttribute('aria-current',i===selected)
     const copy=make('span','cm-label')
     copy.append(make('strong','',title(x)),make('small','',label(x)))
@@ -402,7 +416,7 @@ function animeFields(x){
         if(active.offsetTop+active.offsetHeight>index.clientHeight+index.scrollTop)
           index.scrollTop=active.offsetTop+active.offsetHeight-index.clientHeight
       })
-      const refresh=()=>chip(item,i,active)
+      const refresh=()=>{chip(item,i,active);onImagesChanged?.()}
       function reorder(dir){
         if(busy()||!entries[i+dir])return
         entries.splice(i+dir,0,...entries.splice(i,1))
@@ -495,7 +509,7 @@ function animeFields(x){
     next.dataset.step='1'
     select.onchange=()=>{if(busy())select.value=String(chapterIndex);else render(Number(select.value))}
     nav.append(previous,select,next)
-    const help=make('p','cm-note','每节可放 1 至 100 张内页，调序后自动编号。正文太长会自动续页，想在下一页换图时，请点「添加内页」。')
+    const help=make('p','cm-note','正文较长时，绘本会自动续页。想换一幅插画时，可在正文里选定下一页的开头，点击「从这里分页」。')
     section.append(heading,help,nav,edit)
     const optionLabel=(c,i)=>'第 '+(i+1)+' 节　'+(c.title||'待填写节名')
     function pageEditor(entry){
@@ -505,14 +519,53 @@ function animeFields(x){
       const picker=make('div','cm-sheet-nav'),choose=make('select')
       choose.setAttribute('aria-label','选择内页')
       const fields=make('div','cm-page-entry')
-      const hint=make('p','cm-note')
-      const labelOf=(page,n)=>{
-        const text=page.heading||page.body?.trim()||page.illustrations?.[0]?.caption||
-          (page.illustrations?.length?'插画':page.spoiler?.trim()?'含剧透':'待填写')
-        return '第 '+(n+1)+' 页　'+text.slice(0,26).replace(/\s+/g,' ')
+      const rail=make('div','cm-leaf-rail')
+      rail.setAttribute('role','group')
+      rail.setAttribute('aria-label','按缩略图选择内页')
+      rail.onkeydown=e=>{
+        if(e.altKey||e.ctrlKey||e.metaKey||e.shiftKey)return
+        const n=pageAt(entry)
+        const target={ArrowLeft:n-1,ArrowRight:n+1,Home:0,End:rail.children.length-1}[e.key]
+        if(!Number.isInteger(target))return
+        e.preventDefault()
+        rail.children[target]?.click()
       }
-      const addPage=action('＋ 添加内页',()=>{
-        if(busy()||pagesOf(entry).length>=100)return
+      const notice=make('div','cm-leaf-notice'),reason=make('span')
+      reason.setAttribute('role','status')
+      const stats=[]
+      const wordCount=text=>Array.from((text||'').replace(/\s/g,'')).length
+      // An image-only spread and a spoiler-only spread are both valid.
+      function inspect(page){
+        const pictures=page.illustrations||[]
+        const invalid=pictures.findIndex(pic=>!window.GlowContent.url(pic.image)||pic.image.startsWith('https:///'))
+        const problem=invalid>=0?'请补全插画 '+(invalid+1)+' 的图片地址':
+          !pictures.length&&!page.body?.trim()&&!page.spoiler?.trim()?'请填写手记或添加插画':''
+        return {words:wordCount(page.body),photos:pictures.length,invalid,problem}
+      }
+      const firstIssue=()=>stats[pageAt(entry)].problem?pageAt(entry):stats.findIndex(s=>s.problem)
+      const fix=action('去填写',()=>{
+        if(busy())return
+        if(!entry.title?.trim()){edit.querySelector('[name=title]').focus();return}
+        const n=firstIssue()
+        if(n<0)return
+        const {invalid}=stats[n]
+        if(invalid>=0)artPositions.set(pagesOf(entry)[n],invalid)
+        display(n)
+        fields.querySelector(invalid>=0?'[name=image]':'[name=body]').focus()
+      })
+      notice.append(reason,fix)
+      function summary(){
+        const n=firstIssue()
+        const issue=!entry.title?.trim()?'请填写扉页节名':
+          n<0?'':'第 '+(n+1)+' 页 · '+stats[n].problem
+        if(reason.textContent!==issue)reason.textContent=issue
+        notice.hidden=!issue
+        total.textContent='本节 '+stats.length+' 页 · 正文 '+stats.reduce((acc,s)=>acc+s.words,0)+' 字'
+      }
+      edit.querySelector('[name=title]').addEventListener('input',summary)
+      // Keep the original single-page representation until a second page
+      // is actually requested. Only move fields accepted by the page schema.
+      function ensurePages(){
         if(!entry.pages){
           const first={}
           for(const key of ['heading','body','spoiler','illustrations']){
@@ -523,10 +576,19 @@ function animeFields(x){
           if(artPositions.has(entry))artPositions.set(first,artPositions.get(entry))
           entry.pages=[first]
         }
-        entry.pages.push({})
-        display(entry.pages.length-1)
+        return entry.pages
+      }
+      function insert(at,page){
+        ensurePages().splice(at,0,page)
+        display(at)
         update()
-        fields.querySelector('[name=body]').focus()
+        const body=fields.querySelector('[name=body]')
+        body.focus()
+        body.setSelectionRange(0,0)
+      }
+      const addPage=action('＋ 添加内页',()=>{
+        if(busy()||pagesOf(entry).length>=100)return
+        insert(pagesOf(entry).length,{})
       },'cm-detail-add')
       addPage.dataset.addItem='pages'
       bar.append(total,addPage)
@@ -539,15 +601,64 @@ function animeFields(x){
       next.dataset.step='1'
       choose.onchange=()=>{if(busy())choose.value=String(pageAt(entry));else display(Number(choose.value))}
       picker.append(prev,choose,next)
-      pages.append(bar,picker,fields)
+      pages.append(bar,rail,picker,notice,fields)
+      function refreshLeaf(page,i,showImage=true){
+        const data=stats[i]=inspect(page)
+        const button=rail.children[i]
+        const text=page.heading?.trim()||page.body?.trim()||page.illustrations?.[0]?.caption?.trim()||
+          (data.photos?'插画':page.spoiler?.trim()?'含剧透':'待填写')
+        const label='第 '+(i+1)+' 页　'+text.slice(0,26).replace(/\s+/g,' ')
+        const meta=data.words+' 字 · '+data.photos+' 图'
+        choose.options[i].text=label+(data.problem?'（待补）':'')
+        button.setAttribute('aria-label',label+'，'+meta+(data.problem?'，'+data.problem:''))
+        button.toggleAttribute('data-incomplete',Boolean(data.problem))
+        button.querySelector('strong').textContent='第 '+(i+1)+' 页'+(data.problem?' · 待补':'')
+        button.querySelector('.cm-leaf-title').textContent=text.slice(0,60)
+        button.querySelector('small').textContent=meta
+        const src=data.invalid===0?'':page.illustrations?.[0]?.image||''
+        if(!showImage)return
+        if(button.firstChild.dataset.image!==src){
+          const art=picture(x,i,'cm-leaf-art',src)
+          art.dataset.image=src
+          button.firstChild.replaceWith(art)
+        }
+      }
+      function renderStrip(list,n){
+        stats.length=list.length
+        rail.replaceChildren()
+        choose.replaceChildren()
+        for(const [i,page] of list.entries()){
+          const button=action('',()=>{
+            if(busy()||i===pageAt(entry))return
+            display(i)
+            rail.children[i].focus({preventScroll:true})
+          },'cm-leaf')
+          button.tabIndex=i===n?0:-1
+          button.setAttribute('aria-pressed',String(i===n))
+          const info=make('span','cm-leaf-info')
+          info.append(make('strong'),make('span','cm-leaf-title'),make('small'))
+          button.append(make('span'),info)
+          rail.append(button)
+          choose.add(new Option('',String(i)))
+          refreshLeaf(page,i)
+        }
+        choose.value=String(n)
+        summary()
+        // Scroll only the thumbnail rail, never the page the author is typing on.
+        queueMicrotask(()=>{
+          if(!rail.isConnected)return
+          const active=rail.children[pageAt(entry)]
+          const left=active.offsetLeft,right=left+active.offsetWidth
+          if(left<rail.scrollLeft)rail.scrollLeft=left
+          else if(right>rail.scrollLeft+rail.clientWidth)rail.scrollLeft=right-rail.clientWidth
+        })
+      }
       function display(at){
         const list=pagesOf(entry)
         const n=Math.max(0,Math.min(at,list.length-1)),page=list[n]
         pagePositions.set(entry,n)
-        total.textContent='本节内页 · '+list.length
         addPage.disabled=list.length>=100
-        choose.replaceChildren(...list.map((p,i)=>new Option(labelOf(p,i),String(i))))
-        choose.value=String(n)
+        renderStrip(list,n)
         prev.disabled=!n
         next.disabled=n===list.length-1
         function move(dir){
@@ -570,24 +681,58 @@ function animeFields(x){
         },'cm-danger')
         remove.dataset.deleteItem='pages'
         remove.disabled=list.length===1
+        remove.title=remove.disabled?'每节至少保留一页':'删除本页的文字和插画'
+        const duplicate=action('复制本页',()=>{
+          if(busy()||list.length>=100)return
+          insert(n+1,structuredClone(ensurePages()[n]))
+        })
+        duplicate.dataset.duplicatePage=''
+        duplicate.disabled=addPage.disabled
+        duplicate.title='在下一页复制本页文字和插画，可分别修改'
         const ops=make('div','cm-child-actions')
-        ops.append(make('strong','','第 '+(n+1)+' 页'),up,down,remove)
-        hint.textContent=list.length===1?'每节至少保留一页。如需整节移除，请使用上方的「删除本节」。':''
-        hint.hidden=list.length>1
-        const relabel=()=>{choose.options[n].text=labelOf(page,n)}
+        ops.append(make('strong','','第 '+(n+1)+' 页'),up,down,duplicate,remove)
         const count=make('small','cm-note')
-        function recount(){
-          count.textContent=Array.from((page.body||'').replace(/\s/g,'')).length+' 字'
-          relabel()
+        function relabel(){
+          refreshLeaf(page,n)
+          count.textContent=stats[n].words+' 字'
+          summary()
         }
-        const body=field(page,'body','本页正文',{lines:6,max:50000,hint:'记录你在这一页想说的话…',onedit:recount})
+        const body=field(page,'body','本页正文',{lines:8,max:50000,hint:'记录你在这一页想说的话…',onedit:relabel})
         body.firstChild.classList.add('cm-page-length')
         body.firstChild.append(count)
-        recount()
-        fields.replaceChildren(ops,hint,
+        const input=body.querySelector('textarea')
+        const splitBar=make('div','cm-leaf-split')
+        const tip=make('span','cm-note')
+        const split=action('从这里分页',()=>{
+          if(busy()||list.length>=100)return
+          const value=page.body||''
+          // The textarea normalizes CRLF. Keep every original character in
+          // imported hand-written notes when splitting an untouched page.
+          let cut=input.selectionStart
+          for(let i=0;i<cut;i++)if(value[i]==='\r'&&value[i+1]==='\n'){cut++;i++}
+          const left=value.slice(0,cut),right=value.slice(cut)
+          if(!left.trim()||!right.trim()||value.codePointAt(cut-1)>0xffff){
+            tip.textContent='请把光标放在两段文字之间再分页。'
+            input.focus()
+            return
+          }
+          ensurePages()[n].body=left
+          insert(n+1,{body:right})
+        })
+        split.dataset.splitPage=''
+        split.disabled=addPage.disabled
+        tip.textContent=split.disabled?'每节最多 100 页。':'光标后的文字移到新页，标题、插画和剧透留在本页。'
+        splitBar.append(tip,split)
+        const art=collection('illustrations',page,relabel)
+        // Validate a pasted address now; only load it once the change commits.
+        art.addEventListener('input',e=>{
+          if(e.target.name==='image'){refreshLeaf(page,n,false);summary()}
+        })
+        fields.replaceChildren(ops,
           field(page,'heading','本页标题（选填）',{max:160,onedit:relabel}),body,
+          splitBar,
           field(page,'spoiler','剧透内容（默认折叠）',{lines:3,max:50000,hint:'读者展开即可查看，请勿填写私密信息。',onedit:relabel}),
-          collection('illustrations',page,relabel))
+          art)
       }
       display(pageAt(entry))
       return pages
@@ -628,8 +773,8 @@ function animeFields(x){
       ops.append(make('strong','','第 '+(i+1)+' 节'),up,down,remove)
       edit.append(ops,
         row(field(entry,'title','扉页节名（必填）',{max:160,hint:'不用写页码',onedit:()=>{select.options[i].text=optionLabel(entry,i)}}),
-          field(entry,'location','地点（选填）',{max:160,hint:'例如 无名之森'})),
-        pageEditor(entry))
+          field(entry,'location','地点（选填）',{max:160,hint:'例如 无名之森'})))
+      edit.append(pageEditor(entry))
     }
     render(chapterIndex)
     return section
@@ -680,6 +825,7 @@ function linkFields(x){
   }
   form.append(settings)
 }
+let closePostDesk
 function postFields(x){
   const m=x.meta
   const isNew=!saved.some(p=>p.file===x.file)
@@ -696,37 +842,26 @@ function postFields(x){
     imageField(m,'cover','封面（选填）'),row(cats,field(m,'tags','标签 · 逗号分隔',{value:m.tags.join('，'),convert:tagsOf})),
     row(field(m,'progress','写作进度',{max:120,hint:'例如 连载中'}),field(m,'sticky','置顶权重',{type:'number',value:m.sticky??0})),
     row(date,file))
-  const body=field(x,'body','正文 · Markdown',{lines:17,hint:'在这里写下你的故事…'})
-  const toolbar=make('div','cm-md-tools')
-  const input=body.querySelector('textarea')
-  input.spellcheck=false
-  for(const [name,l,r,example] of [['标题','\n## ','\n','标题'],['加粗','**','**','文字'],['链接','[','](https://)','链接文字'],['图片链接','![','](/img/)','图片说明'],['引用','\n> ','\n','摘录'],['代码','\n~~~\n','\n~~~\n','代码'],['公式','$','$','a+b']]){
-    toolbar.append(action(name,()=>{
-      const {selectionStart:a,selectionEnd:b}=input
-      const text=input.value.slice(a,b)||example
-      input.setRangeText(l+text+r,a,b,'end')
-      input.focus()
-      input.setSelectionRange(a+l.length,a+l.length+text.length)
-      input.oninput()
-    }))
-  }
-  toolbar.append(localPicker(body,input,true,(urls,a,b)=>{
+  const body=make('section','cm-post-desk')
+  const input=field(x,'body','正文',{lines:17,hint:'在这里写下你的故事…'}).querySelector('textarea')
+  const upload=localPicker(body,input,true,(urls,a,b)=>{
     const selected=input.value.slice(a,b).replace(/[\[\]\\\r\n]/g,' ').trim()
     const md=urls.map((url,i)=>'!['+(i===0&&selected?selected:'图片')+']('+url+')').join('\n\n')
     input.setRangeText(md,a,b,'end')
     input.focus()
-    input.oninput()
-  }))
-  body.insertBefore(toolbar,input)
-  body.append(make('small','cm-note','可直接粘贴截图或拖入多张图片。静态图会自动优化，动图请控制在 4 MB 以内。'))
+    input.dispatchEvent(new window.Event('input',{bubbles:true}))
+  },{label:'插图'})
   form.append(field(m,'title','文章标题',{max:250}),details,body,
-    make('p','cm-note','发布后正文和历史版本都会公开。未发布的修改只在此页面保留。新文章会先提供在线阅读链接，下次 Hexo 发布后生成正式地址。'))
+    make('p','cm-note','文章及历史版本会在发布后公开。新文章先提供在线阅读链接，下次 Hexo 发布后生成正式地址。'))
+  closePostDesk=mountPostDesk(body,input,upload,media.preview)
 }
 function draw(){
+  closePostDesk?.()
+  closePostDesk=null
   ++renderId
   preview.hidden=true
   form.hidden=false
-  $('#cm-peek span').textContent='预览'
+  $('#cm-peek span').textContent=isPost?'全文预览':'预览'
   const x=chosen()
   form.replaceChildren()
   $('#cm-del').disabled=!x||(!isLink&&items.length===1)
@@ -766,7 +901,7 @@ function check(){
   }
 }
 async function peek(){
-  if(!preview.hidden){preview.hidden=true;form.hidden=false;$('#cm-peek span').textContent='预览';return}
+  if(!preview.hidden){preview.hidden=true;form.hidden=false;$('#cm-peek span').textContent=isPost?'全文预览':'预览';return}
   if(!check())return
   const id=++renderId,x=chosen()
   const panel=make('div',isPost?'cm-article':'cm-sample')
@@ -869,7 +1004,7 @@ function resetSource(data){
   saved=data.items
   loadDraft(structuredClone(saved))
 }
-function loadDraft(draft){
+function loadDraft(draft,position){
   // Old downloads of the same work predate chapters. An explicit empty
   // array, unlike a missing property, means the author removed all pages.
   if(kind==='anime'){
@@ -883,14 +1018,40 @@ function loadDraft(draft){
   items=draft
   selected=folder=0
   if(isLink)folder=Math.max(0,items.findIndex(g=>g.class_name.endsWith('友情链接')))
+  if(position){
+    if(isLink&&items[position.folder])folder=position.folder
+    if(current()[position.selected])selected=position.selected
+    const chapter=chosen()?.detail?.chapters?.[position.chapter]
+    if(chapter){
+      chapterIndex=position.chapter
+      if(pagesOf(chapter)[position.page])pagePositions.set(chapter,position.page)
+    }
+  }
   search.value=''
   root.hidden=false
   renderList();draw()
+  if(position){
+    root.classList.add('cm-detail')
+    const tab=Array.from(form.querySelectorAll('[data-detail-tab]')).find(b=>b.dataset.detailTab===position.tab)
+    if(tab&&tab.getAttribute('aria-pressed')!=='true')tab.click()
+    const input=form.querySelector('textarea[name=body]')
+    if(input&&position.caret){
+      input.setSelectionRange(position.caret.start,position.caret.end)
+      input.scrollTop=position.caret.top
+    }
+  }
   loading.hidden=true;$('.cm-top').hidden=$('.cm-bottom').hidden=false
 }
 return {
   dirty:()=>dirty,active:()=>processing||form.contains(document.activeElement)||!preview.hidden,
-  attachments,restoreImages:media.restore,imageRefs:()=>media.refs(items),
+  processing:()=>processing,
+  position(){
+    const input=form.querySelector('textarea[name=body]')
+    const caret=input?{start:input.selectionStart,end:input.selectionEnd,top:input.scrollTop}:null
+    return {folder,selected,caret,chapter:chapterIndex,page:pageAt(chosen()?.detail?.chapters?.[chapterIndex]),
+      tab:form.querySelector('[data-detail-tab][aria-pressed=true]')?.dataset.detailTab}
+  },
+  attachments,restoreImages:media.restore,clearImages:media.clear,imageRefs:()=>media.refs(items),
   original:()=>saved,draft:()=>items,serialize:()=>serialize(kind,items),
   open(data){initActions();setupPublish();resetSource(data)},
   replace:resetSource,loadDraft,
@@ -908,6 +1069,6 @@ return {
       state.append(' ',link)
     }
   },
-  dispose(){++renderId;media.clear()}
+  dispose(){++renderId;closePostDesk?.();media.clear()}
 }
 }

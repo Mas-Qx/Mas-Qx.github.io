@@ -20,7 +20,39 @@ function storage(mode,action){
   })
 }
 export const binding=()=>storage('readonly',s=>s.get('owner'))
-export const forget=()=>storage('readwrite',s=>s.delete('owner'))
+const sections=['about','anime','posts','links','quotes']
+function resetOwner(s,owner){
+  for(const section of sections)s.delete('draft:'+section)
+  return owner?s.put(owner,'owner'):s.delete('owner')
+}
+export const forget=()=>storage('readwrite',s=>resetOwner(s))
+// The owner check and compare-and-swap run in one IndexedDB transaction.
+// A stale tab cannot replace a newer draft or write after a rebind.
+function draftStorage(salt){
+  return (kind,expected,next)=>{
+    if(!sections.includes(kind))throw Error('未知栏目。')
+    const name='draft:'+kind,read=expected===undefined
+    return storage(read?'readonly':'readwrite',s=>{
+      const result={result:{conflict:true}}
+      const owner=s.get('owner')
+      owner.onsuccess=()=>{
+        const current=owner.result?.salt
+        if(current?.length!==salt.length||!salt.every((b,i)=>current[i]===b))return
+        const request=s.get(name)
+        request.onsuccess=()=>{
+          const data=request.result
+          if(!read){
+            if((data?.id||null)!==expected)return
+            if(next)s.put(next,name)
+            else s.delete(name)
+          }
+          result.result={data}
+        }
+      }
+      return result
+    })
+  }
+}
 function account(login){
   if(login.trim().toLowerCase()!==owner.toLowerCase())throw Error('账号与本站管理员不匹配。')
 }
@@ -49,7 +81,7 @@ async function verifyOwner(token){
     throw e
   }finally{clearTimeout(timeout)}
 }
-export async function bind(login,password,repeat,token){
+export async function bind(login,password,repeat,token,unlocked){
   account(login)
   if(!validToken(token))throw Error('请粘贴 GitHub 生成的细粒度令牌（github_pat_ 开头）。')
   if(password.trim().length<12||password.length>256||password.includes('github_pat_'))throw Error('请设置至少 12 个字符的独立博客密码。')
@@ -59,10 +91,11 @@ export async function bind(login,password,repeat,token){
   const iv=crypto.getRandomValues(new Uint8Array(12))
   const key=await derive(password,salt)
   const box=await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:context},key,encoder.encode(token))
-  await storage('readwrite',s=>s.put({version:1,iv,salt,box},'owner'))
+  await storage('readwrite',s=>resetOwner(s,{version:1,iv,salt,box}))
+  unlocked?.(key,draftStorage(salt))
   return token
 }
-export async function unlock(login,password){
+export async function unlock(login,password,unlocked){
   account(login)
   const record=await binding()
   if(!record||record.version!==1)throw Error('此浏览器尚未绑定，请刷新后绑定。')
@@ -72,6 +105,7 @@ export async function unlock(login,password){
     const token=new TextDecoder().decode(plain)
     new Uint8Array(plain).fill(0)
     if(!validToken(token))throw Error()
+    unlocked?.(key,draftStorage(record.salt))
     return token
   }catch{throw Error('博客密码错误或本地绑定已损坏。可用新的令牌重新绑定。')}
 }
