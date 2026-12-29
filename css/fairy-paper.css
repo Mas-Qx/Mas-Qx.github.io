@@ -88,3 +88,138 @@
   color:var(--folio-copy);
   white-space:pre-wrap;
 }
+
+/* The ribbon and page numbers are already illustrated on the canvas. */
+#ff-abbey26 .ff-folio :is(.folio-pin,.folio-pages) {
+  position:absolute;
+  transform:translate(-50%,-50%);
+  z-index:2;
+  width:max(44px,5%);
+  height:max(44px,8%);
+  left:var(--pin-x);
+  top:var(--pin-y);
+  border-radius:8px;
+  cursor:pointer;
+}
+#ff-abbey26 .ff-folio .folio-pages {
+  width:8%;
+  left:var(--count-x);
+  top:var(--count-y);
+}
+#ff-abbey26 .ff-folio[data-narrow="1"] .folio-pages {width:15%}
+#ff-abbey26 .ff-folio :is(.folio-pin,.folio-pages):focus-visible {outline:2px solid #9e5829;outline-offset:-3px}
+#ff-abbey26 .folio-pin[aria-pressed=true]::after {
+  content:"";
+  position:absolute;
+  left:50%;
+  top:86%;
+  width:10px;
+  height:10px;
+  background:#ffdb75;
+  border:2px solid #882e35;
+  box-shadow:0 0 0 1px #fff1ad,0 2px 5px #581d1b61;
+  transform:translate(-50%,-50%) rotate(45deg);
+}
+@media (hover:hover) {
+  #ff-abbey26 .ff-folio :is(.folio-pages,.folio-pin):hover {background:#bf78311f}
+}
+#ff-abbey26 .folio-status:not(:empty) {
+  position:absolute;
+  z-index:3;
+  top:13%;
+  left:50%;
+  transform:translateX(-50%);
+  padding:8px 17px;
+  border:1px solid #ecc785;
+  border-radius:22px;
+  font-size:14px;
+  background:#241f32f5;
+  color:#fff3d8;
+  pointer-events:none;
+  width:max-content;
+  max-width:90%;
+}
+#ff-abbey26 .folio-resume::before {content:"◆";margin-right:.5em;font-size:.75em;color:var(--folio-foil)}
+#ff-abbey26 .folio-dialog {
+  margin:auto;
+  width:min(680px,94vw);
+  max-width:none;
+  max-height:88vh;
+  max-height:88dvh;
+  border:1px solid var(--folio-line);
+  border-radius:16px;
+  background:var(--folio-sky);
+  background-color:var(--folio-paper);
+  color:var(--folio-ink);
+  padding:10px clamp(12px,3vw,26px);
+  box-shadow:0 20px 65px #0b0e2359;
+  overscroll-behavior:contain;
+}
+#ff-abbey26 .folio-dialog[open] {display:flex;flex-direction:column}
+#ff-abbey26 .folio-dialog::backdrop {background:#0d0e20af;backdrop-filter:blur(5px)}
+#ff-abbey26 .folio-dialog :is(.folio-bar,.folio-actions,.folio-sections) {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  flex:none;
+  gap:0 12px;
+}
+#ff-abbey26 .folio-bar h2 {font-size:21px;font-weight:600;letter-spacing:.08em}
+#ff-abbey26 button.folio-close {font:25px/1 sans-serif;width:44px;text-align:center}
+#ff-abbey26 .folio-dialog .folio-sections {
+  justify-content:flex-start;
+  overflow-x:auto;
+  scrollbar-width:thin;
+  border-bottom:1px solid var(--folio-line);
+  padding-bottom:3px;
+  gap:16px;
+}
+#ff-abbey26 .folio-sections button {flex:none;white-space:nowrap;color:var(--folio-muted)}
+#ff-abbey26 .folio-sections button[aria-pressed=true] {box-shadow:inset 0 -2px var(--folio-foil);color:var(--folio-foil)}
+#ff-abbey26 .folio-dialog button {cursor:pointer;outline-offset:-3px}
+#ff-abbey26 .folio-dialog button:is(:hover,:focus-visible) {color:var(--folio-foil)}
+#ff-abbey26 .folio-grid {
+  padding:18px 3px;
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(min(114px,42%),1fr));
+  gap:14px;
+  overflow-y:auto;
+  min-height:96px;
+  overscroll-behavior:contain;
+  scrollbar-width:thin;
+}
+#ff-abbey26 .folio-grid .folio-thumb {text-align:center;min-width:0;font-size:14px}
+#ff-abbey26 .folio-mini {
+  position:relative;
+  isolation:isolate;
+  display:grid;
+  place-items:center;
+  width:100%;
+  aspect-ratio:4/5;
+  overflow:hidden;
+  margin-bottom:7px;
+  border-radius:3px 7px 7px 3px;
+  background:radial-gradient(ellipse at 45% 32%,#fff8e5,#e6cda3);
+  color:#603b23;
+  box-shadow:0 2px 5px #3015143d;
+}
+#ff-abbey26 .folio-mini::before {content:"";position:absolute;inset:5px;border:1px solid #b58342a8;z-index:1}
+#ff-abbey26 .folio-mini img {position:absolute;inset:0;width:100%;height:100%;object-fit:cover;margin:0}
+#ff-abbey26 .folio-mini span {position:absolute;inset:15% 12%;display:grid;place-items:center;overflow:hidden;overflow-wrap:anywhere}
+#ff-abbey26 .folio-thumb[data-marked] .folio-mini::after {
+  content:"";
+  position:absolute;
+  top:0;
+  right:14%;
+  z-index:2;
+  background:#ae2e45;
+  width:12px;
+  height:28px;
+  clip-path:polygon(0 0,100% 0,100% 100%,50% 78%,0 100%);
+}
+#ff-abbey26 .folio-thumb:is([aria-current=page],:hover,:focus-visible) .folio-mini {
+  outline:2px solid var(--folio-foil);
+  outline-offset:1px;
+}
+#ff-abbey26 .folio-thumb[aria-current=page] {color:var(--folio-foil);font-weight:700}
+#ff-abbey26 .folio-actions {flex-wrap:wrap;border-top:1px solid var(--folio-line);color:var(--folio-foil)}

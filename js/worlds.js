@@ -32,11 +32,11 @@
             typeof window.Path2D==='function' && !document.querySelector('link[data-paper-module]')) {
           const link=document.createElement('link');
           link.rel='modulepreload';
-          link.href='/js/fairy-paper.js?v=2';
+          link.href='/js/fairy-paper.js?v=3';
           link.dataset.paperModule='';
           document.head.append(link);
         }
-        import('./collection.js?v=7').then(module => {
+        import('./collection.js?v=8').then(module => {
           if (!closed && root.isConnected) stop = module.mountReader(root, fail, latestCatalog?.until>Date.now()?latestCatalog.items:null);
         }).catch(() => {
           fail('作品阅读器加载失败，请重新加载。');

@@ -32,7 +32,7 @@ async function loadPaper(){
   let timer
   try{
     const [module]=await Promise.race([
-      Promise.all([import('./fairy-paper.js?v=2'),...styles]),
+      Promise.all([import('./fairy-paper.js?v=3'),...styles]),
       new Promise((_,reject)=>{timer=window.setTimeout(()=>reject(Error('绘本加载超时')),8000)})
     ])
     return module
@@ -198,6 +198,38 @@ export function mountBook(host,row,{preview,chapter,page=1,classic}){
   // Readable HTML remains available even if canvas or a picture is unavailable.
   const extras=q('.ab-extras'),story=q('.ab-story'),opening=q('.ab-opening')
   let pending=!!story&&typeof window.CanvasRenderingContext2D==='function'&&typeof window.Path2D==='function'
+  const enter=q('[data-b="immerse"]'),exit=q('[data-b="leave-immersive"]')
+  let immersion
+  function leaveImmersion(restore=true){
+    if(!immersion)return
+    const {ctrl,observer,y}=immersion
+    immersion=null
+    ctrl.abort()
+    observer?.disconnect()
+    root.removeAttribute('data-immersive')
+    exit.hidden=true
+    if(!restore||!root.isConnected||!here())return
+    if(!zoom)enter.focus({preventScroll:true})
+    if(window.scrollY!==y)window.scrollTo(0,y)
+  }
+  function toggleImmersion(){
+    if(immersion){leaveImmersion();return}
+    if(preview||!enter||!exit||!book||story.hidden||!here()||!root.isConnected||document.querySelector('dialog[open]'))return
+    const ctrl=new window.AbortController(),signal=ctrl.signal
+    const discard=()=>leaveImmersion(false)
+    // A new remote revision can swap just this book without navigating.
+    const observer=window.MutationObserver&&new window.MutationObserver(()=>{
+      if(!host.contains(root))discard()
+    })
+    observer?.observe(host,{childList:true})
+    immersion={ctrl,observer,y:window.scrollY}
+    document.addEventListener('glow:leave',discard,{signal,once:true})
+    document.addEventListener('keydown',escapeReader,{signal})
+    root.setAttribute('data-immersive','')
+    exit.hidden=false
+    exit.focus({preventScroll:true})
+    announce('已进入沉浸阅读，轻点正文或按 Esc 退出')
+  }
   function showPaper(){
     if(!story)return
     const note=view==='note',available=!zoom&&(view==='title'||note)
@@ -210,12 +242,16 @@ export function mountBook(host,row,{preview,chapter,page=1,classic}){
     if(opening)opening.hidden=!illustrated||!pending
     story.hidden=!illustrated||pending
     extras.hidden=!available||!book
+    if(immersion&&!illustrated&&!zoom)leaveImmersion(false)
+    if(enter)enter.hidden=!!preview||!exit||story.hidden
+    if(exit)exit.hidden=!immersion||zoom
     if(!book)return
     q('.ab-paper-tip').hidden=note
     q('.ab-paper-images').hidden=!note
     q('.ab-paper-spoiler').hidden=true
     q('[data-b="plain"]').hidden=!note
     if(!illustrated){book.pause();if(note)put('[data-b="plain"]','绘本版');return}
+    if(immersion&&story.scrollTop&&!zoom)story.scrollTop=0
     book.display(current,note?inner:0,note?part:1,slide)
     if(!note)return
     put('[data-b="plain"]','文字版')
@@ -308,6 +344,7 @@ export function mountBook(host,row,{preview,chapter,page=1,classic}){
   }
   function route(){
     if(!here())return
+    q('.folio-dialog[open]')?.close()
     const stored=!preview&&history.state?.glowBook
     const match=stored?.id===row.id&&stored.hash===location.hash?stored:null
     const saved=match?.spot
@@ -335,11 +372,14 @@ export function mountBook(host,row,{preview,chapter,page=1,classic}){
     gallery()
     leaf().scrollTop=on?0:readingTop
     showPaper()
-    q(on?'.ab-x':volume.hasAttribute('data-paper')?'.ab-paper-images [data-b=picture]':'.ab-pic')?.focus({preventScroll:true})
+    q(on?'.ab-x':immersion?'.ab-exit':volume.hasAttribute('data-paper')?'.ab-paper-images [data-b=picture]':'.ab-pic')?.focus({preventScroll:true})
   }
-  root.addEventListener('keydown',e=>{
-    if(e.key==='Escape'&&zoom){e.preventDefault();full(false)}
-  })
+  function escapeReader(e){
+    if(e.key!=='Escape'||e.defaultPrevented||!root.isConnected||document.querySelector('dialog[open]'))return
+    if(zoom){e.preventDefault();full(false)}
+    else if(immersion){e.preventDefault();leaveImmersion()}
+  }
+  root.addEventListener('keydown',e=>{if(!immersion)escapeReader(e)})
   root.addEventListener('click',event=>{
     const b=event.target.closest('button')
     if(!b||!root.contains(b)||!here())return
@@ -359,7 +399,9 @@ export function mountBook(host,row,{preview,chapter,page=1,classic}){
       q((zoom?'.ab-zoom-actions':volume.hasAttribute('data-paper')?'.ab-paper-images':'.ab-previews')+' [data-step="'+d.step+'"]')?.focus({preventScroll:true})
       return
     }else switch(d.b){
-      case 'classic':remember();classic?.();return
+      case 'classic':leaveImmersion();remember();classic?.();return
+      case 'immerse':toggleImmersion();return
+      case 'leave-immersive':leaveImmersion();return
       case 'open':visit('note');break
       case 'index':visit(view==='index'?(indexReturn?.view||'title'):'index');break
       case 'cast':visit(view==='cast'?(reading?'note':'title'):'cast');break
@@ -392,9 +434,19 @@ export function mountBook(host,row,{preview,chapter,page=1,classic}){
       book=createStory(story,list,image,(n,fragment,section)=>{
         if(!root.isConnected||!volume.hasAttribute('data-paper'))return
         visit(n?'note':'title',section===current?null:section,false,n,fragment)
-      },()=>{if(view==='note'&&pictures().length)full(true)})
+      },()=>{if(view==='note'&&pictures().length)full(true)},preview?undefined:toggleImmersion)
       pending=false
       showPaper()
+      if(!preview){
+        if(enter&&exit)q('.ab-paper-tip').textContent='拖动书页或轻点页角翻页，轻点正文切换沉浸阅读'
+        import('./folio-marks.js?v=1').then(({mountBookmarks})=>{
+          if(!attached()||!here()||!book)return
+          mountBookmarks({root,row,book,image,go(section,num,part){
+            plain=false
+            visit(num?'note':'title',section,false,num,part)
+          }})
+        }).catch(error=>console.warn('书签暂时不可用。',error))
+      }
     }).catch(error=>{
       if(!attached())return
       pending=false
