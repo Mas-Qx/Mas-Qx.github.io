@@ -1,4 +1,6 @@
-import {binding,bind,unlock,forget} from './admin-device.js?v=2'
+import {binding,bind,unlock,forget} from './admin-device.js?v=3'
+import {openVault} from './draft-vault.js?v=1'
+import {manageDrafts} from './editor-drafts.js?v=1'
 import {readRepository,readSnapshot} from './repository-read.js?v=6'
 import {saveToBlog} from './save-to-blog.js?v=5'
 const $=s=>document.querySelector(s)
@@ -6,7 +8,7 @@ const gate=$('#gate'),form=$('#gate-form'),info=$('#gate-info'),error=$('#gate-e
 const name=$('#gate-name'),password=$('#gate-password'),repeat=$('#gate-confirm'),token=$('#gate-token')
 const submit=$('#gate-submit'),change=$('#gate-rebind'),remove=$('#gate-forget')
 const idleMs=15*60*1000
-let key='',bound=false,setup=false,session=null,idleAt=0,navigating=false,authVersion=0
+let key='',vault=null,bound=false,setup=false,session=null,idleAt=0,navigating=false,authVersion=0
 const allowed=new Set(['/edit/','/link/edit/','/anime/edit/','/quotes/edit/','/posts/edit/','/about/edit/'])
 const theme=document.documentElement
 try{theme.dataset.theme=localStorage.getItem('glow-theme')||(new Date().getHours()>=18||new Date().getHours()<6?'dark':'light')}catch{theme.dataset.theme='light'}
@@ -31,10 +33,12 @@ function showLogin(first){
   $('#admin').hidden=true
 }
 function lock(){
+  if(key)session?.drafts.flush()
   authVersion++
   key=''
+  vault=null
   session?.cancelRead()
-  if($('#pf-auth')?.open)$('#pf-auth').close()
+  document.querySelectorAll('#admin dialog[open]').forEach(modal=>modal.close())
   showLogin(!bound)
   if(session?.dirty())info.textContent='页面已锁定。解锁后可继续编辑此页未保存的草稿。'
   window.scrollTo(0,0)
@@ -48,7 +52,7 @@ for(const event of ['pointerdown','keydown','input','scroll'])addEventListener(e
 setInterval(()=>{if(key&&Date.now()>=idleAt)lock()},10000)
 document.addEventListener('visibilitychange',()=>{if(key&&Date.now()>=idleAt)lock()})
 addEventListener('pagehide',()=>{if(key||!form.hidden)lock();wipe()})
-addEventListener('beforeunload',e=>{if(session?.dirty()){e.preventDefault();e.returnValue=''}})
+addEventListener('beforeunload',e=>{if(session?.drafts.unsafe()){e.preventDefault();e.returnValue=''}})
 function requireKey(){
   if(!key||Date.now()>=idleAt)throw Error('请先登录管理后台。')
   return key
@@ -61,11 +65,12 @@ const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b)
 function startSession(kind,editor){
   let reader,writer,revision,ready=false
   const upload=$('#admin-import'),filePicker=$('#admin-file')
+  const drafts=manageDrafts({kind,editor,getVault:()=>vault,getRevision:()=>revision,download:downloadItems})
   const api={
-    dirty:editor.dirty,
+    dirty:editor.dirty,drafts,
     cancelRead(){reader?.abort();writer?.abort()},
     refresh,
-    close(){api.cancelRead();editor.dispose?.()}
+    close(){api.cancelRead();drafts.dispose();editor.dispose?.()}
   }
   function showFailure(e){
     const msg=e?.message||'暂时无法连接 GitHub。'
@@ -97,6 +102,7 @@ function startSession(kind,editor){
           editor.replace(data)
         }
         revision=data.revision
+        drafts.opened()
         if(data.source==='snapshot'){
           const date=new Date(data.generatedAt).toLocaleString('zh-CN',{hour12:false})
           setStatus('已打开 '+date+' 的站内副本，正在核对 GitHub…')
@@ -122,8 +128,9 @@ function startSession(kind,editor){
   }
   $('#admin-retry').onclick=refresh
   $('#admin-lock').onclick=lock
-  $('#admin-exit').onclick=()=>{
-    if(editor.dirty()&&!confirm('退出将放弃未保存的修改。确定退出？'))return
+  $('#admin-exit').onclick=async()=>{
+    if(editor.processing?.())return setStatus('图片还在处理中，请稍候再退出。',true)
+    if(!await drafts.leave()||session!==api||!key)return
     api.close()
     session=null
     lock()
@@ -138,12 +145,15 @@ function startSession(kind,editor){
       setStatus('图片引用不完整。请检查后再下载，以免草稿丢失图片。',true)
       return
     }
-    const doc=images.length?{format:'firefly-images-v1',kind,items:editor.draft(),images}:editor.draft()
+    downloadItems(editor.draft(),images,revision)
+  }
+  function downloadItems(items,images,sourceRevision){
+    const doc=images.length?{format:'firefly-images-v1',kind,items,images}:items
     const data=JSON.stringify(doc,null,2)+'\n'
     const href=URL.createObjectURL(new Blob([data],{type:'application/json;charset=utf-8'}))
     const link=document.createElement('a')
     link.href=href
-    link.download='firefly-'+kind+'-'+Date.now()+(revision?'-'+revision:'')+'.json'
+    link.download='firefly-'+kind+'-'+Date.now()+(sourceRevision?'-'+sourceRevision:'')+'.json'
     link.click()
     setTimeout(()=>URL.revokeObjectURL(href),2000)
   }
@@ -186,6 +196,7 @@ function startSession(kind,editor){
   }
   publish.onclick=async()=>{
     if(!key||publish.disabled||!editor.dirty())return
+    drafts.flush()
     const label=publish.innerHTML
     publish.disabled=true
     warn.textContent=''
@@ -229,10 +240,11 @@ function startSession(kind,editor){
 async function mount(){
   const kind=document.body.dataset.kind
   const version=authVersion
-  const mod=kind==='about'?await import('./profile-editor.js?v=7'):await import('./content-editor.js?v=11')
+  const mod=kind==='about'?await import('./profile-editor.js?v=8'):await import('./content-editor.js?v=12')
   if(!key||version!==authVersion)return
-  const editor=mod.mount()
-  session=startSession(kind,editor)
+  let current
+  const editor=mod.mount(()=>current?.drafts.edit())
+  current=session=startSession(kind,editor)
 }
 function reveal(){
   gate.hidden=true
@@ -241,12 +253,13 @@ function reveal(){
 }
 change.onclick=()=>showLogin(!setup)
 remove.onclick=async()=>{
-  if(!confirm('解除绑定会清除此浏览器里的加密授权。下次登录需要重新绑定。确定继续？'))return
-  try{await forget();bound=false;lock()}catch(e){error.textContent=e.message}
+  if(!confirm('解除绑定会清除此浏览器里的加密授权和五个栏目的本机草稿。请先登录并备份需要的草稿。确定继续？'))return
+  try{await forget();bound=false;session?.close();session=null;lock();location.reload()}catch(e){error.textContent=e.message}
 }
 form.onsubmit=async event=>{
   event.preventDefault()
   if(submit.disabled)return
+  if(setup&&bound&&!confirm('重新绑定会清除旧密码下的本机草稿。需要保留时请先登录下载。确定重新绑定？'))return
   const version=++authVersion
   const label=submit.querySelector('span')
   const old=label.textContent
@@ -254,8 +267,12 @@ form.onsubmit=async event=>{
   submit.disabled=change.disabled=remove.disabled=true
   label.textContent=setup?'正在验证 GitHub 账号…':'解锁中…'
   try{
-    const result=setup?await bind(name.value,password.value,repeat.value,token.value.trim()):await unlock(name.value,password.value)
+    let nextVault
+    const unlocked=(secret,transaction)=>{nextVault=openVault(secret,transaction)}
+    const result=setup?await bind(name.value,password.value,repeat.value,token.value.trim(),unlocked):await unlock(name.value,password.value,unlocked)
     if(version!==authVersion)return
+    if(setup&&session){wipe();session.close();session=null;location.reload();return}
+    vault=nextVault
     key=result
     bound=true
     touch()
@@ -265,6 +282,7 @@ form.onsubmit=async event=>{
     if(key)reveal()
   }catch(e){
     key=''
+    vault=null
     password.value=repeat.value=''
     if(version===authVersion)error.textContent=e.message||'无法打开管理页，请刷新后重试。'
   }finally{
@@ -279,11 +297,12 @@ document.addEventListener('click',async e=>{
       a.origin!==location.origin||!allowed.has(a.pathname))return
   e.preventDefault()
   if(navigating||a.pathname===location.pathname)return
-  if(session?.dirty()&&!confirm('切换栏目将放弃未保存的修改。确定继续？'))return
   navigating=true
   const shell=$('#admin')
   shell.inert=true
   try{
+    if(session&&!await session.drafts.leave())return setStatus('待发布图片或草稿尚未保存，已保留当前栏目。',true)
+    if(!key)return
     const r=await fetch(a.pathname,{cache:'no-cache',redirect:'error',signal:AbortSignal.timeout?.(15000)})
     if(!r.ok)throw Error()
     const doc=new DOMParser().parseFromString(await r.text(),'text/html')

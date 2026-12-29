@@ -1,6 +1,5 @@
 import {clean,renderProfile,publish,serialize} from './profile-remote.js?v=7'
-export function mount(){
-  'use strict'
+export function mount(onEdit=()=>{}){
   const node=(tag,text,cls)=>{
     const el=document.createElement(tag)
     if (text!=null) el.textContent=text
@@ -58,7 +57,8 @@ export function mount(){
     function changed(){return JSON.stringify(profile)!==JSON.stringify(saved)}
     function dirty(){
       save.disabled=!changed()
-      notice.textContent=changed()?'有未保存的修改':'修改后可预览，发布需 GitHub 写入权限'
+      onEdit()
+      notice.textContent=changed()?'修改尚未发布':'修改后可预览，发布需 GitHub 写入权限'
       notice.classList.remove('pf-error')
     }
     function setMode(next) {
@@ -206,9 +206,11 @@ export function mount(){
       dirty:changed,active:()=>mode!=='view',original:()=>saved,
       draft:()=>profile,serialize:()=>serialize(profile),
       open:resetSource,replace:resetSource,
-      loadDraft(items){
+      position:()=>({active}),
+      loadDraft(items,position){
         profile=items
         active=Math.max(0,profile.topics.findIndex((t,i)=>JSON.stringify(t)!==JSON.stringify(saved.topics[i])))
+        if(profile.topics[position?.active])active=position.active
         setMode('edit')
       },
       failure(){state.textContent='暂时无法打开资料，请重试。'},
