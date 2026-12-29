@@ -207,6 +207,7 @@
     let userScrolled = false
     let positions = []
     let start, finish, offset
+    let edition
     const topOf = el => el.getBoundingClientRect().top + window.scrollY
 
     function markActive(i) {
@@ -215,7 +216,8 @@
       active = i
       const link = links[i]
       link.setAttribute('aria-current', 'location')
-      if (toc.matches(':hover,:focus-within')) return
+      edition?.activate(i)
+      if (toc.matches(':hover,:focus-within') || link.closest('[hidden]')) return
       const y = link.getBoundingClientRect().top - toc.getBoundingClientRect().top
       if (y < 0 || y + link.offsetHeight > toc.clientHeight) toc.scrollTop += y - 60
     }
@@ -239,6 +241,7 @@
         let i = 0
         while (positions[i + 1] <= scrollY + offset + 12) i++
         markActive(last >= 1 && finish > start ? links.length - 1 : i)
+        edition?.progress(positions, scrollY + offset, finish + offset)
       }
     }
 
@@ -322,11 +325,15 @@
     diagrams(root, body, on)
     lightbox(root, body, on)
     setPrefs(load(prefKey))
+    if (root.dataset.edition && window.GlowEdition) {
+      edition = window.GlowEdition({root, body, toc, links, targets, on, signal:ctrl.signal, showSheet, closeSheet})
+    }
     root.classList.add('is-ready')
     on(document, 'glow:resume-reader', event => resumeAt(event.detail))
     if (canResume(previous) && !location.hash) {
       resume.hidden = false
-      resume.querySelector('span').textContent = Math.max(1, Math.round(previous.fraction * 100)) + '%'
+      const section = edition && targets.find(h => h?.id === previous.heading)
+      resume.querySelector('span').textContent = section ? section.textContent.trim() : Math.max(1, Math.round(previous.fraction * 100)) + '%'
       on(resume, 'click', () => resumeAt(previous))
     }
     measure()
@@ -366,12 +373,15 @@
       sheet.append(tools)
       sheet.showModal()
       const current = links[active]
-      if (current) toc.scrollTop = current.offsetTop - toc.offsetTop - 60
+      if (current) {
+        edition?.reveal()
+        toc.scrollTop += current.getBoundingClientRect().top - toc.getBoundingClientRect().top - 60
+      }
     }
     on(openTools, 'click', showSheet)
     on(menu, 'click', showSheet)
     on(find('.reader-sheet-close'), 'click', closeSheet)
-    on(sheet, 'click', e => { if (e.target === sheet || e.target.closest('a')) closeSheet() })
+    on(sheet, 'click', e => { if (e.target === sheet || e.target.closest('a[href]')) closeSheet() })
     on(sheet, 'close', () => { if (!sheet.open) aside.append(tools) })
     on(find('.reader-top'), 'click', e => {
       e.preventDefault()

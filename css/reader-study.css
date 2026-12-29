@@ -1,0 +1,148 @@
+/* The network notebook. All chapter labels and diagrams stay in the article. */
+@media screen {
+  .glow-post[data-edition="study"] .reader-paper {
+    --study-blue: light-dark(#345782, #abd6ff);
+    --study-wash: color-mix(in srgb, var(--study-blue) 7%, var(--read-paper));
+    --study-rule: color-mix(in srgb, var(--study-blue) 21%, var(--read-paper));
+    background: color-mix(in srgb, var(--read-paper) 96%, transparent);
+  }
+
+  /* The face in the original cover sits at 31% / 22%. Leave it clear of
+     both the title and the paper fade, including when Continue is visible. */
+  html:not(.glow-focus) .glow-post[data-edition="study"] .reader-heading {
+    background:
+      radial-gradient(circle, var(--study-rule) .7px, transparent .95px) 0 0 / 16px 16px,
+      linear-gradient(118deg, var(--read-paper), var(--study-wash) 60%, var(--read-tint));
+    border-color: var(--study-rule);
+  }
+  .glow-post[data-edition="study"] .reader-art {
+    width: 48%;
+    object-position: 16% 22%;
+    mask-image: linear-gradient(100deg, transparent 4%, #000 32%);
+    opacity: 1;
+  }
+  html:not(.glow-focus) .glow-post[data-edition="study"] .reader-art + .reader-head-inner {
+    max-width: 58%;
+  }
+  .glow-post[data-edition="study"] #reader-heading {
+    font: 750 clamp(1.75rem, 3.2vw, 2.65rem)/1.32 var(--sans);
+    letter-spacing: .026em;
+    margin: 16px 0 21px;
+  }
+  .glow-post[data-edition="study"] #reader-heading span + span {
+    display: block;
+    margin: .4em 0 0 -.48em;
+    color: var(--study-blue);
+    font-size: clamp(1rem, 1.5vw, 1.25rem);
+    font-weight: 530;
+    letter-spacing: .035em;
+    line-height: 1.55;
+  }
+  .glow-post[data-edition="study"] .reader-meta {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* A short run of connected points marks each new layer. */
+  .glow-post[data-edition="study"] .reader-body > h2[id^="Part-"] {
+    position: relative;
+    padding-top: 1em;
+    margin: 2em 0 .58em;
+    font-size: 1.55em;
+    line-height: 1.44;
+    text-wrap: balance;
+  }
+  .glow-post[data-edition="study"] .reader-body > h2[id^="Part-"]::before {
+    position: absolute;
+    inset: 0 0 auto;
+    width: 100%;
+    height: 1px;
+    margin: 0;
+    background: linear-gradient(90deg, var(--study-blue), var(--study-rule) 24%, transparent);
+  }
+  .glow-post[data-edition="study"] .reader-body > h2[id^="Part-"]::after {
+    content: "";
+    position: absolute;
+    inset: -3px auto auto 0;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--study-blue);
+    box-shadow: 18px 0 var(--accent), 36px 0 var(--pink);
+  }
+  .glow-post[data-edition="study"] .reader-body > h2[id^="Part-"] + p {
+    margin-top: 0;
+    color: var(--muted);
+  }
+  .glow-post[data-edition="study"] .reader-body > h3 {
+    margin: 1.8em 0 .65em;
+    color: var(--study-blue);
+    letter-spacing: .015em;
+    text-wrap: pretty;
+  }
+  .glow-post[data-edition="study"] .reader-body > h3 + :is(ul, ol, p, h4) {
+    margin-top: .65em;
+  }
+  .glow-post[data-edition="study"] .reader-body > blockquote {
+    border-color: var(--study-rule);
+    background: var(--study-wash);
+    border-radius: 0 8px 8px 0;
+  }
+  .glow-post[data-edition="study"] .reader-body > blockquote:first-of-type {
+    border-color: var(--accent);
+    background: var(--read-tint);
+  }
+  .glow-post[data-edition="study"] .reader-body > blockquote:first-of-type strong {
+    color: var(--read-link);
+  }
+
+  /* Keep the wide tables horizontally scrollable. The 32-bit packet and
+     highlighted source tables use separate, fixed column layouts. */
+  .glow-post[data-edition="study"] .reader-body table:not(.highlight table, .net-packet table) {
+    overscroll-behavior-inline: contain;
+    font-variant-numeric: tabular-nums;
+    scrollbar-color: var(--study-rule) transparent;
+  }
+  .glow-post[data-edition="study"] .reader-body table:not(.highlight table, .net-packet table) th {
+    color: var(--study-blue);
+    background: var(--study-wash);
+    border-block-end: 2px solid var(--study-rule);
+  }
+  .glow-post[data-edition="study"] .reader-body .katex:has(math[display="block"]) {
+    background: var(--study-wash);
+    padding: 1em;
+    border-radius: 8px;
+    overscroll-behavior-inline: contain;
+  }
+  .glow-post[data-edition="study"] .reader-body img[src*="/Internet/"] {
+    border: 1px solid var(--study-rule);
+    padding: clamp(4px, 1vw, 12px);
+  }
+}
+
+@media screen and (max-width: 640px) {
+  .glow-post[data-edition="study"] .reader-art {
+    width: 45%;
+    mask-image: linear-gradient(100deg, transparent 15%, #000 45%);
+  }
+  html:not(.glow-focus) .glow-post[data-edition="study"] .reader-art + .reader-head-inner {
+    max-width: 68%;
+  }
+  .glow-post[data-edition="study"] #reader-heading {
+    font-size: clamp(1.3125rem, 6.5vw, 1.8rem);
+    margin-block: 12px 16px;
+  }
+  .glow-post[data-edition="study"] #reader-heading span + span {
+    font-size: clamp(.875rem, 3.8vw, 1rem);
+    letter-spacing: .01em;
+  }
+  .glow-post[data-edition="study"] .reader-body > h2[id^="Part-"] {
+    font-size: 1.28em;
+    margin-top: 1.65em;
+  }
+}
+
+@media print {
+  .glow-post[data-edition="study"] .reader-head-inner { max-width: none; }
+  .glow-post[data-edition="study"] .reader-body :is(h2,h3,h4) { break-after: avoid; }
+  .glow-post[data-edition="study"] .reader-body :is(tr,blockquote,.katex) { break-inside: avoid; }
+}

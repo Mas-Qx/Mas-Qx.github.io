@@ -389,7 +389,7 @@
     let text = '', last
     for (let node; (node = walker.nextNode());) {
       const parent = node.parentElement
-      if (!node.data || parent.closest('script,style,button,svg,math,textarea,[hidden],[aria-hidden=true],.gutter,.lesson,.tcp-lab,.reader-code figcaption')) continue
+      if (!node.data || parent.closest('script,style,button,svg,math,textarea,[hidden],[aria-hidden=true],.gutter,.lesson,.tcp-lab,.edition-related,.reader-code figcaption')) continue
       const block = parent.closest('p,li,div,pre,h1,h2,h3,h4,h5,h6,th,td,summary')
       if (last && block !== last) text += '\n'
       last = block
@@ -443,15 +443,19 @@
     if (!scroll) return
     for (let el = group[0].closest('details'); el; el = el.parentElement.closest('details')) el.open = true
     group[0].scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'instant' })
+    reading.lastJump = window.scrollY
   }
-  function locate(query, current = 0, scroll = true) {
+  function locate(query, current = 0, scroll = true, {within = false, beforeJump} = {}) {
     clearHits()
-    if (!query?.trim()) return
+    if (!query?.trim()) return 0
     const body = document.querySelector('#view #article-container')
-    reading = { query, current, body, hits: [] }
-    if (!body) return // New /read/ articles render asynchronously.
+    reading = { query, current, body, within, hits: [] }
+    if (!body) return 0 // New /read/ articles render asynchronously.
     const hits = reading.hits = markText(body, query)
-    if (!hits.length) return
+    if (!hits.length) {
+      if (within) reading = null
+      return 0
+    }
     const bar = reading.bar = element('div')
     bar.className = 'search-jump'
     bar.setAttribute('role', 'group')
@@ -467,6 +471,10 @@
       return b
     }
     const word = button('重新搜索「' + query + '」', null, () => {
+      if (within && document.querySelector('.edition-find:not([hidden])')) {
+        document.dispatchEvent(new CustomEvent('glow:find-body', { detail: query }))
+        return
+      }
       input.value = query
       open()
     })
@@ -477,23 +485,33 @@
       button('下一个匹配项', '↓', () => choose(reading.current + 1, true)),
       button('关闭正文搜索', '×', clearHits))
     document.body.append(bar)
+    beforeJump?.()
     choose(Math.min(current, hits.length - 1), scroll)
+    return hits.length
   }
+  document.addEventListener('glow:reader-stop', () => {
+    // A fresh online body may shift the match. Only follow it if the reader
+    // hasn't already scrolled elsewhere after using this article's search.
+    if (reading?.within) reading.follow = Math.abs(window.scrollY - reading.lastJump) < 30
+  })
   document.addEventListener('glow:reader-start', () => {
     queueMicrotask(() => {
-      if (reading && !reading.body?.isConnected) locate(reading.query, reading.current, !reading.body || !reading.hits.length)
+      if (reading && !reading.body?.isConnected) {
+        locate(reading.query, reading.current, !reading.body || !reading.hits.length || !!reading.follow, {within:reading.within})
+      }
     })
   })
   window.GlowSearch = {
     snapshot() {
       if (!pane.open && !reading) return null
-      return { open: pane.open, panel: panelState(), query: reading?.query, current: reading?.current }
+      return { open: pane.open, panel: panelState(), query: reading?.query, current: reading?.current, within: reading?.within }
     },
     restore(state) {
-      if (state?.query) locate(state.query, state.current, false)
+      if (state?.query) locate(state.query, state.current, false, {within:state.within})
       if (state?.panel) open(state.panel)
     },
     locate,
+    findInArticle: (query, beforeJump) => locate(query, 0, true, {within:true, beforeJump}),
     resume,
     close() {
       cancelResume()
