@@ -1,9 +1,9 @@
 // Avalon only. Each sheet has two textures and turns around a fixed spine.
-export function createStory(root,list,image,onTurn,onZoom){
+export function createStory(root,list,image,onTurn,onZoom,onCenter){
   const one=s=>root.querySelector(s)
   const area=one('.ff-folio'),surface=one('canvas'),ctx=surface.getContext('2d')
   const previous=one('[data-previous]'),next=one('[data-next]'),status=one('.ff-verbal')
-  let current=0,leaves=[],activePage=0,activeSlide=0
+  let current=0,leaves=[],activePage=0,activeSlide=0,notify
   const pi=Math.PI,settings={duration:1100}
   const song='"STKaiti","KaiTi","Kaiti SC","Songti SC","Noto Serif CJK SC","Source Han Serif SC",serif'
   const roman='Georgia,"Times New Roman",serif'
@@ -431,6 +431,14 @@ export function createStory(root,list,image,onTurn,onZoom){
     area.dataset.section=String(current)
     area.dataset.page=String(index)
     area.dataset.pages=String(leaves.length)
+    if(notify){
+      // Keep hit targets anchored to the drawing, even after reflow.
+      area.style.setProperty('--pin-x',100*(W-L-60)/W+'%')
+      area.style.setProperty('--pin-y',100*(T+23)/V+'%')
+      area.style.setProperty('--count-x',100*(W-L-P+260)/W+'%')
+      area.style.setProperty('--count-y',100*(T+nav+17)/V+'%')
+      notify({section:current,index,leaves})
+    }
   }
 
   function stop(){
@@ -604,6 +612,7 @@ export function createStory(root,list,image,onTurn,onZoom){
   }
   function start(e){
     if(!ready||press||mode==='commit'||e.button!==0||e.isPrimary===false)return
+    if(e.target.closest('.folio-pin,.folio-pages'))return
     stop()
     const {x,y}=pos(e)
     press={id:e.pointerId,x,y,active:false,t:performance.now(),button:e.target.closest('button')}
@@ -640,6 +649,7 @@ export function createStory(root,list,image,onTurn,onZoom){
         else if(index===0)turn(1)
         else if(!narrow&&x<L+P)onZoom()
         else if(progress)settle(0,200,'return')
+        else if(y>T&&y<T+nav-30)onCenter?.()
       }
       return
     }
@@ -663,6 +673,7 @@ export function createStory(root,list,image,onTurn,onZoom){
   const reader=root.closest('#ff-abbey26')
   const keyboard=e=>{
     if(root.hidden||!root.isConnected||e.defaultPrevented||e.repeat||e.altKey||e.ctrlKey||e.metaKey||press)return
+    if(document.querySelector('dialog[open]'))return
     if(!reader.contains(e.target)&&(e.target!==document.body||reader.closest(".cm-work-preview")))return
     if(e.key==='ArrowRight'||e.key==='ArrowLeft'){
       e.preventDefault();turn(e.key==='ArrowRight'?1:-1)
@@ -686,5 +697,8 @@ export function createStory(root,list,image,onTurn,onZoom){
   else window.addEventListener('resize',resize)
   document.addEventListener('keydown',keyboard)
   window.addEventListener('blur',blur)
-  return {display,pause:cancel}
+  return {
+    display,pause:cancel,pages:layout,
+    onLocation(fn){notify=fn;if(current)label()}
+  }
 }

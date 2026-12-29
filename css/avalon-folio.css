@@ -222,3 +222,92 @@ html[data-theme=dark] #ff-abbey26 .ab-zoom {background:#0e1220b8}
   #ff-abbey26 .ab-return svg {width:16px;margin-right:4px}
   #ff-abbey26 .ab-head {padding-inline:3%}
 }
+
+/* Keep all five destinations reachable at phone widths. */
+#ff-abbey26 .ab-nav [data-b=immerse] {color:var(--folio-foil)}
+@container (max-width:445px) {
+  #ff-abbey26 .ab-nav:has([data-b=immerse]:not([hidden])) {
+    margin-left:4px;
+    gap:clamp(3px,1.4cqw,6px);
+  }
+  #ff-abbey26 .ab-nav:has([data-b=immerse]:not([hidden])) svg,
+  #ff-abbey26 [data-b=immerse] span span {display:none}
+}
+@container (max-width:345px) {
+  #ff-abbey26 .ab-head:has([data-b=immerse]:not([hidden])) .ab-return svg {display:none}
+  #ff-abbey26 .ab-nav:has([data-b=immerse]:not([hidden])) {gap:3px}
+}
+
+/* All page-wide effects are scoped to a mounted, public spread. */
+html:has(#view #ff-abbey26[data-immersive]) {overflow:hidden}
+body:has(#view #ff-abbey26[data-immersive]) > :is(.mast,.sole,.desk,.skip,#glow-mini,#go-up,.route-light) {
+  display:none;
+}
+#ff-abbey26[data-immersive] {
+  --ab-bar:46px;
+  --ab-window:100vh;
+  --ab-window:100dvh;
+  --ab-space:calc(var(--ab-window) - var(--ab-bar) - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));
+  position:fixed;
+  inset:0;
+  height:var(--ab-window);
+  box-sizing:border-box;
+  padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px);
+  overflow:hidden;
+  overscroll-behavior:contain;
+  z-index:90;
+}
+#ff-abbey26[data-immersive] :is(.ab-head,.ab-extras,.ab-ribbon) {display:none}
+#ff-abbey26[data-immersive] .ab-volume {
+  padding-top:var(--ab-bar);
+  height:100%;
+}
+#ff-abbey26[data-immersive] .ab-volume .ab-sheet {
+  display:grid;
+  grid-template:100% / 100%;
+  place-items:center;
+  height:100%;
+}
+/* Keep the same single/double-page breakpoint while sizing the actual book
+   independently. A short landscape viewport can scroll instead of shrinking
+   the type below a readable size. */
+#ff-abbey26[data-immersive] .ab-story {
+  width:100%;
+  max-height:100%;
+  overflow-y:auto;
+  overscroll-behavior:contain;
+  scrollbar-width:thin;
+}
+#ff-abbey26[data-immersive] .ff-folio {
+  width:min(100%,max(610px,calc(var(--ab-space) * 1120 / 862)));
+}
+#ff-abbey26[data-immersive] .ff-folio[data-narrow="1"] {
+  width:min(100%,max(320px,calc(var(--ab-space) / 2)));
+  max-width:none;
+}
+#ff-abbey26[data-immersive] .ab-exit {
+  position:absolute;
+  z-index:2;
+  top:1px;
+  right:6px;
+  display:inline-flex;
+  gap:7px;
+  align-items:center;
+  justify-content:center;
+  border-radius:22px;
+  min-height:44px;
+  padding:0 13px;
+  font:500 14px/1.4 var(--sans,sans-serif);
+  color:var(--folio-foil);
+  outline-offset:-3px;
+}
+#ff-abbey26[data-immersive] .ab-exit svg {width:18px;height:18px}
+#ff-abbey26[data-immersive] .ab-exit:is(:hover,:focus-visible) {background:var(--folio-line)}
+@media (min-width:1024px) and (min-aspect-ratio:17/10) {
+  #ff-abbey26[data-immersive] {--ab-bar:0px}
+  #ff-abbey26[data-immersive] .ab-exit {top:10px}
+}
+@media (prefers-reduced-motion:no-preference) {
+  #ff-abbey26[data-immersive] .ab-story {animation:ab-arrive .2s ease-out}
+}
+@keyframes ab-arrive {from {opacity:.7}to {opacity:1}}
