@@ -779,7 +779,7 @@ async function peek(){
       body.innerHTML=await renderMarkdown(x.body,media.preview)
       panel.append(body)
     }else if(kind==='anime'){
-      const {mountPreview}=await import('./collection.js?v=5')
+      const {mountPreview}=await import('./collection.js?v=6')
       if(id!==renderId)return
       panel.className='cm-work-preview'
       const chapter=x.id===avalonId&&form.querySelector('[data-detail-tab=chapters][aria-pressed=true]')&&x.detail?.chapters?.[chapterIndex]

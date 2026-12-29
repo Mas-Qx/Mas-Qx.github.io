@@ -2,7 +2,7 @@
   'use strict';
 
   // Navigation replaces #view, including all event targets used by these pages.
-  let dispose;
+  let dispose, latestCatalog;
   document.addEventListener('glow:leave', () => {
     dispose?.();
     dispose = null;
@@ -27,8 +27,17 @@
             action.hidden=false;
           }
         }
-        import('./collection.js?v=5').then(module => {
-          if (!closed && root.isConnected) stop = module.mountReader(root, fail);
+        // Begin fetching the canvas in parallel with the reader's imports.
+        if (new URLSearchParams(location.search).get('id')==='anime-ada7a91f-14c' &&
+            typeof window.Path2D==='function' && !document.querySelector('link[data-paper-module]')) {
+          const link=document.createElement('link');
+          link.rel='modulepreload';
+          link.href='/js/fairy-paper.js?v=2';
+          link.dataset.paperModule='';
+          document.head.append(link);
+        }
+        import('./collection.js?v=6').then(module => {
+          if (!closed && root.isConnected) stop = module.mountReader(root, fail, latestCatalog?.until>Date.now()?latestCatalog.items:null);
         }).catch(() => {
           fail('作品阅读器加载失败，请重新加载。');
         });
@@ -252,6 +261,9 @@
       if (pending && root.isConnected) replaceShows(pending);
     });
     function replaceShows(items) {
+      // Carry the already validated collection through PJAX. A generated
+      // snapshot may predate the chapters the visitor just saw on the shelf.
+      latestCatalog = {items, until:Date.now()+45000};
       // Do not interrupt a rating that is being entered as the response arrives.
       if (dialog.open) { pending = items; return; }
       pending = null;

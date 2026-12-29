@@ -17,6 +17,30 @@ const pad=i=>String(i).padStart(2,'0')
 const clamp=(n,max)=>Math.min(Math.max(1,Number(n)||1),max)
 const pages=(items,i,size)=>items.slice(i*size,i*size+size)
 const raw='https://raw.githubusercontent.com/Mas-Qx/Mas-Qx.github.io/profile/uploads/'
+// A PJAX visit inserts the book's styles with the page, after the main
+// document has loaded. Wait for both the module and the layout it measures.
+async function loadPaper(){
+  const waiting=new window.AbortController()
+  const opts={once:true,signal:waiting.signal}
+  const styles=Array.from(document.querySelectorAll('link[data-book-style]'),link=>{
+    if(link.sheet)return
+    return new Promise((resolve,reject)=>{
+      link.addEventListener('load',resolve,opts)
+      link.addEventListener('error',()=>reject(Error('绘本样式加载失败')),opts)
+    })
+  })
+  let timer
+  try{
+    const [module]=await Promise.race([
+      Promise.all([import('./fairy-paper.js?v=2'),...styles]),
+      new Promise((_,reject)=>{timer=window.setTimeout(()=>reject(Error('绘本加载超时')),8000)})
+    ])
+    return module
+  }finally{
+    window.clearTimeout(timer)
+    waiting.abort()
+  }
+}
 export function mountBook(host,row,{preview,chapter,page=1,classic}){
   const list=row.detail.chapters, people=row.detail.characters||[]
   const template=document.getElementById('avalon-book-template')
@@ -25,7 +49,7 @@ export function mountBook(host,row,{preview,chapter,page=1,classic}){
   const q=s=>root.querySelector(s)
   const put=(s,t)=>{const x=q(s);x.textContent=t||'';x.hidden=!t}
   const volume=q('.ab-volume')
-  const leaf=()=>q('.ab-page:not([hidden])')
+  const leaf=()=>q('.ab-page.ab-'+(zoom?'zoom':view==='person'?'note':view))
   // The frame stays put. Its visible leaf owns both keyboard and touch scrolling.
   for(const section of root.querySelectorAll('.ab-page'))section.tabIndex=0
   const sign=row.detail.headline||row.title
@@ -170,14 +194,21 @@ export function mountBook(host,row,{preview,chapter,page=1,classic}){
     gallery()
   }
   // Readable HTML remains available even if canvas or a picture is unavailable.
-  const extras=q('.ab-extras'),story=q('.ab-story')
+  const extras=q('.ab-extras'),story=q('.ab-story'),opening=q('.ab-opening')
+  let pending=!!story&&typeof window.CanvasRenderingContext2D==='function'&&typeof window.Path2D==='function'
   function showPaper(){
-    if(!story||!book)return
+    if(!story)return
     const note=view==='note',available=!zoom&&(view==='title'||note)
-    const illustrated=available&&(!note||!plain)
+    const illustrated=available&&(!note||!plain)&&(pending||!!book)
+    // Hide the text fallback before insertion, even before the first CSS
+    // response. Keep it available for text mode and failed canvas startup.
+    if(available)leaf().hidden=illustrated
+    q('.ab-furniture').hidden=illustrated
     volume.toggleAttribute('data-paper',illustrated)
-    story.hidden=!illustrated
-    extras.hidden=!available
+    if(opening)opening.hidden=!illustrated||!pending
+    story.hidden=!illustrated||pending
+    extras.hidden=!available||!book
+    if(!book)return
     q('.ab-paper-tip').hidden=note
     q('.ab-paper-images').hidden=!note
     q('.ab-paper-spoiler').hidden=true
@@ -320,18 +351,21 @@ export function mountBook(host,row,{preview,chapter,page=1,classic}){
   if(preview)render()
   else route()
   host.replaceChildren(root)
-  if(story&&typeof window.CanvasRenderingContext2D==='function'&&typeof window.Path2D==='function'){
-    import('./fairy-paper.js?v=2').then(({createStory})=>{
-      if(!host.contains(root))return
+  if(pending){
+    const attached=()=>host.contains(root)&&(preview||root.isConnected)
+    loadPaper().then(({createStory})=>{
+      if(!attached())return
       book=createStory(story,list,image,(n,fragment,section)=>{
         if(!root.isConnected||!volume.hasAttribute('data-paper'))return
         visit(n?'note':'title',section===current?null:section,false,n,fragment)
       },()=>{if(view==='note'&&pictures().length)full(true)})
+      pending=false
       showPaper()
     }).catch(error=>{
-      volume.removeAttribute('data-paper')
-      story.hidden=extras.hidden=true
+      if(!attached())return
+      pending=false
       book=null
+      showPaper()
       console.warn('绘本未能载入，已切换文字版。',error)
     })
   }

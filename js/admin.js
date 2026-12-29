@@ -229,7 +229,7 @@ function startSession(kind,editor){
 async function mount(){
   const kind=document.body.dataset.kind
   const version=authVersion
-  const mod=kind==='about'?await import('./profile-editor.js?v=7'):await import('./content-editor.js?v=9')
+  const mod=kind==='about'?await import('./profile-editor.js?v=7'):await import('./content-editor.js?v=10')
   if(!key||version!==authVersion)return
   const editor=mod.mount()
   session=startSession(kind,editor)

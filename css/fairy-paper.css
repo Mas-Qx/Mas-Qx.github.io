@@ -2,11 +2,22 @@
 #ff-abbey26 .ab-volume[data-paper] .ab-sheet { height:auto; overflow:visible }
 #ff-abbey26 .ab-volume[data-paper] .ab-page,
 #ff-abbey26 .ab-volume[data-paper] .ab-furniture { display:none !important }
-#ff-abbey26 .ab-story {
+#ff-abbey26 .ab-story, #ff-abbey26 .ab-opening {
   position:relative;
   width:min(100%, 1080px);
   width:min(100%, clamp(800px, calc(130svh - 245px), 1080px));
   margin-inline:auto;
+}
+#ff-abbey26 .ab-opening {
+  display:grid;
+  place-items:center;
+  aspect-ratio:1120 / 862;
+  margin-bottom:50px;
+  color:var(--folio-muted);
+  letter-spacing:.12em;
+}
+@container (width < 720px) {
+  #ff-abbey26 .ab-opening { aspect-ratio:570 / 1140; max-width:470px }
 }
 #ff-abbey26 .ff-folio {
   position:relative;
