@@ -57,23 +57,30 @@ function taxonomy(kind,posts,local) {
   const ranked=[...byName.values()].sort((a,b)=>b.count-a.count||a.name.localeCompare(b.name,'zh-CN'))
   return {byName,ranked}
 }
-let built
+let built, buildVersion
 function buildIndex(){
-  return built??=fetch('/post-index.json',{cache:'no-store'}).then(r=>r.json()).catch(e=>{built=null;throw e})
+  const version=window.FireflyPublic?.stamp?.('posts')||''
+  if(built&&version===buildVersion)return built
+  buildVersion=version
+  const path='/post-index.json'+(version?'?v='+encodeURIComponent(version):'')
+  const request=fetch(path,{cache:version?'default':'no-store'}).then(r=>{
+    if(!r.ok)throw Error('Index unavailable')
+    return r.json()
+  }).catch(e=>{if(built===request)built=null;throw e})
+  return built=request
 }
-async function loadCatalog() {
-  const {readContent}=await import('/js/content-remote.js?v=7')
-  const [local,{items}]=await Promise.all([buildIndex(),readContent('posts')])
+async function catalog(items,local) {
   const built=new Map(local.map((row,i)=>[row.file,{...row,i}]))
   const posts=await Promise.all(items.map(async row=>{
     const {file,meta,body}=row
     const snapshot=built.get(file)
-    const changed=!snapshot||snapshot.hash!==await digest(JSON.stringify(row))
+    const hash=await digest(JSON.stringify(row))
+    const changed=snapshot?.hash!==hash
     const date=dateOf(meta.date)
     const categories=names(meta.categories)
     const plain=body.replace(/!\[(?:\\.|[^\]\\])*\]\(\s*<?https:\/\/raw\.githubusercontent\.com\/Mas-Qx\/Mas-Qx\.github\.io\/profile\/uploads\/[a-f0-9]{64}\.(?:jpg|png|gif|webp)>?(?:\s+(?:"[^"]*"|'[^']*'))?\s*\)/g,' ')
       .replace(/<!--[\s\S]*?-->|<[^>]*>|\{%[^%]*%\}/g,' ').replace(/\s+/g,' ').trim()
-    return {file,meta,body,changed,snapshot,date,plain,tags:names(meta.tags),
+    return {file,meta,body,hash,changed,snapshot,date,plain,tags:names(meta.tags),
       title:meta.title,categories:categories.length?categories:['uncategorized'],
       url:snapshot?.url||'/read/?post='+encodeURIComponent(file),
       day:date.slice(0,10).replaceAll('-','.'),
@@ -117,13 +124,14 @@ function story(post,sample,pin) {
   if(post.meta.progress)one('span',tail).after(node('span',post.meta.progress,'progress-label'))
   return card
 }
-function home(view,{posts,categories,tags}) {
+function home(view,{posts,categories,tags},before) {
   const list=one('.stories',view),bar=one('.filters',view)
   const sample=one('.story',list),pin=one('.pin',list)
-  const old=new Map(all('.story',list).map(item=>[pathOf(one('.story-art',item).href),item]))
+  const old=new Map(all('.story',list).map(item=>[one('.story-art',item).href,item]))
   const feed=posts.slice().sort((a,b)=>(b.meta.sticky||0)-(a.meta.sticky||0))
   const cards=feed.map(p=>{
-    const current=!p.changed&&old.get(pathOf(p.url))
+    const same=before?before.get(p.file)?.hash===p.hash:!p.changed
+    const current=same&&old.get(new URL(p.url,location.origin).href)
     const card=current||story(p,sample,pin)
     card.hidden=false
     card.dataset.categories=JSON.stringify(p.categories.map(name=>categories.byName.get(name).slug))
@@ -260,15 +268,16 @@ function chapters(post,body,chevron){
   })
   return list
 }
-async function library(view,posts) {
+async function library(view,posts,before,signal) {
   const group=one('.w-library',view)
   const books=posts.filter(studyBook)
   const rank=p=>p.title.includes('计算机网络原理')?0:p.title.includes('琪露诺')?1:p.meta.progress==='待续'?3:2
   books.sort((a,b)=>rank(a)-rank(b))
-  const old=new Map(all('[data-book]',group).map(el=>[pathOf(one('.w-binding',el).href),el]))
+  const old=new Map(all('[data-book]',group).map(el=>[one('.w-binding',el).href,el]))
   const sample=one('.w-binding',group),chevron=one('summary svg',group)
   const cards=await Promise.all(books.map(async (p,i)=>{
-    const previous=p.snapshot&&old.get(pathOf(p.url))
+    const previous=old.get(new URL(p.url,location.origin).href)
+    const prior=before?.get(p.file)
     const book=previous?.cloneNode(true)||node('section',null,'w-book')
     book.dataset.book=''
     if(!previous){
@@ -280,15 +289,15 @@ async function library(view,posts) {
     a.href=p.url
     one('span',a).textContent='VOL. '+pad(i+1)+(p.meta.progress?' · '+p.meta.progress:'')
     one('h2',a).textContent=p.title
-    if(p.changed||!previous)cover(p,one('img',a))
-    if(!previous||p.changed&&p.snapshot.bodyHash!==await digest(p.body)){
+    if(p.changed||prior?.changed||!previous)cover(p,one('img',a))
+    if(!previous||(prior?prior.body!==p.body:p.changed&&p.snapshot.bodyHash!==await digest(p.body))){
       const contents=chapters(p,await articleBody(p),chevron)
       one('ol',book)?.remove()
       if(contents.childElementCount)book.append(contents)
     }
     return book
   }))
-  if(!view.isConnected)return
+  if(!view.isConnected||signal.aborted)return
   group.replaceChildren(...cards)
   one('.w-find input',view).dispatchEvent(new Event('input'))
 }
@@ -372,24 +381,25 @@ function unavailable(view,text) {
   setHeading(text,text,location.pathname+location.search)
   event('glow:refresh-nav')
 }
-async function article(view,catalog,query) {
+async function article(view,catalog,query,before,signal,confirmed) {
   const {posts,local}=catalog
   const shell=one('[data-read-online]',view)
   const row=local.find(item=>pathOf(item.url)===pathOf(location.href))
-  if(!shell&&!row)return
-  const file=shell?query.get('post'):row.file
+  const file=row?.file||query.get('post')
+  if(!file||(!shell&&!row&&!one('.glow-post[data-reader-path]',view)))return
   const post=posts.find(p=>p.file===file)
-  if(!post)return unavailable(view,'这篇文章已移除或尚未发布。')
-  if(shell&&post.snapshot){
-    // Old /read/ bookmarks still work after Hexo generates the permalink.
-    location.replace(post.url+location.hash)
-    return
+  // A local copy may predate a newly shared /read/ URL. Only a confirmed
+  // response can say that a post is missing.
+  if(!post){
+    if(!confirmed)return false
+    return unavailable(view,'这篇文章已移除或尚未发布。')
   }
   let root=one('.glow-post',view)
   if(shell)root=one('#online-reader-shell',view).content.firstElementChild.cloneNode(true)
-  const updateBody=shell||post.changed&&(!post.snapshot.bodyHash||post.snapshot.bodyHash!==await digest(post.body))
+  const prior=before?.get(file)
+  const updateBody=shell||(prior?prior.body!==post.body:post.changed&&post.snapshot?.bodyHash!==await digest(post.body))
   const body=updateBody?await articleBody(post):null
-  if(!view.isConnected)return
+  if(!view.isConnected||signal.aborted)return
   if(body) {
     event('glow:reader-stop')
     if(!shell){
@@ -408,7 +418,7 @@ async function article(view,catalog,query) {
     one('#article-container',root).replaceWith(body)
     readerToc(root,body)
   }
-  if(post.changed)articleMeta(root,post,catalog)
+  if(prior?prior.hash!==post.hash:post.changed)articleMeta(root,post,catalog)
   adjacent(root,post,posts)
   if(shell)view.replaceChildren(root)
   if(body){
@@ -435,60 +445,90 @@ function searchEntry(p){
     }:undefined
   }
 }
-let pending, loadedAt=0, searchChanged=false
-function catalog(){
-  if(!pending||Date.now()-loadedAt>60000){
-    loadedAt=Date.now()
-    pending=loadCatalog().catch(error=>{pending=null;throw error})
+let searchCatalog
+const same=(a,b)=>a?.local===b.local&&a.posts.length===b.posts.length&&a.posts.every((p,i)=>p.hash===b.posts[i].hash)
+async function display(state,items,confirmed){
+  const {view,query,local,signal,shown}=state
+  const data=await catalog(items,local)
+  if(signal.aborted||!view.isConnected||same(shown,data))return
+  if(!same(searchCatalog,data)){
+    if(data.changed||searchCatalog?.changed)event('glow:search-index',data.posts.map(searchEntry))
+    searchCatalog=data
   }
-  return pending
+  // Compare the fresh response to what is actually displayed. A cached edit
+  // may have been reverted to the original Hexo version on another device.
+  const dirty=data.changed||shown?.changed
+  const before=shown&&new Map(shown.posts.map(p=>[p.file,p]))
+  let rendered=true
+  if(one('[data-read-online]',view)||dirty&&one('.glow-post',view)){
+    if(await article(view,data,query,before,signal,confirmed)===false)return
+  } else if(one('.dated',view)&&(dirty||['category','tag','page'].some(key=>query.has(key)))) {
+    timeline(view,data.posts,query)
+  } else if(dirty&&one('.stories',view)) {
+    home(view,data,before)
+  } else if(dirty&&one('.all-tags,.all-topics',view)) {
+    terms(view,data)
+  } else if(dirty&&one('.w-library',view)) {
+    await library(view,data.posts,before,signal)
+  } else if(dirty&&one('.w-log',view)) {
+    logs(view,data.posts)
+  } else rendered=false
+  if(signal.aborted||!view.isConnected)return
+  state.shown=data
+  if(confirmed||window.FireflyPublic?.recent?.('posts')!==false)state.reveal()
+  if(rendered)event('glow:content')
 }
-async function update(view) {
-  const query=new URLSearchParams(location.search)
+async function update(state) {
+  const {view,query,signal}=state
   try {
-    const data=await catalog()
-    if(!view.isConnected)return
-    if(data.changed||searchChanged){
-      event('glow:search-index',data.posts.map(searchEntry))
-      searchChanged=data.changed
-    }
-    if(one('[data-read-online]',view)||data.changed&&one('.glow-post',view)){
-      await article(view,data,query)
-    } else if(one('.dated',view)&&(data.changed||['category','tag','page'].some(key=>query.has(key)))) {
-      timeline(view,data.posts,query)
-    } else if(data.changed&&one('.stories',view)) {
-      home(view,data)
-    } else if(data.changed&&one('.all-tags,.all-topics',view)) {
-      terms(view,data)
-    } else if(data.changed&&one('.w-library',view)) {
-      await library(view,data.posts)
-    } else if(data.changed&&one('.w-log',view)) {
-      logs(view,data.posts)
-    }
-  } catch {
-    // The static article already works. Only a new, as-yet unbuilt post
-    // needs to show a retry message when GitHub cannot be reached.
-    if(view.isConnected&&one('[data-read-online]',view)){
-      const local=await buildIndex().catch(()=>[])
-      if(!view.isConnected)return
+    // Start both requests together. A verified local copy can be presented
+    // without waiting for GitHub, but must never follow a faster response.
+    const api=import('/js/content-remote.js?v=8')
+    let latest
+    const fresh=api.then(({readContent})=>readContent('posts',signal))
+      .then(({items})=>latest=items).catch(()=>null)
+    const local=await buildIndex()
+    if(signal.aborted||!view.isConnected)return
+    state.local=local
+    if(one('[data-read-online]',view)){
+      // A bookmark made before the next Hexo deployment now has a permalink.
       const post=local.find(p=>p.file===query.get('post'))
-      if(post)location.replace(post.url+location.hash)
-      else unavailable(view,'暂时无法读取文章，请稍后刷新。')
+      if(post)return location.replace(post.url+location.hash)
     }
+    await api
+    if(signal.aborted||!view.isConnected)return
+    const cached=!latest&&window.FireflyPublic?.peek('posts')
+    if(cached)await display(state,cached,false)
+    const items=await fresh
+    if(items&&!signal.aborted)await display(state,items,true)
+  } catch {
+    // Leave the last working version intact.
+  } finally {
+    state.reveal()
+  }
+  if(!signal.aborted&&view.isConnected&&one('[data-read-online]',view)){
+    unavailable(view,'暂时无法读取文章，请稍后刷新。')
   }
 }
 if(location.origin==='https://mas-qx.github.io'){
   let current
-  const mount=()=>{
+  function mount(refresh=false){
     const view=one('#view')
-    if(!view||view===current)return
-    current=view
-    update(view).then(()=>{
-      if(view.isConnected)event('glow:content')
-    })
+    if(!view||view===current?.view&&!refresh)return
+    current?.controller.abort()
+    const controller=new AbortController(), signal=controller.signal
+    const reveal=()=>{
+      clearTimeout(timer)
+      if(!signal.aborted&&view.isConnected&&!view.dataset.postsReady)view.dataset.postsReady='true'
+    }
+    const timer=setTimeout(reveal,800)
+    current={view,controller,signal,reveal,query:new URLSearchParams(location.search),
+      shown:view===current?.view?current.shown:null}
+    update(current)
   }
-  document.addEventListener('glow:ready',mount)
-  // Module loading can finish after the first site-wide ready event.
-  if(document.readyState==='complete')mount()
-  else window.addEventListener('load',mount,{once:true})
+  document.addEventListener('glow:ready',()=>mount())
+  document.addEventListener('glow:published',e=>{if(e.detail==='posts')mount(true)})
+  document.addEventListener('glow:leave',()=>current?.controller.abort())
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>mount(),{once:true})
+  else mount()
 }

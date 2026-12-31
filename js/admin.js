@@ -1,8 +1,8 @@
 import {binding,bind,unlock,forget} from './admin-device.js?v=3'
 import {openVault} from './draft-vault.js?v=1'
 import {manageDrafts} from './editor-drafts.js?v=1'
-import {readRepository,readSnapshot} from './repository-read.js?v=6'
-import {saveToBlog} from './save-to-blog.js?v=5'
+import {readRepository,readSnapshot} from './repository-read.js?v=7'
+import {saveToBlog} from './save-to-blog.js?v=6'
 const $=s=>document.querySelector(s)
 const gate=$('#gate'),form=$('#gate-form'),info=$('#gate-info'),error=$('#gate-error')
 const name=$('#gate-name'),password=$('#gate-password'),repeat=$('#gate-confirm'),token=$('#gate-token')
@@ -240,7 +240,7 @@ function startSession(kind,editor){
 async function mount(){
   const kind=document.body.dataset.kind
   const version=authVersion
-  const mod=kind==='about'?await import('./profile-editor.js?v=8'):await import('./content-editor.js?v=12')
+  const mod=kind==='about'?await import('./profile-editor.js?v=9'):await import('./content-editor.js?v=13')
   if(!key||version!==authVersion)return
   let current
   const editor=mod.mount(()=>current?.drafts.edit())

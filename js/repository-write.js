@@ -1,4 +1,4 @@
-import {readForPublish} from './repository-read.js?v=6'
+import {readForPublish} from './repository-read.js?v=7'
 import {canSwitch} from './publish-route.js?v=1'
 
 const api='https://api.github.com/repos/Mas-Qx/Mas-Qx.github.io/contents/'
@@ -32,7 +32,7 @@ async function attempt(url,key,body,signal){
       return {error:rejected(r)}
     }
     const data=await r.json()
-    return sha.test(data?.content?.sha)?{revision:data.content.sha}:{uncertain:'GitHub 未返回文件版本'}
+    return sha.test(data?.content?.sha)?{revision:data.content.sha,commit:data.commit?.sha}:{uncertain:'GitHub 未返回文件版本'}
   }catch{
     return {uncertain:controller.signal.aborted?'等待 GitHub 响应超时':'与 GitHub 的连接中断'}
   }finally{
@@ -41,7 +41,7 @@ async function attempt(url,key,body,signal){
   }
 }
 
-export async function publishFile(kind,text,revision,key,{signal,progress=()=>{}}={}){
+export async function publishFile(kind,text,revision,key,{signal,progress=()=>{},onCommit}={}){
   if(location.origin!=='https://mas-qx.github.io'||window.top!==window)throw Error('请单独打开正式博客的管理页面。')
   if(kind!=='about'&&!window.GlowContent.kinds.includes(kind))throw Error('栏目不存在。')
   if(!/^github_pat_[a-zA-Z0-9_]{20,}$/.test(key))throw Error('请使用本仓库的 GitHub 细粒度令牌。')
@@ -56,7 +56,10 @@ export async function publishFile(kind,text,revision,key,{signal,progress=()=>{}
     progress(n?'重试发布…':'正在发布…')
     const result=await attempt(url,key,body,signal)
     if(result.error)throw Error(result.error)
-    if(result.revision)return result.revision
+    if(result.revision){
+      if(sha.test(result.commit))onCommit?.(result.commit)
+      return result.revision
+    }
     progress('核实结果…')
     let current
     try{current=await readForPublish(kind,signal,key)}

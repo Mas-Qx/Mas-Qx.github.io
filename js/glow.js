@@ -255,7 +255,15 @@
     scrollState()
   }
   document.addEventListener('glow:content',sourceLink)
+  let firstMount=true
   function mount(state){
+    // Internal navigation replaces the view but does not run the document head.
+    if(!firstMount&&location.origin==='https://mas-qx.github.io'&&navigator.onLine!==false){
+      clearTimeout(window.fireflyReveal)
+      html.classList.add('check-content','check-about')
+      window.fireflyReveal=setTimeout(()=>html.classList.remove('check-content','check-about'),1500)
+    }
+    firstMount=false
     navState()
     enableDesk(read('desk')==='on')
     if($('.scene'))initHome(state)
@@ -524,18 +532,39 @@
     else firstQuote()
     quote.onclick=()=>say((quoteIndex+1+Math.floor(Math.random()*(quotes.length-1)))%quotes.length)
     if(location.origin==='https://mas-qx.github.io'){
-      import('/js/content-remote.js?v=7').then(async ({readContent})=>{
-        if(signal.aborted)return
-        const {items}=await readContent('quotes',signal)
-        if(signal.aborted||!scene.isConnected||!items.length)return
+      const reveal=()=>{scene.dataset.quotesReady='true'}
+      const timer=setTimeout(reveal,800)
+      signal.addEventListener('abort',()=>clearTimeout(timer),{once:true})
+      const use=items=>{
+        if(signal.aborted||!scene.isConnected||!items?.length)return
+        const json=JSON.stringify(items)
+        if(json===scene.dataset.quotes)return
         const current=quotes[quoteIndex]
         quotes=items
-        scene.dataset.quotes=JSON.stringify(items)
+        scene.dataset.quotes=json
         const kept=items.findIndex(q=>q.line===current.line&&q.who===current.who)
-        if(kept>=0)say(kept)
+        if(kept>=0){
+          quoteIndex=kept
+          quote.dataset.n=kept
+        }
         else if(items[quoteIndex])say(quoteIndex)
         else firstQuote()
-      }).catch(()=>{})
+      }
+      listen(document,'glow:published',e=>{
+        if(e.detail==='quotes')use(window.FireflyPublic?.peek('quotes'))
+      })
+      import('/js/content-remote.js?v=8').then(async ({readContent})=>{
+        if(signal.aborted)return
+        const saved=window.FireflyPublic?.peek('quotes')
+          if(saved){
+            use(saved)
+            if(window.FireflyPublic?.recent?.('quotes')!==false)reveal()
+          }
+        if(navigator.onLine!==false)use((await readContent('quotes',signal)).items)
+      }).catch(()=>{}).finally(()=>{
+        clearTimeout(timer)
+        if(!signal.aborted)reveal()
+      })
     }
     let filterCtrl=new AbortController()
     signal.addEventListener('abort',()=>filterCtrl.abort(),{once:true})

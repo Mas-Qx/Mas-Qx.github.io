@@ -41,8 +41,8 @@
           link.dataset.paperModule='';
           document.head.append(link);
         }
-        import('./collection.js?v=9').then(module => {
-          const shelf=()=>latestCatalog?.until>Date.now()?latestCatalog.items:null;
+        import('./collection.js?v=10').then(module => {
+          const shelf=()=>window.FireflyPublic?.peek('anime') || (latestCatalog?.until>Date.now()?latestCatalog.items:null);
           if (!closed && root.isConnected) stop = module.mountReader(root, fail, shelf);
         }).catch(() => {
           fail('作品阅读器加载失败，请重新加载。');
@@ -56,16 +56,33 @@
     }
   });
 
-  // Keep the fully rendered snapshot until a validated update is available.
+  // Reserve just the list until the first checked copy or the short deadline.
   function refresh(root, kind, update) {
     const controller = new AbortController();
     const { signal } = controller;
     if (location.origin === 'https://mas-qx.github.io') {
-      import('/js/content-remote.js?v=7').then(async ({readContent}) => {
+      const reveal = () => { root.dataset.listReady = 'true'; };
+      const timer = setTimeout(reveal, 800);
+      signal.addEventListener('abort', () => clearTimeout(timer), {once:true});
+      let last;
+      const use = (items, ready=true) => {
+        if (!items || signal.aborted || !root.isConnected) return;
+        const signature = JSON.stringify(items);
+        if (last !== signature) update(items);
+        last = signature;
+        if (ready) reveal();
+      };
+      document.addEventListener('glow:published', e => {
+        if (e.detail === kind) use(window.FireflyPublic?.peek(kind));
+      }, {signal});
+      import('/js/content-remote.js?v=8').then(async ({readContent}) => {
         if (signal.aborted) return;
-        const {items} = await readContent(kind, signal);
-        if (!signal.aborted && root.isConnected) update(items);
-      }).catch(() => {});
+        use(window.FireflyPublic?.peek(kind),window.FireflyPublic?.recent?.(kind) !== false);
+        if (navigator.onLine !== false) use((await readContent(kind, signal)).items);
+      }).catch(() => {}).finally(() => {
+        clearTimeout(timer);
+        if (!signal.aborted) reveal();
+      });
     }
     return () => controller.abort();
   }
@@ -88,10 +105,23 @@
       if (img.complete && !img.naturalWidth) fallback(img);
     }
     return refresh(root, 'links', groups => {
+      const ordered = groups.slice().reverse().sort((a,b) => b.link_list.length-a.link_list.length);
+      const sections = [...list.querySelectorAll('.people')];
+      if (sections.length === ordered.length && ordered.every((group, i) => {
+        const box = sections[i], heading = box.previousElementSibling;
+        const name = group.class_name.replace(/^\d+\./,'');
+        return (heading?.matches('h2') ? heading.textContent : '友情链接') === name &&
+          box.title === (group.class_desc || '') && box.children.length === group.link_list.length &&
+          group.link_list.every((person, j) => {
+            const a = box.children[j];
+            return a.getAttribute('href') === person.link && a.dataset.avatar === (person.avatar || '') &&
+              a.querySelector('strong').textContent === person.name && a.querySelector('p').textContent === (person.descr || '');
+          });
+      })) return;
       const fragment = document.createDocumentFragment();
       const focused = list.contains(document.activeElement) && document.activeElement.href;
       let focus;
-      for (const group of groups.slice().reverse().sort((a,b) => b.link_list.length-a.link_list.length)) {
+      for (const group of ordered) {
         const title = group.class_name.replace(/^\d+\./,'');
         if (title !== '友情链接') {
           const heading = document.createElement('h2');
@@ -374,15 +404,45 @@
         if (panel) panel.hidden = t !== btn;
       });
     });
-    // Hexo's last published snapshot remains usable offline and on local previews.
-    if (location.origin !== 'https://mas-qx.github.io') return;
+    // Only the changing text waits for a public record. Never gate navigation
+    // or leave the static fallback hidden when GitHub is slow or unavailable.
+    const reveal = () => {
+      if (!root.hasAttribute('data-about-ready')) root.dataset.aboutReady = 'true';
+    };
+    if (location.origin !== 'https://mas-qx.github.io') {
+      reveal();
+      return;
+    }
+    if (navigator.onLine === false) reveal();
     const controller = new AbortController();
-    import('/js/profile-remote.js?v=7').then(async api => {
-      if (controller.signal.aborted) return;
-      const {profile} = await api.readProfile(controller.signal, false);
-      if (root.isConnected && !controller.signal.aborted) api.renderProfile(root,profile);
-    }).catch(() => {});
-    return () => controller.abort();
+    const { signal } = controller;
+    const fallback = setTimeout(reveal, 800);
+    import('/js/profile-remote.js?v=8').then(async api => {
+      if (signal.aborted || !root.isConnected) return;
+      let cached;
+      try {
+        const stored = window.FireflyPublic?.peek('about');
+        if (stored) cached = api.clean(stored);
+      } catch { /* A damaged local entry must not prevent the public read. */ }
+      if (cached) {
+        api.renderProfile(root, cached);
+          if (window.FireflyPublic?.recent?.('about') !== false) reveal();
+      }
+      document.addEventListener('glow:published', event => {
+        if (event.detail !== 'about' || !root.isConnected) return;
+        const data = window.FireflyPublic?.peek('about');
+        if (data) { api.renderProfile(root, data); reveal(); }
+      }, {signal});
+      if (navigator.onLine === false) return;
+      const {profile} = await api.readProfile(signal, false);
+      if (signal.aborted || !root.isConnected) return;
+      const fresh = window.FireflyPublic?.remember('about', profile) || profile;
+      api.renderProfile(root, fresh);
+    }).catch(() => {}).finally(() => {
+      clearTimeout(fallback);
+      if (!signal.aborted && root.isConnected) reveal();
+    });
+    return () => { clearTimeout(fallback); controller.abort(); };
   }
 
   function library(root) {

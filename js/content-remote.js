@@ -1,5 +1,5 @@
-import {readRepository} from './repository-read.js?v=6'
-export {readSnapshot} from './repository-read.js?v=6'
+import {readRepository} from './repository-read.js?v=7'
+export {readSnapshot} from './repository-read.js?v=7'
 const cache=new Map()
 const {clean}=window.GlowContent
 export {clean}
@@ -7,14 +7,23 @@ export {clean}
 export async function readContent(kind,signal,editor=false,key){
   if(signal?.aborted)throw new DOMException('读取已取消。','AbortError')
   const previous=cache.get(kind)
-  if(!editor&&previous&&Date.now()-previous.time<45000)return structuredClone(previous.data)
+  const publicData=window.FireflyPublic
+  const base=publicData?.stamp(kind)
+  if(!editor&&previous&&previous.base===base&&Date.now()-previous.time<10000){
+    const copy=structuredClone(previous.data)
+    copy.items=publicData?.peek(kind)||copy.items
+    return copy
+  }
   const data=await readRepository(kind,signal,editor,key)
-  if(!editor)cache.set(kind,{time:Date.now(),data:structuredClone(data)})
+  if(!editor&&base===publicData?.stamp(kind)){
+    data.items=publicData?.remember(kind,data.items)||data.items
+    cache.set(kind,{time:Date.now(),base,data:structuredClone(data)})
+  }
   return data
 }
 export function serialize(kind,items){return JSON.stringify(clean(kind,items),null,2)+'\n'}
 export async function publishContent(kind,items,revision,key,options){
-  const {publishFile}=await import('./repository-write.js?v=5')
+  const {publishFile}=await import('./repository-write.js?v=6')
   const updated=await publishFile(kind,serialize(kind,items),revision,key,options)
   cache.delete(kind)
   return updated

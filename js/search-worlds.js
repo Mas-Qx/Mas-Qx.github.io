@@ -58,7 +58,7 @@
   async function load(emit){
     const local=new Set()
     const online=location.origin==='https://mas-qx.github.io'
-    const {readSnapshot}=await import('/js/repository-read.js?v=6')
+    const {readSnapshot}=await import('/js/repository-read.js?v=7')
     const catalog=document.querySelector('[data-world="work"] template[data-work-catalog]')
     let snapshot
     if(catalog){
@@ -68,18 +68,23 @@
       try{snapshot=(await readSnapshot('anime')).items}
       catch(error){if(!online)throw error}
     }
-    if(snapshot)emit(entries(snapshot,local,true))
+    const saved=online&&window.FireflyPublic?.peek('anime')
+    if(snapshot){
+      const fallback=entries(snapshot,local,true)
+      if(!saved)emit(fallback)
+    }
+    if(saved)emit(entries(saved,local,false))
     if(!online)return
     let fresh
     try{
-      const {readContent}=await import('/js/content-remote.js?v=7')
+      const {readContent}=await import('/js/content-remote.js?v=8')
       fresh=(await readContent('anime')).items
     }catch(error){
-      if(!snapshot)throw error
+      if(!snapshot&&!saved)throw error
       return
     }
     document.dispatchEvent(new window.CustomEvent('glow:search-catalog',{detail:fresh}))
-    if(JSON.stringify(snapshot)!==JSON.stringify(fresh))emit(entries(fresh,local,false))
+    if(JSON.stringify(saved||snapshot)!==JSON.stringify(fresh))emit(entries(fresh,local,false))
   }
   window.GlowSearchWorlds={load}
 })()

@@ -1,4 +1,4 @@
-import {clean,renderProfile,publish,serialize} from './profile-remote.js?v=7'
+import {clean,renderProfile,publish,serialize} from './profile-remote.js?v=8'
 export function mount(onEdit=()=>{}){
   const node=(tag,text,cls)=>{
     const el=document.createElement(tag)

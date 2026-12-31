@@ -38,7 +38,9 @@ async function blobId(bytes){
 async function get(kind,source,signal,editor,key,timeout){
   if(signal?.aborted)throw cancelled()
   const name=fileFor(kind)
-  const fresh=editor?'t='+Date.now():''
+  // Avoid reusing a several-minute-old branch response from the Raw CDN.
+  // A short bucket still lets public readers share a cached response.
+  const fresh=editor?'t='+Date.now():source==='raw'?'v='+Math.floor(Date.now()/15000):''
   const controller=new AbortController()
   const abort=()=>controller.abort()
   const request={...options,signal:controller.signal}
@@ -46,9 +48,9 @@ async function get(kind,source,signal,editor,key,timeout){
   if(source==='snapshot')url='/cms-data/'+name
   else if(source==='raw'){
     let ref='profile'
-    try{
+    if(!editor)try{
       const latest=JSON.parse(localStorage.getItem('firefly-release-'+kind))
-      if(latest?.until>Date.now()&&latest.until<=Date.now()+300000&&sha.test(latest.commit))ref=latest.commit
+      if(latest?.until>Date.now()&&latest.until<=Date.now()+15000&&sha.test(latest.commit))ref=latest.commit
     }catch{}
     url='https://raw.githubusercontent.com/'+repo+'/'+ref+'/'+name+(fresh?'?'+fresh:'')
   }
