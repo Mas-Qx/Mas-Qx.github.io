@@ -19,6 +19,12 @@
   try{mode=localStorage.getItem('glow-theme')}catch{}
   document.documentElement.dataset.theme=mode==='dark'||mode==='light'?mode:h>=18||h<6?'dark':'light'
   document.documentElement.classList.add('js')
+  if(location.origin==='https://mas-qx.github.io' && navigator.onLine!==false){
+    const classes=document.documentElement.classList
+    classes.add('check-content','check-about')
+    // The static copy must also work when a script fails to load.
+    window.fireflyReveal=setTimeout(()=>classes.remove('check-content','check-about'),1500)
+  }
 })()
 </script>
 <link rel="preload" href="/media/outfit.woff2" as="font" type="font/woff2" crossorigin>
@@ -26,8 +32,9 @@
 <link rel="stylesheet" href="/css/navigation.css?v=1">
 <link rel="stylesheet" href="/css/search.css?v=2">
 <link rel="stylesheet" href="/css/reader-edition.css?v=1"><link rel="stylesheet" href="/css/reader-study.css?v=1"><link rel="stylesheet" href="/css/reader-essay.css?v=1">
-<script defer src="/js/glow.js?v=find-1"></script><script defer src="/js/search-worlds.js?v=find-1"></script><script defer src="/js/search.js?v=read-1"></script><script defer src="/js/reader-edition.js?v=read-1"></script><script defer src="/js/reader.js?v=read-1"></script><script defer src="/js/music.js?v=book-1"></script><script defer src="/js/worlds.js?v=find-1"></script>
-<script type="module" src="/js/online-posts.js?v=9"></script>
+<link rel="stylesheet" href="/css/public-data.css?v=1">
+<script defer src="/js/public-data.js?v=fresh-1"></script><script defer src="/js/glow.js?v=fresh-1"></script><script defer src="/js/search-worlds.js?v=fresh-1"></script><script defer src="/js/search.js?v=read-1"></script><script defer src="/js/reader-edition.js?v=read-1"></script><script defer src="/js/reader.js?v=read-1"></script><script defer src="/js/music.js?v=book-1"></script><script defer src="/js/worlds.js?v=fresh-1"></script>
+<script type="module" src="/js/online-posts.js?v=10"></script>
 <meta name="generator" content="Hexo 7.3.0"></head>
 <body class="">
 <a href="#view" class="skip">跳到正文</a>
@@ -81,7 +88,7 @@
  Firefly</span><button class="icon-btn" type="button" aria-label="收起导航"><svg class="lucide lucide-x" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" > <path d="M18 6 6 18" /> <path d="m6 6 12 12" /> </svg></button></div>
 </dialog>
 <div class="route-light" aria-hidden="true"></div>
-<main id="view" tabindex="-1" data-home="no"><section class="wrap collection">
+<main id="view" tabindex="-1" data-home="no" data-public-revisions="{&#34;anime&#34;:&#34;2abfa91034992d562657c65bb1b061a3ad4d1fdb&#34;,&#34;links&#34;:&#34;eb5e20c6a55ecdb000283359b15bc475dd6570a8&#34;,&#34;quotes&#34;:&#34;392817a62776e23aa458df75867cec9db49fb2f3&#34;,&#34;posts&#34;:&#34;7a238cac3bb033c95651a1c1fd7f4301567a93ee&#34;,&#34;about&#34;:&#34;965f35d28cd02c699c4d509f7372ac022a41f2fa&#34;}"><section class="wrap collection">
   <div class="page-lead"><div>ARCHIVE</div><h1># Godot</h1>
     <nav class="pick"><a href="/archives/">时间线</a><a href="/categories/">分类</a><a href="/tags/">标签</a><button data-search-open><svg class="lucide lucide-search" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" > <circle cx="11" cy="11" r="8" /> <path d="m21 21-4.3-4.3" /> </svg>搜索</button></nav>
   </div>

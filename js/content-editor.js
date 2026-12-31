@@ -1,4 +1,4 @@
-import {serialize,publishContent} from './content-remote.js?v=7'
+import {serialize,publishContent} from './content-remote.js?v=8'
 import {base,createStaging,prepareImage,accept} from './editor-images.js?v=4'
 import {mountPostDesk} from './post-desk.js?v=1'
 export function mount(onEdit=()=>{}){

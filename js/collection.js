@@ -354,6 +354,7 @@ export function mountReader(root,fail=message=>{
   if(status)status.textContent=message
 },shelf){
   const host=one(root,'[data-work-host]')
+  const loading=one(host,'.work-loading')
   const id=new URLSearchParams(location.search).get('id')
   if(!id){
     fail('链接缺少作品编号，请从收藏馆选择作品。',false)
@@ -385,11 +386,27 @@ export function mountReader(root,fail=message=>{
   window.addEventListener('hashchange',listen)
   window.addEventListener('popstate',listen)
   document.addEventListener('glow:search-route',searchRoute)
+  function published(event){
+    if(event.detail==='anime')searchRoute()
+  }
+  document.addEventListener('glow:published',published)
   function show(items,remote=false){
     if(!alive()||latest)return
     checked=true
     const row=items.find(x=>x.id===id)
-    if(!row)return
+    if(!row){
+      // A confirmed removal must supersede a cached book. Network failures
+      // never enter this branch, so the last working copy remains readable.
+      if(remote){
+        latest=true
+        found=false
+        seen=update=undefined
+        host.classList.remove('ff-avalon','ff-preview','ff-island')
+        host.replaceChildren(...(loading?[loading]:[]))
+        fail('收藏馆中没有这部作品，请检查链接。',false)
+      }
+      return
+    }
     found=true
     const json=JSON.stringify(row)
     if(seen!==json){
@@ -408,27 +425,38 @@ export function mountReader(root,fail=message=>{
     // The same public data as the shelf travels with the HTML, even through
     // PJAX (which removes scripts). Sync is optional, including its module.
     const catalog=one(root,'template[data-work-catalog]')
-    if(known?.some(row=>row.id===id))show(known)
-    if(!seen&&catalog){
+    const online=location.origin==='https://mas-qx.github.io'&&navigator.onLine!==false
+    let embedded=known?.some(row=>row.id===id)?known:null
+    if(embedded&&(!online||window.FireflyPublic?.recent?.('anime')!==false))show(embedded)
+    if(!embedded&&catalog){
       try{
         const items=JSON.parse(catalog.content.textContent)
-        show(window.GlowContent.clean('anime',items))
+        embedded=window.GlowContent.clean('anime',items)
       }catch(error){
         console.warn('页面内的作品数据不可用，正在读取站内快照。',error)
       }
     }
-    const online=location.origin==='https://mas-qx.github.io'
+    const fallback=()=>{if(!seen&&embedded)show(embedded)}
+    if(!online)fallback()
     if(seen&&!online)return
-    const api=await import('./content-remote.js?v=7')
-    if(!alive())return
-    const requests=[]
-    if(!seen)requests.push(api.readSnapshot('anime',controller.signal).then(a=>show(a.items)))
-    if(online)requests.push(api.readContent('anime',controller.signal).then(a=>show(a.items,true)))
-    const results=await Promise.allSettled(requests)
-    if(!seen&&results.some(r=>r.status==='rejected'))throw Error('read')
+    const timer=setTimeout(fallback,800)
+    try{
+      const api=await import('./content-remote.js?v=8')
+      if(!alive())return
+      const requests=[]
+      if(!seen&&!embedded?.some(row=>row.id===id))
+        requests.push(api.readSnapshot('anime',controller.signal).then(a=>show(a.items)))
+      if(online)requests.push(api.readContent('anime',controller.signal).then(a=>show(a.items,true)))
+      const results=await Promise.allSettled(requests)
+      if(!seen&&results.some(r=>r.status==='rejected'))throw Error('read')
+      if(!online)fallback()
+    }catch(error){
+      fallback()
+      throw error
+    }finally{clearTimeout(timer)}
   }
   function finish(unavailable){
-    if(!alive()||seen)return
+    if(!alive()||seen||latest)return
     if(found)fail('作品已找到，但页面显示失败，请重新加载。')
     else if(unavailable||!checked)fail('未能读取完整的收藏列表，请重新加载。')
     else fail('收藏馆中没有这部作品，请检查链接。',false)
@@ -439,5 +467,6 @@ export function mountReader(root,fail=message=>{
     window.removeEventListener('hashchange',listen)
     window.removeEventListener('popstate',listen)
     document.removeEventListener('glow:search-route',searchRoute)
+    document.removeEventListener('glow:published',published)
   }
 }

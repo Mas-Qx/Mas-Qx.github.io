@@ -1,0 +1,28 @@
+/* Reserve only the dynamic sections while the first public read is pending.
+   Keep the page frame, navigation, avatar and admin link fully usable. */
+@media screen {
+  html.check-about [data-world="about"]:not([data-about-ready]) :is(.w-bio,.w-portrait figcaption),
+  html.check-content .scene:not([data-quotes-ready]) .quote,
+  html.check-content [data-world]:not([data-list-ready]) :is([data-link-groups],.w-shelf,.w-selector),
+  html.check-content #view:not([data-posts-ready]) :is(.stories,.stats,.dated,.w-library,.w-log,.all-tags,.all-topics,.glow-post,.filters,.tag-list) {
+    visibility: hidden;
+  }
+  html.check-about [data-world="about"]:not([data-about-ready]) .w-bio,
+  html.check-content #view:not([data-posts-ready]) :is(.stories,.dated,.w-library,.glow-post),
+  html.check-content [data-world]:not([data-list-ready]) :is(.w-shelf,[data-link-groups]) {
+    position: relative;
+  }
+  html.check-about [data-world="about"]:not([data-about-ready]) .w-bio::after,
+  html.check-content #view:not([data-posts-ready]) :is(.stories,.dated,.w-library,.glow-post)::after,
+  html.check-content [data-world]:not([data-list-ready]) :is(.w-shelf,[data-link-groups])::after {
+    visibility: visible;
+    content: "";
+    position: absolute;
+    inset: 18px 0 auto;
+    height: 102px;
+    pointer-events: none;
+    --skeleton: linear-gradient(90deg,var(--line),color-mix(in srgb,var(--line) 42%,transparent));
+    background: var(--skeleton) 0 0 / 38% 20px, var(--skeleton) 0 49px / 86% 12px, var(--skeleton) 0 78px / 63% 12px;
+    background-repeat: no-repeat;
+  }
+}
